@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { confirmedExperienceSchema, studentResumeSample, toStudentResumeData } from "./student-resume";
+
+describe("student resume shared sample", () => {
+	it("keeps three source experiences and two role recommendations connected", () => {
+		const experienceIds = new Set(studentResumeSample.experiences.map((experience) => experience.id));
+
+		expect(studentResumeSample.experiences).toHaveLength(3);
+		expect(studentResumeSample.recommendations).toHaveLength(2);
+		expect(studentResumeSample.recommendations.every(({ experienceId }) => experienceIds.has(experienceId))).toBe(true);
+
+		for (const experience of studentResumeSample.experiences) {
+			const refinement = studentResumeSample.refinements[experience.id];
+			expect(refinement).toBeDefined();
+			for (const bullet of refinement?.bullets ?? []) {
+				expect(bullet.sourceQuotes.length).toBeGreaterThan(0);
+				expect(bullet.sourceQuotes.every((quote) => experience.source.includes(quote))).toBe(true);
+			}
+		}
+	});
+
+	it("converts confirmed copy only and escapes candidate HTML", () => {
+		const experience = studentResumeSample.experiences[0]!;
+		const confirmed = confirmedExperienceSchema.parse({
+			experienceId: experience.id,
+			title: experience.title,
+			role: experience.role,
+			period: experience.period,
+			bullets: [{ text: "查阅年报 <script>alert(1)</script>", sourceQuotes: [experience.source] }],
+		});
+		const data = toStudentResumeData(studentResumeSample.profile, [confirmed]);
+		const education = data.sections.education.items;
+		const entries = data.sections.experience.items;
+
+		expect(education).toHaveLength(1);
+		expect(entries).toHaveLength(1);
+		expect(entries[0]?.id).toBe(experience.id);
+		expect(entries[0]?.description).toContain("&lt;script&gt;");
+		expect(entries[0]?.description).not.toContain("<script>");
+		expect(JSON.stringify(data)).not.toContain(studentResumeSample.experiences[1]!.source);
+	});
+});

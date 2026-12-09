@@ -1,0 +1,191 @@
+import { z } from "zod";
+import type { ResumeData } from "./resume/data";
+import { defaultResumeData } from "./resume/default";
+import { escapeHtml } from "@reactive-resume/utils/string";
+
+export const experienceSchema = z.object({
+	id: z.string().trim().min(1).max(120),
+	title: z.string().trim().min(1).max(160),
+	role: z.string().max(120),
+	period: z.string().max(120),
+	source: z.string().trim().min(1).max(6_000),
+	contribution: z.string().max(1_500),
+	deliverable: z.string().max(1_500),
+});
+
+export const experienceRecommendationSchema = z.object({
+	experienceId: experienceSchema.shape.id,
+	reason: z.string().trim().min(1).max(350),
+});
+
+export const refinementSchema = z.object({
+	questions: z.array(z.string().trim().min(1).max(200)).max(3),
+	bullets: z
+		.array(
+			z.object({
+				text: z.string().trim().min(1).max(800),
+				sourceQuotes: z.array(z.string().trim().min(1).max(6_000)).min(1).max(5),
+			}),
+		)
+		.max(4),
+});
+
+export const studentProfileSchema = z.object({
+	name: z.string().max(200),
+	email: z.string().max(200),
+	phone: z.string().max(200),
+	school: z.string().max(200),
+	major: z.string().max(200),
+	degree: z.string().max(200),
+	educationPeriod: z.string().max(200),
+});
+
+export const confirmedExperienceSchema = z.object({
+	experienceId: experienceSchema.shape.id,
+	title: experienceSchema.shape.title,
+	role: experienceSchema.shape.role,
+	period: experienceSchema.shape.period,
+	bullets: refinementSchema.shape.bullets,
+});
+
+export const studentLayoutSchema = z.object({
+	target: z.string().max(12_000),
+	sample: z.boolean(),
+	experiences: z.array(experienceSchema).min(1).max(100),
+});
+export type StudentLayout = z.infer<typeof studentLayoutSchema>;
+
+export type Experience = z.infer<typeof experienceSchema>;
+export type ExperienceRecommendation = z.infer<typeof experienceRecommendationSchema>;
+export type Refinement = z.infer<typeof refinementSchema>;
+export type StudentProfile = z.infer<typeof studentProfileSchema>;
+export type ConfirmedExperience = z.infer<typeof confirmedExperienceSchema>;
+
+/** Convert only user-confirmed student resume content into the existing Reactive Resume document shape. */
+export function toStudentResumeData(profile: StudentProfile, confirmed: ConfirmedExperience[]): ResumeData {
+	const data = structuredClone(defaultResumeData);
+	data.basics.name = profile.name.trim();
+	data.basics.email = profile.email.trim();
+	data.basics.phone = profile.phone.trim();
+	data.metadata.page.locale = "zh-CN";
+	data.metadata.design.colors.primary = "rgba(32, 67, 52, 1)";
+	data.metadata.layout.pages = [{ fullWidth: true, main: ["education", "experience"], sidebar: [] }];
+	data.sections.education.title = "教育背景";
+	data.sections.experience.title = "实践经历";
+	const website = { url: "", label: "", inlineLink: false };
+
+	if (profile.school.trim()) {
+		data.sections.education.items = [
+			{
+				id: "student-education",
+				hidden: false,
+				school: profile.school.trim(),
+				area: profile.major.trim(),
+				degree: profile.degree.trim(),
+				period: profile.educationPeriod.trim(),
+				location: "",
+				grade: "",
+				description: "",
+				website,
+			},
+		];
+	}
+
+	data.sections.experience.items = confirmed.map(toStudentExperienceItem);
+	return data;
+}
+
+export function toStudentExperienceItem(entry: ConfirmedExperience) {
+	return {
+		id: entry.experienceId,
+		hidden: false,
+		company: entry.title,
+		position: entry.role,
+		period: entry.period,
+		location: "",
+		website: { url: "", label: "", inlineLink: false },
+		description: `<ul>${entry.bullets.map((bullet) => `<li>${escapeHtml(bullet.text)}</li>`).join("")}</ul>`,
+		roles: [],
+	};
+}
+
+export const studentResumeSample: {
+	profile: StudentProfile;
+	experiences: Experience[];
+	target: string;
+	recommendations: ExperienceRecommendation[];
+	refinements: Record<string, Refinement>;
+} = {
+	profile: {
+		name: "林知远",
+		email: "lin@example.com",
+		phone: "",
+		school: "示例大学",
+		major: "经济学",
+		degree: "本科",
+		educationPeriod: "2024.09 至今",
+	},
+	experiences: [
+		{
+			id: "course-research",
+			title: "新能源汽车行业课程报告",
+			role: "课程小组成员",
+			period: "2026.03–2026.04",
+			source: "我们四人交了一份新能源汽车行业报告。我查了 6 家上市公司的公开年报，把三年的销量数据整理到 Excel，还做了 2 张对比图给小组用。最后的报告是大家一起写的。",
+			contribution: "查阅公司年报，整理销量数据并制作对比图。",
+			deliverable: "提供数据表和两张图，供小组撰写课程报告。",
+		},
+		{
+			id: "competition",
+			title: "校园消费调查比赛",
+			role: "数据整理成员",
+			period: "2026.05",
+			source: "调研问卷是队友设计的。我负责检查回收问卷，标记了 18 份重复或漏填记录，并把有效样本按年级汇总成透视表，供队友写结论。",
+			contribution: "检查回收问卷并按年级进行汇总。",
+			deliverable: "把按年级汇总的透视表交给队友用于撰写结论。",
+		},
+		{
+			id: "campus-event",
+			title: "社团迎新活动",
+			role: "现场志愿者",
+			period: "2026.09",
+			source: "社团迎新的总流程由负责人定。我负责签到和现场引导，将当天的签到表交给负责人核对。",
+			contribution: "负责签到和引导。",
+			deliverable: "向负责人交付当天签到表。",
+		},
+	],
+	target: "行业研究助理",
+	recommendations: [
+		{ experienceId: "course-research", reason: "年报检索和销量对比图可以支撑资料梳理与图表制作要求。" },
+		{ experienceId: "competition", reason: "问卷清理和分组汇总可以展示数据核对与整理能力。" },
+	],
+	refinements: {
+		"course-research": {
+			questions: [],
+			bullets: [
+				{
+					text: "查阅 6 家上市公司公开年报，用 Excel 汇总三年销量数据，制作 2 张对比图供小组撰写行业报告。",
+					sourceQuotes: ["我查了 6 家上市公司的公开年报，把三年的销量数据整理到 Excel，还做了 2 张对比图给小组用。"],
+				},
+			],
+		},
+		competition: {
+			questions: [],
+			bullets: [
+				{
+					text: "核查回收问卷并标记 18 份重复或漏填记录，按年级汇总有效样本至透视表，供队友撰写调研结论。",
+					sourceQuotes: ["我负责检查回收问卷，标记了 18 份重复或漏填记录，并把有效样本按年级汇总成透视表，供队友写结论。"],
+				},
+			],
+		},
+		"campus-event": {
+			questions: [],
+			bullets: [
+				{
+					text: "负责社团迎新签到和现场引导，整理当天签到表供活动负责人核对。",
+					sourceQuotes: ["我负责签到和现场引导，将当天的签到表交给负责人核对。"],
+				},
+			],
+		},
+	},
+};
