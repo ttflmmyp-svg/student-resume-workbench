@@ -9,7 +9,7 @@ import { useIsResumeLocked, useResumeData, useUpdateResumeData } from "@/feature
 import { getReadableErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
 import { editableRefinementSchema, layoutEditKey } from "./draft";
-import { RefineExperience } from "./steps";
+import { RefineExperience } from "./refine-experience";
 
 const editSchema = z.object({ answers: z.string(), refinement: editableRefinementSchema.nullable() });
 type Edit = z.infer<typeof editSchema>;

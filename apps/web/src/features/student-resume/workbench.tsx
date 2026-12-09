@@ -1,14 +1,16 @@
 import type { WorkbenchDraft } from "./draft";
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
 import { Input } from "@reactive-resume/ui/components/input";
 import { Button } from "@reactive-resume/ui/components/button";
 import { toast } from "@reactive-resume/ui/components/toast";
-import { type Experience, studentResumeSample } from "@reactive-resume/schema/student-resume";
+import { studentResumeSample } from "@reactive-resume/schema/student-resume";
 import { Page, PageBody, RootHeader } from "@/components/calm/page";
 import { sessionDraftKey, useSessionDraft } from "@/features/career/hooks";
-import { ChooseExperiences, ExperienceLibrary } from "@/features/student-resume/steps";
+import { ChooseExperiences } from "./choose-experiences";
+import { ExperienceLibrary } from "./experience-library";
+import { useExperienceLibrary } from "./use-experience-library";
 import { emptyDraft, layoutEditKey, parseWorkbenchDraft, sampleDraft } from "@/features/student-resume/draft";
 import { orpc } from "@/libs/orpc/client";
 import { getReadableErrorMessage } from "@/libs/error-message";
@@ -23,29 +25,13 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 		sampleMode ? sampleDraft : emptyDraft,
 		parseWorkbenchDraft,
 	);
-	const library = useQuery({ ...orpc.studentResume.library.queryOptions(), enabled: !sampleMode });
-	const saveEntries = useMutation(orpc.studentResume.addExperiences.mutationOptions());
 	const local = saved.value;
-	const entries = new Map((library.data ?? []).map((entry) => [entry.id, entry]));
-	const unsynced = local.experiences.filter((entry) => !entries.has(entry.id));
-	const experiences = sampleMode ? local.experiences : [...entries.values(), ...unsynced];
+	const { library, experiences, unsynced, persist, saving } = useExperienceLibrary(sampleMode, local.experiences);
 	const legacyIds = local.step === "refine" || local.step === "resume"
 		? [...local.confirmed.map((item) => item.experienceId), ...(local.selectedExperienceId ? [local.selectedExperienceId] : [])]
 		: [];
 	const selectedIds = [...new Set([...local.selectedIds, ...legacyIds])];
 	const draft = { ...local, experiences, selectedIds };
-	async function persist(items: Experience[]) {
-		try {
-			for (let offset = 0; offset < items.length; offset += 100) {
-				await saveEntries.mutateAsync(items.slice(offset, offset + 100));
-			}
-			await queryClient.invalidateQueries({ queryKey: orpc.studentResume.library.key() });
-			return true;
-		} catch (error) {
-			toast.add({ type: "error", description: getReadableErrorMessage(error, "经历未能保存，请重试。") });
-			return false;
-		}
-	}
 	const change = (patch: Partial<WorkbenchDraft>) => saved.setValue((current) => ({ ...current, ...patch }));
 	const recommend = useMutation(
 		orpc.studentResume.recommend.mutationOptions({
@@ -97,13 +83,13 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 			{!sampleMode && library.isError && <Button variant="secondary" onClick={() => void library.refetch()}>经历库读取失败，重新加载</Button>}
 			{!sampleMode && library.isPending && <p role="status">正在读取经历库…</p>}
 			{!sampleMode && library.isSuccess && unsynced.length > 0 && (
-				<Button variant="secondary" loading={saveEntries.isPending} onClick={() => void persist(unsynced)}>
+				<Button variant="secondary" loading={saving} onClick={() => void persist(unsynced)}>
 					将本标签页的 {unsynced.length} 段旧经历保存到账号
 				</Button>
 			)}
 			<ExperienceLibrary draft={draft} change={change} sample={sampleMode}
-				saving={saveEntries.isPending}
-				onSave={sampleMode ? undefined : (entry) => persist([entry])}
+				saving={saving}
+				onSave={sampleMode ? undefined : persist}
 				onContinue={() => {
 					change({ step: "target" });
 					if (libraryOnly) void navigate({ to: "/dashboard/documents", search: { new: "experiences" } });
