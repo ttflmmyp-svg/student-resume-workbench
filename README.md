@@ -4,6 +4,17 @@
 
 首版交付范围是电脑端网页工作台。选择经历、填写名称并点「进入排版页」时创建简历。排版编辑器自动保存，可以从文档列表重新打开。在首页「经历库」保存的经历原话随账号保存，重新登录后可查看。未完成的简历工作稿在当前标签页自动暂存。原标签页里仍有旧经历时，经历库会显示保存到账号的按钮。
 
+## 四人开工入口
+
+先读[项目逻辑与群通知](docs/课程项目/00-项目介绍与产品逻辑.md)，再按[首次运行](docs/课程项目/01-环境搭建与首次运行.md)搭好环境，切到对应的已有分支。
+
+- [A-经历精修与提示词](docs/课程项目/分工/A-经历精修与提示词.md)
+- [B-简历排版与编辑器](docs/课程项目/分工/B-简历排版与编辑器.md)
+- [C-经历库与岗位推荐](docs/课程项目/分工/C-经历库与岗位推荐.md)
+- [D-整体交互与项目集成](docs/课程项目/分工/D-整体交互与项目集成.md)
+
+[仓库邀请、分支与 PR](docs/课程项目/02-GitHub协作与提交指南.md) · [系统架构与数据流](docs/课程项目/03-系统架构与数据流.md) · [公共样例与验收](docs/课程项目/04-公共样例与验收标准.md) · [非组员测试与交付](docs/课程项目/05-用户测试与课程交付.md)
+
 ## 首版功能
 
 | 环节 | 学生怎么用 |
@@ -16,48 +27,6 @@
 前期骨架沿用 Reactive Resume 6.1.2 的登录、编辑器、PDF 预览和导出，并接入账号自己的模型配置。组员用同一份虚构样例验收后，再完善经历库、精修提示词、中文模板和工作台。 [分工、共享样例和接口](协作与接口.md)
 
 每个 PR 由 GitHub Actions 在 Linux 上检查共享 schema、服务端 API 和网页类型，并验证共享样例到简历数据的转换。上游的发布和维护工作流保存在 `.github/workflows-upstream/` 供参考；课程仓库只启用本项目检查流程。
-
-## 本地启动
-
-在 Linux 或 Windows 的 WSL2 Ubuntu 中运行下列命令。先准备 Git、Node.js 26、pnpm 12.23.0、OpenSSL，以及已启动的 Docker 和 Compose。Windows 组员可以把代码克隆到 WSL 的 Linux 文件系统。
-
-1. 在 GitHub 接受私有仓库邀请，用仓库页面的 **Code** 地址克隆，然后在仓库根目录确认工具版本并安装依赖。
-
-   ```bash
-   node --version
-   pnpm --version
-   docker compose version
-   pnpm install --frozen-lockfile
-   ```
-
-   如果还没有 pnpm，可在 Node.js 26 环境运行 `npm install --global pnpm@12.23.0`。
-
-2. 启动 PostgreSQL。应用文件存到本地 `data/`，开发时可以只启动这一个容器。
-
-   ```bash
-   docker compose -f compose.dev.yml up -d --wait postgres
-   ```
-
-3. 首次启动生成本机环境。已有 `.env.local` 时保留其中的现有密钥，并核对数据库连接和存储配置。
-
-   ```bash
-   if [ ! -e .env.local ]; then
-     (
-       umask 077
-       cat > .env.local <<EOF
-   APP_URL=http://localhost:3000
-   DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres
-   STORAGE_BACKEND=local
-   AUTH_SECRET=$(openssl rand -hex 32)
-   ENCRYPTION_SECRET=$(openssl rand -hex 32)
-   EOF
-     )
-   fi
-   ```
-
-4. 运行 `pnpm dev`，打开 [本地工作台](http://localhost:3000)。服务首次启动时会应用数据库迁移。注册本地账号后，去运行 `pnpm dev` 的终端取邮箱验证链接，再登录并进入工作台。
-
-`.env.local` 已被 Git 忽略。保留本机的 `ENCRYPTION_SECRET`，原版用它保护所保存的个人模型密钥。 [上游开发说明](docs/contributing/development.mdx)
 
 ## 验收骨架
 
