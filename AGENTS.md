@@ -1,5 +1,7 @@
 # 课程项目开发约定
 
+组员开工以 `docs/课程项目/组员开工.md` 的账号与分支为准。在个人克隆中先核对 `git status -sb` 和 `git config --local --get student.account`。按文档完成绑定后只向同名个人分支提交与推送，经 PR 合入 main。分支不符时先保留已有改动并核对，避免强制推送。
+
 本仓库的学生简历工作台仅交付电脑端网页。课程功能以 README、协作与接口和 docs/课程项目 下的任务书为准。上游的移动端同步、Linear 工单和发布流程适用于上游贡献。课程开发使用 GitHub PR 记录分工、交接及验证，保留旧数据兼容性和上游许可。涉及共享接口先与 D 协调，数据库迁移由 C 维护。只用虚构资料提交示例。
 
 # Reactive Resume: agent instructions

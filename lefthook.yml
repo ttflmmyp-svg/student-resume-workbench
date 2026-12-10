@@ -35,7 +35,15 @@ pre-commit:
         pnpm exec vp lint --deny-warnings --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
 
+pre-push:
+  jobs:
+    - name: course push destination
+      use_stdin: true
+      run: node tooling/student-branch.mjs push
+
 commit-msg:
   jobs:
+    - name: course branch
+      run: node tooling/student-branch.mjs check
     - name: commitlint
       run: pnpm commitlint --edit {1}
