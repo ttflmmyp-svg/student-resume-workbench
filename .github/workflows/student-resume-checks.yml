@@ -21,8 +21,14 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Check documentation and symlinks through the commit hook
-        # A tracked text file exercises the repository-wide checks without running auto-formatters.
-        run: pnpm exec lefthook run pre-commit --files LICENSE
+        # Stage a text fixture so the repo-wide jobs run without formatting source files.
+        run: |
+          pnpm exec lefthook install
+          echo "Test commit" > course-hook-check.txt
+          git add -- course-hook-check.txt
+          git hook run pre-commit
+          git restore --staged -- course-hook-check.txt
+          rm course-hook-check.txt
         env:
           LEFTHOOK: "1"
       - name: Typecheck workbench and API
