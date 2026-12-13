@@ -6,7 +6,7 @@ The repository is `reactive-resume/reactive-resume`. Docker Hub remains
 
 ## Builds and release safety
 
-`.github/workflows/docker-publish.yml` builds AMD64 and ARM64 on matching native runners.
+`.github/workflows-upstream/docker-publish.yml` builds AMD64 and ARM64 on matching native runners.
 Workflows that check `USE_BLACKSMITH` (CI, autofix, Docker publishing, issue maintenance) run on GitHub-hosted runners
 (`ubuntu-latest`, `ubuntu-24.04-arm`) by default, so forks work without setup. `mobile-release.yml` always
 runs on Blacksmith Linux and macOS runners. Setting `USE_BLACKSMITH=true` switches

@@ -76,6 +76,22 @@ for (const doc of docs) {
 	for (const path of missing) problems.push(`${doc}: names \`${path}\`, which doesn't exist`);
 }
 
+function pointsToGuide(guide) {
+	const path = guide.replace(/AGENTS\.md$/, "CLAUDE.md");
+	const file = join(root, path);
+	if (!existsSync(file)) return false;
+	if (lstatSync(file).isSymbolicLink()) return readlinkSync(file) === "AGENTS.md";
+
+	// Git with core.symlinks=false checks links out as plain files containing the target.
+	// Validate both the staged link and its local representation in these checkouts.
+	return (
+		git("config", "--type=bool", "--default=true", "core.symlinks").trim() === "false" &&
+		git("ls-files", "--stage", "--", path).startsWith("120000 ") &&
+		git("show", ":" + path) === "AGENTS.md" &&
+		readFileSync(file, "utf8") === "AGENTS.md"
+	);
+}
+
 for (const guide of guides) {
 	const size = Buffer.byteLength(readFileSync(join(root, guide)));
 	const budget = guide === "AGENTS.md" ? BUDGETS["AGENTS.md"] : BUDGETS.nested;
@@ -83,9 +99,7 @@ for (const guide of guides) {
 		problems.push(`${guide}: ${size} bytes, over its ${budget}-byte budget; move detail into a linked doc`);
 
 	const claude = join(dirname(guide), "CLAUDE.md");
-	const link = join(root, claude);
-	const ok = existsSync(link) && lstatSync(link).isSymbolicLink() && readlinkSync(link) === "AGENTS.md";
-	if (!ok) problems.push(`${claude}: must be a symlink to AGENTS.md so Claude Code loads ${guide}`);
+	if (!pointsToGuide(guide)) problems.push(`${claude}: must be a symlink to AGENTS.md so Claude Code loads ${guide}`);
 }
 
 for (const path of git("ls-files", "-ci", "--exclude-standard", "-z").split("\0").filter(Boolean)) {

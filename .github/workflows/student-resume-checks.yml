@@ -20,6 +20,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Check documentation and symlinks through the commit hook
+        # A tracked text file exercises the repository-wide checks without running auto-formatters.
+        run: pnpm exec lefthook run pre-commit --files LICENSE
+        env:
+          LEFTHOOK: "1"
       - name: Typecheck workbench and API
         run: pnpm exec turbo run typecheck --filter=@reactive-resume/schema --filter=@reactive-resume/api --filter=web
       - name: Validate shared sample and resume conversion

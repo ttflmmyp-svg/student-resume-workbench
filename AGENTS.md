@@ -133,7 +133,7 @@ files).
   `packages/pdf/src/templates/<name>/`, previews under `apps/web/public/templates/` (command in `apps/web/DESIGN.md`).
 - **Public marketing route**: the TanStack route plus its server fallback and SEO in `apps/server/src/static/web.ts`;
   Vite's dev fallback hides production 404s.
-- **Mobile release**: one workflow, `.github/workflows/mobile-release.yml` (Fastlane in `tooling/mobile`, no EAS);
+- **Mobile release**: one workflow, `.github/workflows-upstream/mobile-release.yml` (Fastlane in `tooling/mobile`, no EAS);
   procedure in `.agents/docs/runbooks/mobile-releases.md`.
 - **Career or workspace behaviour**: update the mapped user guides and screenshots; see "Keep product guides current"
   in `docs/contributing/career-platform.mdx`.
