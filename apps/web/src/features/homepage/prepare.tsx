@@ -183,14 +183,14 @@ function MessagesPanel() {
 			<span className="font-martian text-[.74em] font-medium text-ink-3">{t`Messages · Pasted from your email`}</span>
 			<div className="flex flex-col gap-[.15em] border-b border-line pb-[.7em] text-[.92em] text-ink-2">
 				<span>
-					<b className="font-semibold text-ink">{t`From`}</b> {t`Sam, Fieldnote`}
+					<b className="font-semibold text-ink">{t`From`}</b> {"Sam，示例咨询"}
 				</span>
 				<span>
-					<b className="font-semibold text-ink">{t`Subject`}</b> {t`Re: Senior Product Designer`}
+					<b className="font-semibold text-ink">{t`Subject`}</b> {"Re: 行业研究助理"}
 				</span>
 			</div>
 			<p className="font-display text-[1.25em] leading-[1.45] text-pretty text-ink">
-				{t`Hi Alex, great to confirm: you’ll meet our design team today at ${time}, by video. Could you bring an example of your onboarding work?`}
+				{"你好林知远，今天 ${time} 我们团队会和你视频聊聊。方便带一个你做过的数据整理或报告的案例吗？"}
 				<span className="mt-[.3em] block italic">{t`Sam`}</span>
 			</p>
 
@@ -206,7 +206,7 @@ function MessagesPanel() {
 				</span>
 				<span className="flex items-start gap-[.5em] text-ink-2">
 					<Icon name="check" size={17} className="mt-[.1em] shrink-0 text-accent-text" />
-					{t`Asks for an example of your onboarding work.`}
+					{"请你带一个数据整理或报告的案例。"}
 				</span>
 				<div className="mt-[.2em] flex flex-wrap items-center justify-between gap-[.6em] rounded-[.6em] border border-accent bg-surface px-[.9em] py-[.7em]">
 					<span className="flex items-center gap-[.6em] font-medium text-ink">
@@ -234,34 +234,34 @@ function MessagesPanel() {
 function FitPanel() {
 	const rows = [
 		{
-			requirement: t`Own and evolve a design system`,
+			requirement: "整理上市公司公开数据",
 			tone: "supported",
 			label: t`Supported`,
-			evidence: t`Built a shared design system used by six product teams.`,
+			evidence: "查阅 6 家上市公司公开年报，用 Excel 汇总三年销量数据。",
 		},
 		{
-			requirement: t`Run research with customers`,
+			requirement: "核查问卷数据",
 			tone: "supported",
 			label: t`Supported`,
-			evidence: t`Led research for the onboarding redesign; activation rose from 31% to 44%.`,
+			evidence: "核查 18 份问卷，标记重复或漏填记录并按年级汇总。",
 		},
 		{
-			requirement: t`A high bar for accessibility`,
+			requirement: "制作图表",
 			tone: "supported",
 			label: t`Supported`,
-			evidence: t`Shipped checkout flows that meet WCAG 2.1 AA.`,
+			evidence: "制作 2 张对比图，供小组撰写报告。",
 		},
 		{
-			requirement: t`Lead across functions`,
+			requirement: "团队协作",
 			tone: "partial",
 			label: t`Partly supported`,
-			evidence: t`You partnered with engineering. How you led the work isn’t described yet.`,
+			evidence: "你和队友一起完成报告，但你的个人贡献还没写清楚。",
 		},
 		{
-			requirement: t`Mentor other designers`,
+			requirement: "其他技能",
 			tone: "missing",
 			label: t`No evidence yet`,
-			evidence: t`Knowledge doesn’t mention mentoring.`,
+			evidence: "经历库中没有相关记录。",
 		},
 	] as const;
 
@@ -297,18 +297,18 @@ function PlanPanel() {
 	const rows = [
 		{
 			minutes: 10,
-			title: t`Your onboarding story`,
-			detail: t`Name the problem, what you led and how activation was measured.`,
+			title: "你的课程报告故事",
+			detail: "说明你负责的数据整理和图表制作。",
 		},
 		{
 			minutes: 10,
-			title: t`Design system trade-offs`,
-			detail: t`Rehearse one disagreement with engineering and how it ended.`,
+			title: "数据整理的取舍",
+			detail: "练习讲清个人贡献和团队分工。",
 		},
 		{
 			minutes: 5,
 			title: t`Questions to ask`,
-			detail: t`Who owns the design system today? What does success look like in 90 days?`,
+			detail: "这个岗位主要用什么工具？团队怎么分工？",
 		},
 		{ minutes: 5, title: t`Say it aloud`, detail: t`Practice your introduction once. Keep it to about 90 seconds.` },
 	];
@@ -356,7 +356,7 @@ function PractisePanel({ active }: { active: boolean }) {
 	const { i18n } = useLingui();
 	const earlier = useTime(9 * 60 + 40);
 	const now = useTime(15 * 60 + 20);
-	const question = t`Tell me about a product improvement you led. What was your contribution, and how did you measure success?`;
+	const question = "讲一次你负责的数据整理工作，你的贡献是什么，怎么衡量成果？";
 	const [speaking, setSpeaking] = useState(false);
 
 	// Leaving the tab, or the page, stops the voice.
@@ -397,7 +397,9 @@ function PractisePanel({ active }: { active: boolean }) {
 			<p className="font-display text-[1.4em] leading-[1.25] text-pretty text-ink">{question}</p>
 			<p className="min-h-[5.6em] rounded-[.6em] border border-line-2 px-[.9em] py-[.7em] leading-[1.55] text-ink">
 				<TypedText
-					text={t`At Northwind Labs I led research for our onboarding redesign. I interviewed 14 customers, found three drop-off points, and we shipped a shorter setup. Activation rose from 31% to 44%.`}
+					text={
+						"我负责课程报告的数据部分，查了 6 家上市公司的公开年报，用 Excel 汇总三年销量数据，制作 2 张对比图。数据表和两张图被小组采用，写进了课程报告。"
+					}
 					progress="--ty"
 					rate={120}
 				/>
@@ -413,7 +415,7 @@ function PractisePanel({ active }: { active: boolean }) {
 					<span className="font-medium text-accent-text">{t`Contribution clear`}</span>
 				</span>
 			</div>
-			<span className={cn(note, "mt-auto")}>{t`Practice questions are simulated, not from Fieldnote.`}</span>
+			<span className={cn(note, "mt-auto")}>{t`Practice questions are simulated, not from 示例咨询.`}</span>
 		</div>
 	);
 }
@@ -431,7 +433,7 @@ function DebriefPanel() {
 			<div className="flex flex-col gap-[.3em]">
 				<span className="text-[.86em] text-ink-2">{t`What did they ask?`}</span>
 				<span className="font-display text-[1.3em] leading-[1.3] text-ink italic">
-					{t`“How did you measure the onboarding redesign?”`}
+					{"“你怎么整理和核对这些数据的？”"}
 				</span>
 			</div>
 			<div className="flex flex-col gap-[.45em]">
@@ -494,7 +496,7 @@ function Countdown() {
 }
 
 /**
- * 06 Prepare. The resume Share sent off comes back as a reply: Fieldnote confirms an interview today at half past
+ * 06 Prepare. The resume Share sent off comes back as a reply: 示例咨询 confirms an interview today at half past
  * five. The scroll winds a pencil clock through the day while the application's folder moves from tab to tab: the
  * message read, the fit stamped, a plan ticked off, an answer practised. At the interview everything but the clock
  * steps back for a breath, then the debrief comes in as the light goes. The tabs jump to each part of the day.
@@ -667,12 +669,12 @@ export function Prepare() {
 								);
 							})}
 						</div>
-						{/* The folder's label: the same Fieldnote role Tailor applied to, its stage moving on when the change is applied. */}
+						{/* The folder's label: the same 示例咨询 role Tailor applied to, its stage moving on when the change is applied. */}
 						<span className="me-[.6em] mb-[.45em] hidden shrink-0 -rotate-1 items-center gap-[.5em] rounded-paper bg-paper py-[.3em] ps-[.35em] pe-[.7em] text-[.8em] font-medium text-[oklch(0.3_0.01_95)] shadow-e1 @min-[640px]:flex">
 							<span className="font-anybody grid size-[1.6em] place-items-center rounded-[.35em] bg-[oklch(0.22_0.01_95)] text-[1.05em] leading-none text-white">
 								F
 							</span>
-							{t`Fieldnote`}
+							{t`示例咨询`}
 							<span className="grid">
 								<span className="col-start-1 row-start-1 flex items-center gap-[.35em] opacity-[calc(1-var(--mc))]">
 									<span className="size-[.5em] rounded-full bg-stage-applied" />

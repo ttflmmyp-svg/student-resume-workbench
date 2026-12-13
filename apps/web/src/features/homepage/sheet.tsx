@@ -1,11 +1,10 @@
 import type { MessageDescriptor } from "@lingui/core";
 import type { CSSProperties, ReactNode } from "react";
 import { msg, t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
 import { Icon } from "@reactive-resume/ui/components/icon";
 
 /*
- * The demo resume page that every scene shows: Alex Morgan's resume, in one of five looks. Everything is sized in
+ * The demo resume page that every scene shows: the student's resume, in one of five looks. Everything is sized in
  * cqw so a page reads the same at any width. The scenes steer it through inherited CSS variables:
  *   --chk        Check's scan progress; ticks each section heading as the scan passes it.
  *   --dw         Check's date warning; flags the second job's mixed date format.
@@ -164,32 +163,31 @@ function Keyword({ id, children }: KeywordProps) {
 
 export function ProfileSummary() {
 	return (
-		<Trans>
-			Product designer with nine years of experience building <Keyword id="a">design systems</Keyword> and research-led
-			products for B2B teams.
-		</Trans>
+		<>
+			经济学本科生，负责<Keyword id="a">数据整理</Keyword>和图表制作，整理过 6 家上市公司年报数据。
+		</>
 	);
 }
 
 export function ResearchBullet() {
 	return (
-		<Trans>
-			Led <Keyword id="b">user research</Keyword> for the onboarding redesign; activation rose from 31% to 44%.
-		</Trans>
+		<>
+			负责<Keyword id="b">问卷核查</Keyword>，标记 18 份重复或漏填记录并按年级汇总。
+		</>
 	);
 }
 
 export function AccessibilityBullet() {
 	return (
-		<Trans>
-			Shipped <Keyword id="c">accessible</Keyword> checkout flows for web and iOS, meeting WCAG 2.1 AA.
-		</Trans>
+		<>
+			负责社团迎新<Keyword id="c">签到引导</Keyword>，整理当天签到表。
+		</>
 	);
 }
 
 /** The rewritten line the assistant suggests in Write, and the line the page carries everywhere else. */
 export const designSystemBullet = () =>
-	t`Built a shared design system used by six product teams, cutting UI review time by 40%.`;
+	"查阅 6 家上市公司公开年报，用 Excel 汇总三年销量数据，制作 2 张对比图供小组撰写行业报告。";
 
 type HeadingProps = {
 	template: SheetTemplate;
@@ -216,7 +214,7 @@ function Heading({ template, children, tick }: HeadingProps) {
 
 type SheetProps = { template?: SheetTemplate };
 
-/** Alex Morgan's resume, as a page. Decorative: the scenes' own copy says what it shows. */
+/** the student's resume, as a page. Decorative: the scenes' own copy says what it shows. */
 export function Sheet({ template = sheetTemplates[0] as SheetTemplate }: SheetProps) {
 	return (
 		<div
@@ -229,18 +227,18 @@ export function Sheet({ template = sheetTemplates[0] as SheetTemplate }: SheetPr
 					style={{ alignItems: template.align, ...template.header }}
 				>
 					<span className="leading-none" style={template.title}>
-						{t`Alex Morgan`}
+						林知远
 					</span>
 					<span className="text-[2.3cqw] font-medium" style={{ color: template.subtitleColor }}>
-						{t`Senior Product Designer`}
+						经济学 · 本科
 					</span>
 					<span
 						className="flex flex-wrap gap-x-[3cqw] gap-y-[.4cqw] text-[1.6cqw] opacity-78"
 						style={{ justifyContent: template.align }}
 					>
-						<span>alex@morgan.design</span>
-						<span>{t`Lisbon, Portugal`}</span>
-						<span>morgan.design</span>
+						<span>lin@example.com</span>
+						<span>示例大学</span>
+						<span>2024.09 至今</span>
 					</span>
 				</header>
 
@@ -250,9 +248,7 @@ export function Sheet({ template = sheetTemplates[0] as SheetTemplate }: SheetPr
 							<Heading template={template} tick={0.1}>
 								{t`Profile`}
 							</Heading>
-							<p>
-								<ProfileSummary />
-							</p>
+							<p>经济学本科生，整理过 6 家上市公司年报数据、核查 18 份问卷，制作 2 张对比图。</p>
 						</section>
 
 						<section>
@@ -262,32 +258,28 @@ export function Sheet({ template = sheetTemplates[0] as SheetTemplate }: SheetPr
 							<div className="flex flex-col gap-[1.8cqw]">
 								<div>
 									<div className="flex justify-between gap-[2cqw]">
-										<b className="font-semibold">{t`Lead Product Designer`}</b>
-										<span className="whitespace-nowrap opacity-70">{t`2021 – Present`}</span>
+										<b className="font-semibold">新能源汽车行业课程报告</b>
+										<span className="whitespace-nowrap opacity-70">2026.03–2026.04</span>
 									</div>
-									<div className="opacity-78">{t`Northwind Labs · Lisbon`}</div>
+									<div className="opacity-78">课程小组成员</div>
 									<ul className="mt-[.6cqw] flex list-disc flex-col gap-[.4cqw] ps-[2.2cqw]">
-										<li>{designSystemBullet()}</li>
-										<li>
-											<ResearchBullet />
-										</li>
+										<li>查阅 6 家上市公司公开年报，用 Excel 汇总三年销量数据，制作 2 张对比图供小组撰写行业报告。</li>
+										<li>提供数据表和两张图，供小组撰写课程报告。</li>
 									</ul>
 								</div>
 								<div>
 									<div className="flex justify-between gap-[2cqw]">
-										<b className="font-semibold">{t`Product Designer`}</b>
+										<b className="font-semibold">校园消费调查比赛</b>
 										<span className="grid justify-items-end whitespace-nowrap">
-											<span className="col-start-1 row-start-1 opacity-[calc(.7*(1-var(--dw,0)))]">{t`2017 – 2021`}</span>
+											<span className="col-start-1 row-start-1 opacity-[calc(.7*(1-var(--dw,0)))]">2026.05</span>
 											<span className="col-start-1 row-start-1 -mx-[.5cqw] rounded-[.4cqw] bg-[oklch(0.92_0.09_85)] px-[.5cqw] text-[oklch(0.4_0.09_70)] opacity-[var(--dw,0)] shadow-[0_0_0_.3cqw_oklch(0.75_0.13_80)]">
-												{t`06/2017 – 2021`}
+												2026.05
 											</span>
 										</span>
 									</div>
-									<div className="opacity-78">{t`Parcel & Co. · Porto`}</div>
+									<div className="opacity-78">数据整理成员</div>
 									<ul className="mt-[.6cqw] list-disc ps-[2.2cqw]">
-										<li>
-											<AccessibilityBullet />
-										</li>
+										<li>核查回收问卷并标记 18 份重复或漏填记录，按年级汇总有效样本至透视表，供队友撰写调研结论。</li>
 									</ul>
 								</div>
 							</div>
@@ -298,10 +290,10 @@ export function Sheet({ template = sheetTemplates[0] as SheetTemplate }: SheetPr
 								{t`Education`}
 							</Heading>
 							<div className="flex justify-between gap-[2cqw]">
-								<b className="font-semibold">{t`BA, Communication Design`}</b>
-								<span className="whitespace-nowrap opacity-70">{t`2013 – 2017`}</span>
+								<b className="font-semibold">经济学 · 本科</b>
+								<span className="whitespace-nowrap opacity-70">2024.09 至今</span>
 							</div>
-							<div className="opacity-78">{t`University of Porto`}</div>
+							<div className="opacity-78">示例大学</div>
 						</section>
 					</div>
 
@@ -311,13 +303,13 @@ export function Sheet({ template = sheetTemplates[0] as SheetTemplate }: SheetPr
 								{t`Skills`}
 							</Heading>
 							<div className="flex flex-col gap-[.3cqw]">
-								<span>{t`Design systems`}</span>
-								<span>{t`User research`}</span>
-								<span>{t`Accessibility`}</span>
-								<span>{t`Prototyping`}</span>
-								<span>{t`Figma, HTML and CSS`}</span>
+								<span>Excel</span>
+								<span>数据整理</span>
+								<span>问卷核查</span>
+								<span>图表制作</span>
+								<span>团队协作</span>
 								<span className="block max-h-[calc(var(--kwd,0)*3em)] overflow-hidden opacity-[var(--kwd,0)]">
-									<Keyword id="d">{t`Cross-functional leadership`}</Keyword>
+									<Keyword id="d">现场引导</Keyword>
 								</span>
 							</div>
 						</section>
@@ -326,9 +318,9 @@ export function Sheet({ template = sheetTemplates[0] as SheetTemplate }: SheetPr
 								{t`Languages`}
 							</Heading>
 							<div className="flex flex-col gap-[.3cqw]">
-								<span>{t`English (native)`}</span>
-								<span>{t`Portuguese (native)`}</span>
-								<span>{t`Spanish (B2)`}</span>
+								<span>中文（母语）</span>
+								<span>英语（读写）</span>
+								<span>英语（基础）</span>
 							</div>
 						</section>
 					</div>

@@ -19,21 +19,21 @@ function useStory() {
 			part: "s",
 			letter: t`S`,
 			label: t`Situation`,
-			text: t`Most new teams at Northwind Labs stalled during setup and never reached activation.`,
+			text: "小组要交一份新能源汽车行业报告，但没人整理过公开数据。",
 		},
-		{ part: "t", letter: t`T`, label: t`Task`, text: t`Find out why, and shorten setup without adding support work.` },
+		{ part: "t", letter: t`T`, label: t`Task`, text: "我负责查年报、整理销量数据，并做成图表。" },
 		{
 			part: "a",
 			letter: t`A`,
 			label: t`Action`,
-			text: t`Interviewed 14 customers, mapped three drop-off points and prototyped a shorter setup with engineering.`,
+			text: "查了 6 家上市公司的公开年报，用 Excel 汇总三年销量数据，制作 2 张对比图。",
 		},
-		{ part: "r", letter: t`R`, label: t`Result`, text: t`Activation rose from 31% to 44% in one quarter.` },
+		{ part: "r", letter: t`R`, label: t`Result`, text: "数据表和两张图被小组采用，写进课程报告。" },
 		{
 			part: "f",
 			letter: t`R`,
 			label: t`Reflection`,
-			text: t`Next time, I’d agree how to measure success before the first prototype.`,
+			text: "下次会先和小组确认数据口径，再开始整理。",
 		},
 	] satisfies { part: Part; letter: string; label: string; text: string }[];
 }
@@ -45,36 +45,27 @@ function useStory() {
 function useDraft(destination: Destination, withResult: boolean): Draft {
 	const drafts: Record<Destination, [Part, string][]> = {
 		answer: [
-			["s", t`At Northwind Labs, most new teams stalled before they finished setup.`],
-			[
-				"a",
-				t`I interviewed 14 customers, mapped three drop-off points and prototyped a shorter setup with engineering.`,
-			],
-			["r", t`Activation rose from 31% to 44% in one quarter.`],
+			["s", "小组要交一份新能源汽车行业报告，需要有人整理公开数据。"],
+			["a", "我查了 6 家上市公司年报，用 Excel 汇总三年销量数据，做了 2 张对比图。"],
+			["r", "数据表和两张图被小组采用，写进课程报告。"],
 		],
 		opening: [
-			["s", t`New teams at Northwind were stalling in setup; most never got through.`],
-			["t", t`My job was to find out why, without adding support work.`],
-			[
-				"a",
-				t`So I talked to 14 customers, found the three places people dropped off, and we prototyped a shorter setup.`,
-			],
-			["r", t`Within a quarter, activation went from 31% to 44%.`],
-			["f", t`If I did it again, I’d agree on the measure before the first prototype.`],
+			["s", "小组要交行业报告，但数据还没人整理。"],
+			["t", "我的任务是查年报、整理数据。"],
+			["a", "我查了 6 家上市公司年报，用 Excel 汇总三年销量数据，做了 2 张对比图。"],
+			["r", "数据表和两张图被小组采用。"],
+			["f", "下次会先确认数据口径。"],
 		],
 		reply: [
-			[
-				"a",
-				t`Thanks, Sam. Here’s one: at Northwind Labs I led the onboarding redesign, from 14 customer interviews to a shorter setup.`,
-			],
-			["r", t`Activation rose from 31% to 44% in one quarter.`],
-			["a", t`Happy to walk you through it on our call.`],
+			["a", "谢谢。我负责课程报告的数据部分，查了 6 家上市公司年报，做了 2 张对比图。"],
+			["r", "数据表和两张图被小组采用，写进课程报告。"],
+			["a", "欢迎在电话里详细聊。"],
 		],
 	};
 	const contexts: Record<Destination, string> = {
-		answer: t`Apply · Describe a product improvement you led.`,
+		answer: "申请 · 描述一次你负责的数据整理工作。",
 		opening: t`Practice · Your opening, about 40 seconds aloud`,
-		reply: t`Messages · Reply to Sam at Fieldnote`,
+		reply: t`Messages · Reply to Sam at 示例咨询`,
 	};
 	const kept = drafts[destination].filter(([part]) => withResult || part !== "r");
 
@@ -147,7 +138,7 @@ export function Remember() {
 							{t`Story · 5 of 5 parts`}
 						</span>
 						<h3 className="mt-2 font-display text-[clamp(20px,1.7vw,26px)] leading-[1.15] text-pretty text-ink">
-							{t`Fixing onboarding drop-off at Northwind Labs`}
+							{"整理新能源汽车行业年报数据"}
 						</h3>
 						{/* Below 1000px only the five tiles show, so the switch and the draft it changes share the screen. */}
 						<ul className="mt-4 flex flex-col divide-y divide-line font-ui text-[14px] leading-[1.5] max-[999px]:mt-3 max-[999px]:flex-row max-[999px]:gap-1.5 max-[999px]:divide-y-0">
@@ -212,7 +203,7 @@ export function Remember() {
 								{t`Fact · Accomplishment`}
 							</span>
 							<p className="mt-1.5 font-ui text-[14px] leading-[1.5] text-ink">
-								{t`Activation rose from 31% to 44% in one quarter, measured across new teams.`}
+								{"整理 6 家上市公司三年销量数据，制作 2 张对比图，被小组采用。"}
 							</p>
 							<SwitchRow
 								checked={withResult}
@@ -312,12 +303,12 @@ export function Remember() {
 								{t`Backed by`}
 								<span className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-line px-2 text-ink-2">
 									<Icon name="book-open" size={14} />
-									{t`Onboarding story`}
+									{"课程报告故事"}
 								</span>
 								{withResult && (
 									<span className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-line px-2 text-ink-2">
 										<Icon name="link-simple-horizontal" size={14} />
-										{t`Activation rose from 31%…`}
+										{"整理 6 家上市公司销量数据…"}
 									</span>
 								)}
 							</span>
