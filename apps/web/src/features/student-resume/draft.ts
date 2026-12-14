@@ -15,6 +15,12 @@ const experienceInputSchema = experienceSchema.omit({ id: true }).extend({
 	source: z.string().max(6_000),
 });
 
+/** A split candidate stays editable, so title and source may be empty until the student fills them. */
+const candidateSchema = experienceSchema.extend({
+	title: z.string().max(160),
+	source: z.string().max(6_000),
+});
+
 const candidateBulletSchema = refinementSchema.shape.bullets.element.extend({
 	text: z.string().max(800),
 });
@@ -40,6 +46,8 @@ const draftSchema = z.object({
 	profile: studentProfileSchema,
 	experiences: z.array(experienceSchema),
 	experienceInput: experienceInputSchema,
+	experienceText: z.string().max(6_000).default(""),
+	candidates: z.array(candidateSchema).max(100).default([]),
 	addingExperience: z.boolean(),
 	documentName: z.string().max(100).optional(),
 	target: z.string(),
@@ -78,6 +86,8 @@ export const emptyDraft: WorkbenchDraft = {
 	profile: emptyProfile,
 	experiences: [],
 	experienceInput: emptyExperienceInput,
+	experienceText: "",
+	candidates: [],
 	addingExperience: false,
 	target: "",
 };
@@ -88,7 +98,8 @@ export const sampleDraft: WorkbenchDraft = {
 	target: studentResumeSample.target,
 };
 
-export const layoutEditKey = (resumeId: string, experienceId: string) => "student-layout:" + resumeId + ":" + experienceId;
+export const layoutEditKey = (resumeId: string, experienceId: string) =>
+	"student-layout:" + resumeId + ":" + experienceId;
 
 export const parseWorkbenchDraft = (value: unknown) => draftSchema.safeParse(value).data;
 
