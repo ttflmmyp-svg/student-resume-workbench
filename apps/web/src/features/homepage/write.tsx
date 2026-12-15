@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { cn } from "@reactive-resume/utils/style";
 import { goToScene, SCENE, useLanding } from "./scroll";
-import { AccessibilityBullet, designSystemBullet, ResearchBullet } from "./sheet";
 import { Doodle, SceneCaption, TypedText } from "./ui";
 
 /** Scene progress for the accepted suggestion (Accept) and for the open comment (Keep mine, Undo). */
@@ -104,12 +103,12 @@ export function Write() {
 								{t`Experience`}
 							</span>
 							<div className="flex items-baseline justify-between gap-[1em]">
-								<b className="font-display text-[1.55em] leading-[1.1] font-normal">{t`Lead Product Designer`}</b>
+								<b className="font-display text-[1.55em] leading-[1.1] font-normal">新能源汽车行业课程报告</b>
 								<span className="font-martian text-[.72em] whitespace-nowrap text-[oklch(0.5_0.01_95)]">
-									{t`2021 – Present`}
+									2026.03–2026.04
 								</span>
 							</div>
-							<span className="text-[oklch(0.45_0.01_95)]">{t`Northwind Labs · Lisbon`}</span>
+							<span className="text-[oklch(0.45_0.01_95)]">课程小组成员</span>
 						</div>
 
 						{/* Each line draws its own bullet, so the rewrite keeps one when the original collapses away. */}
@@ -120,7 +119,7 @@ export function Write() {
 									className="relative block ps-[1.1em] opacity-[calc(1-var(--oc))] [clip-path:inset(0_0_calc(100%-var(--wov))_0)] before:absolute before:start-[.25em] before:content-['•']"
 								>
 									<TypedText
-										text={t`Responsible for the design system and helping other teams with their designs.`}
+										text={"我查了 6 家上市公司的公开年报，把三年的销量数据整理到 Excel，还做了 2 张对比图。"}
 										progress="--ta"
 										className="bg-[linear-gradient(oklch(0.55_0.17_27),oklch(0.55_0.17_27))] [box-decoration-break:clone] [background-size:calc(var(--st)*100%)_2px] [background-position:0_58%] bg-no-repeat text-[color-mix(in_oklch,oklch(0.28_0.01_95),oklch(0.55_0.15_27)_calc(var(--st)*70%))]"
 									/>
@@ -129,7 +128,11 @@ export function Write() {
 									data-line-new
 									className="relative block [translate:0_calc(var(--wov)-var(--oh,0px))] ps-[1.1em] [clip-path:inset(0_0_calc(100%-var(--wnv))_0)] before:absolute before:start-[.25em] before:opacity-(--cl) before:content-['•']"
 								>
-									<TypedText text={designSystemBullet()} progress="--ti" charClassName="typed-suggestion" />
+									<TypedText
+										text={"查阅 6 家上市公司公开年报，用 Excel 汇总三年销量数据，制作 2 张对比图供小组撰写行业报告。"}
+										progress="--ti"
+										charClassName="typed-suggestion"
+									/>
 								</span>
 							</li>
 						</ul>
@@ -200,20 +203,16 @@ export function Write() {
 						</div>
 
 						<ul className="col-start-1 [translate:0_calc(-1*var(--row-off))] list-disc ps-[1.1em]">
-							<li>
-								<ResearchBullet />
-							</li>
+							<li>提供数据表和两张图，供小组撰写课程报告。</li>
 						</ul>
 						<div className="col-start-1 mt-[1.2em] flex [translate:0_calc(-1*var(--row-off))] flex-col gap-[.25em]">
 							<div className="flex items-baseline justify-between gap-[1em]">
-								<b className="font-display text-[1.55em] leading-[1.1] font-normal">{t`Product Designer`}</b>
-								<span className="font-martian text-[.72em] whitespace-nowrap text-[oklch(0.5_0.01_95)]">{t`2017 – 2021`}</span>
+								<b className="font-display text-[1.55em] leading-[1.1] font-normal">校园消费调查比赛</b>
+								<span className="font-martian text-[.72em] whitespace-nowrap text-[oklch(0.5_0.01_95)]">2026.05</span>
 							</div>
-							<span className="text-[oklch(0.45_0.01_95)]">{t`Parcel & Co. · Porto`}</span>
+							<span className="text-[oklch(0.45_0.01_95)]">数据整理成员</span>
 							<ul className="mt-[.3em] list-disc ps-[1.1em]">
-								<li>
-									<AccessibilityBullet />
-								</li>
+								<li>核查回收问卷并标记 18 份重复或漏填记录，按年级汇总有效样本至透视表，供队友撰写调研结论。</li>
 							</ul>
 						</div>
 					</div>

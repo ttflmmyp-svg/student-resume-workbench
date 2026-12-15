@@ -27,12 +27,12 @@ function ParsedText({ fixed }: { fixed: boolean }) {
 	return (
 		<>
 			<div>
-				<span className={field}>name</span> <span className="text-[2.6cqw]">{t`Alex Morgan`}</span>
+				<span className={field}>name</span> <span className="text-[2.6cqw]">林知远</span>
 				<br />
-				<span className={field}>title</span> {t`Senior Product Designer`}
+				<span className={field}>title</span> 经济学 · 本科
 				<br />
-				<span className={field}>email</span> alex@morgan.design <span className={field}>loc</span> {t`Lisbon, Portugal`}{" "}
-				<span className={field}>url</span> morgan.design
+				<span className={field}>email</span> lin@example.com <span className={field}>loc</span> 示例大学{" "}
+				<span className={field}>url</span> 示例大学
 			</div>
 			<div>
 				{section(t`Profile`)}
@@ -42,34 +42,31 @@ function ParsedText({ fixed }: { fixed: boolean }) {
 			<div>
 				{section(t`Experience`, 2)}
 				<br />
-				<span className={field}>role</span> {t`Lead Product Designer`} <span className={field}>org</span>{" "}
-				{t`Northwind Labs`}
+				<span className={field}>role</span> 新能源汽车行业课程报告 <span className={field}>org</span> 课程小组成员
 				<br />
-				<span className={field}>dates</span> {t`2021 – Present`}
+				<span className={field}>dates</span> 2026.03–2026.04
 				<span className="block truncate">· {designSystemBullet()}</span>
-				<span className={field}>role</span> {t`Product Designer`} <span className={field}>org</span> {t`Parcel & Co.`}
+				<span className={field}>role</span> 校园消费调查比赛 <span className={field}>org</span> 数据整理成员
 				<br />
 				<span className={field}>dates</span>{" "}
 				<span data-park className={fixed ? "text-[oklch(0.86_0.12_150)]" : "text-[oklch(0.85_0.13_85)]"}>
-					{fixed ? `${t`2017 – 2021`} ✓ ${t`one format`}` : `${t`06/2017 – 2021`} ⚠ ${t`mixed format`}`}
+					{fixed ? `$2026.05 ✓ ${t`one format`}` : `$2026.05 ⚠ ${t`mixed format`}`}
 				</span>
 			</div>
 			<div>
 				{section(t`Education`, 1)}
 				<br />
-				{t`BA, Communication Design`} · {t`University of Porto`} · {t`2013 – 2017`}
+				经济学 · 本科 · 示例大学 · 2024.09 至今
 			</div>
 			<div>
 				{section(t`Skills`, 6)}
 				<br />
-				<span className="lowercase">
-					{[t`Design systems`, t`User research`, t`Accessibility`, t`Prototyping`, t`Figma, HTML and CSS`].join(", ")}
-				</span>
+				<span className="lowercase">{["Excel", "数据整理", "问卷核查", "图表制作", "团队协作"].join(", ")}</span>
 			</div>
 			<div>
 				{section(t`Languages`, 3)}
 				<br />
-				<span className="lowercase">{[t`English (native)`, t`Portuguese (native)`, t`Spanish (B2)`].join(", ")}</span>
+				<span className="lowercase">{["中文（母语）", "英语（读写）"].join(", ")}</span>
 			</div>
 		</>
 	);
