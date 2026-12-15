@@ -7,7 +7,6 @@ import { getRouteApi } from "@tanstack/react-router";
 import { Fragment, useEffect, useState } from "react";
 import { filterSections } from "@reactive-resume/pdf/filtering";
 import { entryHeaderOf } from "@reactive-resume/schema/resume/data";
-import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { templateLayouts } from "@reactive-resume/schema/templates";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
@@ -31,8 +30,9 @@ import { ACCENTS, matchDensity, matchMargins, rgbaToHex } from "@/features/resum
 import { ColorGroup } from "@/features/resume/editor/design/style-groups";
 import { TemplateGroup } from "@/features/resume/editor/design/template-group";
 import { useEditorStore } from "@/features/resume/editor/store";
-import { StudentLayoutPanel } from "@/features/student-resume/layout-panel";
 import { LockedNote } from "@/features/resume/editor/write/write-panel";
+import { resetDesignDefaults } from "@/features/student-resume/design-defaults";
+import { StudentLayoutPanel } from "@/features/student-resume/layout-panel";
 
 const ICONS: Record<DesignCategory, IconName> = {
 	template: "layout",
@@ -49,6 +49,7 @@ export function DesignPanel() {
 	const locked = useIsResumeLocked();
 	const route = getRouteApi("/builder/$resumeId");
 	const { resumeId } = route.useParams();
+	const { studentLayout } = route.useLoaderData();
 	const { designCategory: category = null } = route.useSearch();
 	const navigate = route.useNavigate();
 	const setCategory = (designCategory: DesignCategory | null) =>
@@ -179,7 +180,7 @@ export function DesignPanel() {
 							))}
 						</List>
 						<fieldset disabled={locked} className="contents">
-							<ResetDesign />
+							<ResetDesign studentLayout={studentLayout} />
 						</fieldset>
 					</>
 				)}
@@ -217,7 +218,7 @@ export function DesignPanel() {
 	);
 }
 
-function ResetDesign() {
+function ResetDesign({ studentLayout }: { studentLayout: boolean }) {
 	const update = useUpdateResumeData();
 	return (
 		<div className="mt-auto border-t border-line pt-3 pb-5">
@@ -225,25 +226,7 @@ function ResetDesign() {
 				variant="ghost"
 				className="-ms-3.5"
 				onClick={() => {
-					update(
-						(draft) => {
-							const defaults = defaultResumeData.metadata;
-							draft.metadata.typography = structuredClone(defaults.typography);
-							draft.metadata.design = structuredClone(defaults.design);
-							draft.metadata.layout.sidebarWidth = defaults.layout.sidebarWidth;
-							const { gapX, gapY, marginX, marginY, hideIcons, hideLinkUnderline, hideSectionIcons } = defaults.page;
-							Object.assign(draft.metadata.page, {
-								gapX,
-								gapY,
-								marginX,
-								marginY,
-								hideIcons,
-								hideLinkUnderline,
-								hideSectionIcons,
-							});
-						},
-						{ newStep: true },
-					);
+					update((draft) => resetDesignDefaults(draft, studentLayout), { newStep: true });
 					undoToast(t`Design reset to defaults`);
 				}}
 			>

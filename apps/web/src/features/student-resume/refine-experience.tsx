@@ -1,5 +1,6 @@
 import type { WorkbenchDraft } from "./draft";
 import type { Experience } from "@reactive-resume/schema/student-resume";
+import { useId } from "react";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Textarea } from "@reactive-resume/ui/components/textarea";
 
@@ -18,6 +19,7 @@ export function RefineExperience({
 	onRefine: () => void;
 	onConfirm: () => void;
 }) {
+	const answersId = useId();
 	const refinement = draft.refinement;
 	const hasCandidate = refinement?.bullets.some((bullet) => bullet.text.trim());
 	return (
@@ -38,9 +40,10 @@ export function RefineExperience({
 					))}
 				</ul>
 			)}
-			<label className="grid gap-1.5 text-sm font-medium">
+			<label htmlFor={answersId} className="grid gap-1.5 text-sm font-medium">
 				补充说明（可选）
 				<Textarea
+					id={answersId}
 					rows={3}
 					maxLength={3_000}
 					disabled={refining}
@@ -81,9 +84,10 @@ export function RefineExperience({
 									))}
 								</blockquote>
 							</div>
-							<label className="grid min-w-0 gap-1.5 text-sm font-medium">
+							<label htmlFor={`${answersId}-candidate-${index}`} className="grid min-w-0 gap-1.5 text-sm font-medium">
 								候选文案
 								<Textarea
+									id={`${answersId}-candidate-${index}`}
 									rows={4}
 									maxLength={800}
 									disabled={refining}
