@@ -1,8 +1,9 @@
 import type { AiAction } from "@reactive-resume/schema/ai-usage";
+import { ORPCError } from "@orpc/server";
 import { and, asc, eq } from "drizzle-orm";
+import z from "zod";
 import { db } from "@reactive-resume/db/client";
 import { resume, studentExperience, studentLayout } from "@reactive-resume/db/schema";
-import { ORPCError } from "@orpc/server";
 import {
 	confirmedExperienceSchema,
 	studentProfileSchema,
@@ -12,9 +13,7 @@ import {
 	experienceSchema,
 	refinementSchema,
 } from "@reactive-resume/schema/student-resume";
-import z from "zod";
 import { protectedProcedure } from "../../context";
-import { resumeService } from "../resume/service";
 import { aiRequestRateLimit, resumeMutationRateLimit } from "../../middleware/rate-limit";
 import { aiProvidersService } from "../ai-providers/service";
 import { dataBlock } from "../ai/data-block";
@@ -22,8 +21,10 @@ import { approvedAiProviderId } from "../ai/destination";
 import { generateJson } from "../ai/generate-json";
 import { getModel } from "../ai/service";
 import { createAiUsage } from "../ai/usage";
+import { resumeService } from "../resume/service";
 import { recommendPrompt } from "./recommend-prompt";
 import { refinePrompt } from "./refine-prompt";
+import { splitPrompt, splitExperiencesResponseSchema } from "./split-prompt";
 
 const targetSchema = z.string().trim().max(12_000);
 const recommendationResponseSchema = z.object({ recommendations: z.array(experienceRecommendationSchema).max(30) });
@@ -67,41 +68,59 @@ async function generateForStudent<T>(
 }
 
 export const studentResumeRouter = {
-	createLayout: protectedProcedure.route({ tags: ["Internal"] })
-		.input(z.object({
-			name: z.string().trim().min(1).max(100),
-			context: studentLayoutSchema,
-			profile: studentProfileSchema,
-			confirmed: z.array(confirmedExperienceSchema).max(100),
-		}))
+	createLayout: protectedProcedure
+		.route({ tags: ["Internal"] })
+		.input(
+			z.object({
+				name: z.string().trim().min(1).max(100),
+				context: studentLayoutSchema,
+				profile: studentProfileSchema,
+				confirmed: z.array(confirmedExperienceSchema).max(100),
+			}),
+		)
 		.use(resumeMutationRateLimit)
-		.handler(({ context, input }) => resumeService.create({
-			userId: context.user.id, name: input.name, tags: [],
-			data: toStudentResumeData(input.profile, input.confirmed),
-			inTransaction: async (tx, resumeId) => {
-				await tx.insert(studentLayout).values({ resumeId, context: input.context });
-			},
-		})),
-	layout: protectedProcedure.route({ tags: ["Internal"] })
+		.handler(({ context, input }) =>
+			resumeService.create({
+				userId: context.user.id,
+				name: input.name,
+				tags: [],
+				data: toStudentResumeData(input.profile, input.confirmed),
+				inTransaction: async (tx, resumeId) => {
+					await tx.insert(studentLayout).values({ resumeId, context: input.context });
+				},
+			}),
+		),
+	layout: protectedProcedure
+		.route({ tags: ["Internal"] })
 		.input(z.object({ resumeId: z.string() }))
 		.output(studentLayoutSchema.nullable())
 		.handler(async ({ context, input }) => {
-			const [row] = await db.select({ context: studentLayout.context }).from(studentLayout)
+			const [row] = await db
+				.select({ context: studentLayout.context })
+				.from(studentLayout)
 				.innerJoin(resume, eq(resume.id, studentLayout.resumeId))
 				.where(and(eq(resume.userId, context.user.id), eq(resume.id, input.resumeId)));
 			return row?.context ?? null;
 		}),
-	library: protectedProcedure.route({ tags: ["Internal"] })
+	library: protectedProcedure
+		.route({ tags: ["Internal"] })
 		.output(z.array(experienceSchema))
 		.handler(async ({ context }) => {
-			const rows = await db.select({ data: studentExperience.data }).from(studentExperience)
-				.where(eq(studentExperience.userId, context.user.id)).orderBy(asc(studentExperience.createdAt), asc(studentExperience.id));
+			const rows = await db
+				.select({ data: studentExperience.data })
+				.from(studentExperience)
+				.where(eq(studentExperience.userId, context.user.id))
+				.orderBy(asc(studentExperience.createdAt), asc(studentExperience.id));
 			return rows.map((row) => row.data);
 		}),
-	addExperiences: protectedProcedure.route({ tags: ["Internal"] })
+	addExperiences: protectedProcedure
+		.route({ tags: ["Internal"] })
 		.input(z.array(experienceSchema).min(1).max(100))
 		.handler(async ({ context, input }) => {
-			await db.insert(studentExperience).values(input.map((data) => ({ userId: context.user.id, id: data.id, data }))).onConflictDoNothing();
+			await db
+				.insert(studentExperience)
+				.values(input.map((data) => ({ userId: context.user.id, id: data.id, data })))
+				.onConflictDoNothing();
 		}),
 	recommend: protectedProcedure
 		.route({ tags: ["Internal"] })
@@ -148,5 +167,25 @@ export const studentResumeRouter = {
 				throw new ORPCError("BAD_GATEWAY", { message: "模型没有提供可核对的文案。补充经历原话后重试。" });
 			}
 			return { questions: response.questions, bullets };
+		}),
+	splitExperiences: protectedProcedure
+		.route({ tags: ["Internal"] })
+		.input(z.object({ text: z.string().trim().min(1).max(6_000) }))
+		.use(aiRequestRateLimit)
+		.output(splitExperiencesResponseSchema)
+		.handler(async ({ context, input, signal }) => {
+			const response = await generateForStudent(
+				context.user.id,
+				"split",
+				splitPrompt,
+				input,
+				splitExperiencesResponseSchema,
+				signal,
+			);
+			const experiences = response.experiences.filter((item) => input.text.includes(item.source));
+			if (!experiences.length) {
+				throw new ORPCError("BAD_GATEWAY", { message: "模型没有提供可核对的拆分。调整文字后重试，或改用本地拆分。" });
+			}
+			return { experiences };
 		}),
 };

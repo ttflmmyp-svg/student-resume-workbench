@@ -1,11 +1,15 @@
 import type { WorkbenchDraft } from "./draft";
 import type { Experience } from "@reactive-resume/schema/student-resume";
+import { ORPCError } from "@orpc/client";
 import { useRef, useState } from "react";
 import { studentResumeSample } from "@reactive-resume/schema/student-resume";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Input } from "@reactive-resume/ui/components/input";
 import { Textarea } from "@reactive-resume/ui/components/textarea";
+import { toast } from "@reactive-resume/ui/components/toast";
+import { isNetworkError } from "@reactive-resume/utils/http";
 import { splitExperiences } from "./split-experiences";
+import { client } from "@/libs/orpc/client";
 
 type ChangeDraft = (patch: Partial<WorkbenchDraft>) => void;
 
@@ -28,6 +32,13 @@ const emptyCandidate = () =>
 		deliverable: "",
 	}) satisfies Experience;
 
+/** Only expected AI failures trigger the local fallback; any other error surfaces as a real bug. */
+function isExpectedSplitError(error: unknown): boolean {
+	if (error instanceof ORPCError) return true;
+	if (error instanceof DOMException && error.name === "AbortError") return true;
+	return isNetworkError(error);
+}
+
 export function ExperienceLibrary({
 	draft,
 	change,
@@ -47,6 +58,7 @@ export function ExperienceLibrary({
 
 	const pendingId = useRef<string | null>(null);
 	const [mergeSelection, setMergeSelection] = useState<string[]>([]);
+	const [splitting, setSplitting] = useState(false);
 
 	async function addExperience(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -78,9 +90,32 @@ export function ExperienceLibrary({
 		});
 	}
 
-	function splitText() {
-		if (!draft.experienceText.trim()) return;
-		change({ candidates: splitExperiences(draft.experienceText), recommendations: [] });
+	function applyLocalSplit(text: string) {
+		change({ candidates: splitExperiences(text), recommendations: [] });
+		toast.add({ type: "info", description: "已用本地规则拆分，可以继续编辑。" });
+	}
+
+	async function splitText() {
+		const text = draft.experienceText.trim();
+		if (!text) return;
+		setSplitting(true);
+		try {
+			const result = await client.studentResume.splitExperiences({ text });
+			const experiences = result.experiences ?? [];
+			if (experiences.length === 0) {
+				applyLocalSplit(text);
+				return;
+			}
+			change({
+				candidates: experiences.map((item) => ({ ...item, id: crypto.randomUUID() })),
+				recommendations: [],
+			});
+		} catch (error) {
+			if (!isExpectedSplitError(error)) throw error;
+			applyLocalSplit(text);
+		} finally {
+			setSplitting(false);
+		}
 	}
 
 	function updateCandidate(id: string, patch: Partial<Experience>) {
@@ -186,7 +221,12 @@ export function ExperienceLibrary({
 						/>
 					</label>
 					<div className="flex flex-wrap gap-2">
-						<Button variant="secondary" disabled={!draft.experienceText.trim()} onClick={splitText}>
+						<Button
+							variant="secondary"
+							loading={splitting}
+							disabled={!draft.experienceText.trim()}
+							onClick={() => void splitText()}
+						>
 							拆分成长文经历
 						</Button>
 						<Button variant="secondary" onClick={addCandidate}>

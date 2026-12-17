@@ -22,7 +22,10 @@ export async function authorizeAiRequest(
 	const test = operation === "aiProviders.test";
 	const rebind = operation === "agent.threads.update" && typeof fields.aiProviderId === "string";
 	const chat = operation === "agent.messages.send" || operation === "agent.attachments.create";
-	const studentResumeAction = operation === "studentResume.recommend" || operation === "studentResume.refine";
+	const studentResumeAction =
+		operation === "studentResume.recommend" ||
+		operation === "studentResume.refine" ||
+		operation === "studentResume.splitExperiences";
 	if (
 		!scheduled &&
 		!test &&
@@ -134,7 +137,9 @@ export async function authorizeAiRequest(
 							? t`Shares the target role and all experiences in this library, including source text, personal contributions and deliverables. Your profile and contact details are excluded. The AI returns editable suggestions.`
 							: operation === "studentResume.refine"
 								? t`Shares the target role, the selected experience with its source text, personal contribution and deliverable, plus your optional answers. Your profile and contact details are excluded. Review every draft against its cited source before accepting.`
-						: null;
+								: operation === "studentResume.splitExperiences"
+									? t`Shares only the text you are splitting. Your profile, contact details and other experiences are excluded. The AI returns editable experience candidates.`
+									: null;
 		const data =
 			reviewData ??
 			(webOnly

@@ -27,6 +27,7 @@ export const aiActionLabel = (action: AiAction) =>
 		"career-chat": t`Career chat`,
 		transcription: t`Voice transcription`,
 		speech: t`Voice playback`,
+		split: t`Split experiences`,
 	})[action];
 
 type AiResultUsageProps = { usage: AiUsageSummary | null | undefined };
