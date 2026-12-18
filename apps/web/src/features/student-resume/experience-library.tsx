@@ -1,13 +1,14 @@
 import type { WorkbenchDraft } from "./draft";
 import type { Experience } from "@reactive-resume/schema/student-resume";
 import { ORPCError } from "@orpc/client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { studentResumeSample } from "@reactive-resume/schema/student-resume";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Input } from "@reactive-resume/ui/components/input";
 import { Textarea } from "@reactive-resume/ui/components/textarea";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { isNetworkError } from "@reactive-resume/utils/http";
+import { canDictate, dictate } from "./dictation";
 import { splitExperiences } from "./split-experiences";
 import { client } from "@/libs/orpc/client";
 
@@ -39,6 +40,64 @@ function isExpectedSplitError(error: unknown): boolean {
 	return isNetworkError(error);
 }
 
+/** A readable message for the browser dictation's error codes; the typed text is never touched. */
+function dictationErrorText(error: string): string {
+	switch (error) {
+		case "not-allowed":
+		case "audio-capture":
+			return "麦克风权限被拒绝，可以手动输入文字。";
+		case "no-speech":
+			return "没有听到声音，请重试或手动输入。";
+		case "network":
+			return "语音识别网络失败，已保留文字，可手动输入。";
+		default:
+			return "听写失败，已保留文字，可手动输入。";
+	}
+}
+
+/** 麦克风图标（内联 SVG，不引入图标库）。 */
+function MicIcon() {
+	return (
+		<svg
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth={2}
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			className="size-4"
+			aria-hidden="true"
+		>
+			<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+			<path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+			<line x1="12" x2="12" y1="19" y2="22" />
+		</svg>
+	);
+}
+
+/** 麦克风加一杠（停止态），表示「正在听写、点击停止」。 */
+function MicOffIcon() {
+	return (
+		<svg
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth={2}
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			className="size-4"
+			aria-hidden="true"
+		>
+			<line x1="2" x2="22" y1="2" y2="22" />
+			<path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2" />
+			<path d="M5 10v2a7 7 0 0 0 12 5" />
+			<path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" />
+			<path d="M9 9v3a3 3 0 0 0 5.12 2.12" />
+			<line x1="12" x2="12" y1="19" y2="22" />
+		</svg>
+	);
+}
+
 export function ExperienceLibrary({
 	draft,
 	change,
@@ -59,6 +118,58 @@ export function ExperienceLibrary({
 	const pendingId = useRef<string | null>(null);
 	const [mergeSelection, setMergeSelection] = useState<string[]>([]);
 	const [splitting, setSplitting] = useState(false);
+	const [dictating, setDictating] = useState(false);
+	const [dictationText, setDictationText] = useState("");
+	const dictationRef = useRef<{ stop: () => void; cancel: () => void } | null>(null);
+	// Latest draft.experienceText, so dictation appends to what's on screen right now.
+	const experienceTextRef = useRef(draft.experienceText);
+
+	// Keep the ref in sync outside render; reading/writing refs during render is disallowed.
+	useEffect(() => {
+		experienceTextRef.current = draft.experienceText;
+	}, [draft.experienceText]);
+
+	// Leaving the page mid-dictation cancels the session; typed text is never touched.
+	useEffect(() => () => dictationRef.current?.cancel(), []);
+
+	function startDictation() {
+		if (dictating || !canDictate()) return;
+		setDictating(true);
+		setDictationText("");
+		try {
+			dictationRef.current = dictate({
+				lang: "zh-CN",
+				// onText/onStop 都是「累计全量」文字，直接整体赋值，不能 += 追加（见 dictation.ts）。
+				onText: setDictationText,
+				onStop: (text) => {
+					const finalText = text.trim();
+					if (finalText) {
+						const existing = experienceTextRef.current.trim();
+						change({ experienceText: existing ? `${existing}\n${finalText}` : finalText });
+					}
+					setDictating(false);
+					setDictationText("");
+					dictationRef.current = null;
+				},
+				onError: (error) => {
+					// 三种失败都只提示、保留已输入文字，绝不清空 draft.experienceText。
+					toast.add({ type: "error", description: dictationErrorText(error) });
+					setDictating(false);
+					setDictationText("");
+					dictationRef.current = null;
+				},
+			});
+		} catch {
+			toast.add({ type: "error", description: "当前浏览器无法听写，请手动输入。" });
+			setDictating(false);
+			setDictationText("");
+			dictationRef.current = null;
+		}
+	}
+
+	function stopDictation() {
+		dictationRef.current?.stop();
+	}
 
 	async function addExperience(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -209,17 +320,36 @@ export function ExperienceLibrary({
 			{!sample && (
 				<section className="space-y-4 rounded-lg border border-line p-4">
 					<h2 className="text-base font-semibold">从一段口述拆分经历</h2>
-					<label htmlFor="experience-text" className="grid gap-1.5 text-sm font-medium">
-						口述长文
-						<Textarea
-							id="experience-text"
-							rows={5}
-							maxLength={6_000}
-							value={draft.experienceText}
-							placeholder="粘贴你的一段口述，例如：我大一参加学院迎新，负责签到。后来参加市场调查比赛，负责整理问卷。上学期做新能源汽车行业报告，我负责查年报。"
-							onChange={(event) => change({ experienceText: event.target.value })}
-						/>
-					</label>
+					<div className="relative">
+						<label htmlFor="experience-text" className="grid gap-1.5 text-sm font-medium">
+							口述长文
+							<Textarea
+								id="experience-text"
+								rows={5}
+								maxLength={6_000}
+								value={draft.experienceText}
+								placeholder="粘贴你的一段口述，例如：我大一参加学院迎新，负责签到。后来参加市场调查比赛，负责整理问卷。上学期做新能源汽车行业报告，我负责查年报。"
+								onChange={(event) => change({ experienceText: event.target.value })}
+								className="pe-12"
+							/>
+						</label>
+						{canDictate() && (
+							<Button
+								variant="ghost"
+								size="icon"
+								aria-label={dictating ? "停止听写" : "开始听写"}
+								title={dictating ? "停止听写" : "开始听写"}
+								onClick={dictating ? stopDictation : startDictation}
+								className="absolute right-2 bottom-2"
+							>
+								{dictating ? <MicOffIcon /> : <MicIcon />}
+							</Button>
+						)}
+					</div>
+					{canDictate() && (
+						<span className="text-xs text-ink-3">浏览器可能把音频发送给识别服务，本应用不保存录音。</span>
+					)}
+					{dictating && <p className="text-sm whitespace-pre-wrap text-ink-2">{dictationText || "正在听写…"}</p>}
 					<div className="flex flex-wrap gap-2">
 						<Button
 							variant="secondary"
