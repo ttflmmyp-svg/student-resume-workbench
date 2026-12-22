@@ -37,6 +37,8 @@ const emptyCandidate = () =>
 function isExpectedSplitError(error: unknown): boolean {
 	if (error instanceof ORPCError) return true;
 	if (error instanceof DOMException && error.name === "AbortError") return true;
+	// No tested AI provider: the consent gate rejects before any data is sent, so fall back to local splitting.
+	if (error instanceof Error && error.name === "NoAiProvider") return true;
 	return isNetworkError(error);
 }
 
@@ -357,12 +359,18 @@ export function ExperienceLibrary({
 							disabled={!draft.experienceText.trim()}
 							onClick={() => void splitText()}
 						>
-							拆分成长文经历
+							一键拆分经历
 						</Button>
 						<Button variant="secondary" onClick={addCandidate}>
 							手动补填一段
 						</Button>
 					</div>
+					<p className="text-xs text-ink-3">
+						未配置 AI 时用本地规则拆分。配置后拆分更智能，也可用于推荐岗位和精修文案。
+						<a className="text-accent-text hover:underline" href="/dashboard/settings/ai">
+							去配置
+						</a>
+					</p>
 					{draft.candidates.length > 0 && (
 						<>
 							<ul className="space-y-3">
@@ -387,20 +395,32 @@ export function ExperienceLibrary({
 											</div>
 										</div>
 										<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-											{experienceFields.map(([key, label]) => (
-												<label key={key} className="grid min-w-0 gap-1.5 text-sm font-medium">
-													{label}
-													<Input
-														maxLength={
-															key === "contribution" || key === "deliverable" ? 1_500 : key === "title" ? 160 : 120
-														}
-														value={candidate[key]}
-														onChange={(event) =>
-															updateCandidate(candidate.id, { [key]: event.target.value } as Partial<Experience>)
-														}
-													/>
-												</label>
-											))}
+											{experienceFields.map(([key, label]) => {
+												const long = key === "contribution" || key === "deliverable";
+												return (
+													<label key={key} className="grid min-w-0 gap-1.5 text-sm font-medium">
+														{label}
+														{long ? (
+															<Textarea
+																rows={3}
+																maxLength={1_500}
+																value={candidate[key]}
+																onChange={(event) =>
+																	updateCandidate(candidate.id, { [key]: event.target.value } as Partial<Experience>)
+																}
+															/>
+														) : (
+															<Input
+																maxLength={key === "title" ? 160 : 120}
+																value={candidate[key]}
+																onChange={(event) =>
+																	updateCandidate(candidate.id, { [key]: event.target.value } as Partial<Experience>)
+																}
+															/>
+														)}
+													</label>
+												);
+											})}
 										</div>
 										<label htmlFor={`candidate-source-${candidate.id}`} className="grid gap-1.5 text-sm font-medium">
 											经历原话
@@ -435,17 +455,29 @@ export function ExperienceLibrary({
 			{draft.addingExperience && (
 				<form inert={saving} className="space-y-3 rounded-lg bg-sunken p-4" onSubmit={addExperience}>
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-						{experienceFields.map(([key, label]) => (
-							<label key={key} className="grid min-w-0 gap-1.5 text-sm font-medium">
-								{label}
-								<Input
-									required={key === "title"}
-									maxLength={key === "contribution" || key === "deliverable" ? 1_500 : key === "title" ? 160 : 120}
-									value={input[key]}
-									onChange={(event) => change({ experienceInput: { ...input, [key]: event.target.value } })}
-								/>
-							</label>
-						))}
+						{experienceFields.map(([key, label]) => {
+							const long = key === "contribution" || key === "deliverable";
+							return (
+								<label key={key} className="grid min-w-0 gap-1.5 text-sm font-medium">
+									{label}
+									{long ? (
+										<Textarea
+											rows={3}
+											maxLength={1_500}
+											value={input[key]}
+											onChange={(event) => change({ experienceInput: { ...input, [key]: event.target.value } })}
+										/>
+									) : (
+										<Input
+											required={key === "title"}
+											maxLength={key === "title" ? 160 : 120}
+											value={input[key]}
+											onChange={(event) => change({ experienceInput: { ...input, [key]: event.target.value } })}
+										/>
+									)}
+								</label>
+							);
+						})}
 					</div>
 					<label htmlFor="experience-source" className="grid gap-1.5 text-sm font-medium">
 						经历原话
