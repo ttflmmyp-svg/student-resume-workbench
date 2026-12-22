@@ -1,7 +1,6 @@
 import type { WorkbenchDraft } from "./draft";
 import type { Experience } from "@reactive-resume/schema/student-resume";
 import { ORPCError } from "@orpc/client";
-import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { studentResumeSample } from "@reactive-resume/schema/student-resume";
 import { Button } from "@reactive-resume/ui/components/button";
@@ -368,9 +367,9 @@ export function ExperienceLibrary({
 					</div>
 					<p className="text-xs text-ink-3">
 						未配置 AI 时用本地规则拆分。配置后拆分更智能，也可用于推荐岗位和精修文案。
-						<Link className="text-accent-text hover:underline" to="/dashboard/settings/ai">
+						<a className="text-accent-text hover:underline" href="/dashboard/settings/ai">
 							去配置
-						</Link>
+						</a>
 					</p>
 					{draft.candidates.length > 0 && (
 						<>
