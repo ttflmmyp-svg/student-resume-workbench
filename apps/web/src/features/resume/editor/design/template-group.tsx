@@ -1,3 +1,4 @@
+import type { TemplateMetadata } from "@/dialogs/resume/template/data";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import type { Template } from "@reactive-resume/schema/templates";
 import type { ReactNode } from "react";
@@ -209,6 +210,7 @@ function TemplateCard({ id, data, current, previewing, onPreview }: TemplateCard
 	const visible = useInView(ref, { margin: "240px" });
 	const resumeId = useResumeStore((state) => state.resume?.id ?? "");
 	const { data: thumbnail } = useTemplateThumbnail(id, data, visible, resumeId);
+	const metadata: TemplateMetadata = templates[id];
 	return (
 		<button
 			ref={ref}
@@ -227,7 +229,8 @@ function TemplateCard({ id, data, current, previewing, onPreview }: TemplateCard
 				<img src={thumbnail ?? templates[id].imageUrl} alt="" className="size-full object-cover object-top" />
 			</span>
 			<span className="mt-[7px] flex items-center gap-1.5 t-ui font-medium">
-				{templates[id].name}
+				{metadata.name}
+				{metadata.recommended && <Badge variant="accent">{t`Recommended`}</Badge>}
 				{previewing ? (
 					<Badge variant="accent">{t`Previewing`}</Badge>
 				) : (

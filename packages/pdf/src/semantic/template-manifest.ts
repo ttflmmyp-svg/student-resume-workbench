@@ -5,6 +5,7 @@ import type { Template } from "@reactive-resume/schema/templates";
 import { azurillSemanticManifest } from "../templates/azurill/semantic";
 import { bronzorSemanticManifest } from "../templates/bronzor/semantic";
 import { chikoritaSemanticManifest } from "../templates/chikorita/semantic";
+import { collegeSemanticManifest } from "../templates/college/semantic";
 import { ditgarSemanticManifest } from "../templates/ditgar/semantic";
 import { dittoSemanticManifest } from "../templates/ditto/semantic";
 import { gengarSemanticManifest } from "../templates/gengar/semantic";
@@ -140,6 +141,7 @@ export type TemplateSemanticManifest = {
 };
 
 const TEMPLATE_SEMANTIC_MANIFESTS = {
+	college: collegeSemanticManifest,
 	azurill: azurillSemanticManifest,
 	bronzor: bronzorSemanticManifest,
 	chikorita: chikoritaSemanticManifest,
