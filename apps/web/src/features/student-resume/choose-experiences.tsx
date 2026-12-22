@@ -25,9 +25,10 @@ export function ChooseExperiences({
 	const remaining = draft.experiences.filter((item) => !reasons.has(item.id));
 	return (
 		<div className="space-y-5">
-			<label className="grid gap-1.5 text-sm font-medium">
+			<label htmlFor="target" className="grid gap-1.5 text-sm font-medium">
 				目标岗位或岗位描述
 				<Textarea
+					id="target"
 					rows={4}
 					maxLength={6_000}
 					disabled={recommending}
@@ -49,10 +50,16 @@ export function ChooseExperiences({
 				<p className="text-sm text-ink-3">先到经历库添加一段经历。</p>
 			) : (
 				<ul className="divide-y divide-line border-y border-line">
-					{[...recommended, ...remaining].map((item) => (
-						<li key={item.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+					{[...recommended, ...remaining].map((item, index) => (
+						<li
+							key={item.id}
+							className={`flex flex-wrap items-start justify-between gap-3 py-3 ${reasons.has(item.id) ? "bg-sunken" : ""}`}
+						>
 							<div className="min-w-0 flex-1 basis-40">
-								<p className="text-sm font-medium break-words">{item.title}</p>
+								<p className="text-sm font-medium break-words">
+									<span className="text-ink-3">{index + 1}. </span>
+									{item.title}
+								</p>
 								{reasons.get(item.id) && <p className="pt-1 text-sm break-words text-ink-3">{reasons.get(item.id)}</p>}
 							</div>
 							<Button
