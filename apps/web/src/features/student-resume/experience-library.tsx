@@ -395,20 +395,32 @@ export function ExperienceLibrary({
 											</div>
 										</div>
 										<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-											{experienceFields.map(([key, label]) => (
-												<label key={key} className="grid min-w-0 gap-1.5 text-sm font-medium">
-													{label}
-													<Input
-														maxLength={
-															key === "contribution" || key === "deliverable" ? 1_500 : key === "title" ? 160 : 120
-														}
-														value={candidate[key]}
-														onChange={(event) =>
-															updateCandidate(candidate.id, { [key]: event.target.value } as Partial<Experience>)
-														}
-													/>
-												</label>
-											))}
+											{experienceFields.map(([key, label]) => {
+												const long = key === "contribution" || key === "deliverable";
+												return (
+													<label key={key} className="grid min-w-0 gap-1.5 text-sm font-medium">
+														{label}
+														{long ? (
+															<Textarea
+																rows={3}
+																maxLength={1_500}
+																value={candidate[key]}
+																onChange={(event) =>
+																	updateCandidate(candidate.id, { [key]: event.target.value } as Partial<Experience>)
+																}
+															/>
+														) : (
+															<Input
+																maxLength={key === "title" ? 160 : 120}
+																value={candidate[key]}
+																onChange={(event) =>
+																	updateCandidate(candidate.id, { [key]: event.target.value } as Partial<Experience>)
+																}
+															/>
+														)}
+													</label>
+												);
+											})}
 										</div>
 										<label htmlFor={`candidate-source-${candidate.id}`} className="grid gap-1.5 text-sm font-medium">
 											经历原话
@@ -443,17 +455,29 @@ export function ExperienceLibrary({
 			{draft.addingExperience && (
 				<form inert={saving} className="space-y-3 rounded-lg bg-sunken p-4" onSubmit={addExperience}>
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-						{experienceFields.map(([key, label]) => (
-							<label key={key} className="grid min-w-0 gap-1.5 text-sm font-medium">
-								{label}
-								<Input
-									required={key === "title"}
-									maxLength={key === "contribution" || key === "deliverable" ? 1_500 : key === "title" ? 160 : 120}
-									value={input[key]}
-									onChange={(event) => change({ experienceInput: { ...input, [key]: event.target.value } })}
-								/>
-							</label>
-						))}
+						{experienceFields.map(([key, label]) => {
+							const long = key === "contribution" || key === "deliverable";
+							return (
+								<label key={key} className="grid min-w-0 gap-1.5 text-sm font-medium">
+									{label}
+									{long ? (
+										<Textarea
+											rows={3}
+											maxLength={1_500}
+											value={input[key]}
+											onChange={(event) => change({ experienceInput: { ...input, [key]: event.target.value } })}
+										/>
+									) : (
+										<Input
+											required={key === "title"}
+											maxLength={key === "title" ? 160 : 120}
+											value={input[key]}
+											onChange={(event) => change({ experienceInput: { ...input, [key]: event.target.value } })}
+										/>
+									)}
+								</label>
+							);
+						})}
 					</div>
 					<label htmlFor="experience-source" className="grid gap-1.5 text-sm font-medium">
 						经历原话
