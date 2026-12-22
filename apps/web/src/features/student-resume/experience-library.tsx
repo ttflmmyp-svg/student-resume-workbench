@@ -37,6 +37,8 @@ const emptyCandidate = () =>
 function isExpectedSplitError(error: unknown): boolean {
 	if (error instanceof ORPCError) return true;
 	if (error instanceof DOMException && error.name === "AbortError") return true;
+	// No tested AI provider: the consent gate rejects before any data is sent, so fall back to local splitting.
+	if (error instanceof Error && error.name === "NoAiProvider") return true;
 	return isNetworkError(error);
 }
 
@@ -357,7 +359,7 @@ export function ExperienceLibrary({
 							disabled={!draft.experienceText.trim()}
 							onClick={() => void splitText()}
 						>
-							拆分成长文经历
+							一键拆分经历
 						</Button>
 						<Button variant="secondary" onClick={addCandidate}>
 							手动补填一段
