@@ -98,7 +98,7 @@ function CollegeGroup({
 function Header({ styles }: { styles: CollegeStyles }) {
 	const { basics, picture } = useRender();
 	return (
-		<SemanticHeaderView style={styles.header}>
+		<SemanticHeaderView reservePictureSpace={false} style={styles.header}>
 			{hasTemplatePicture(picture) && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
 			<View style={styles.headerIdentity}>
 				<Heading style={styles.headerName}>{basics.name}</Heading>
@@ -114,6 +114,8 @@ function Header({ styles }: { styles: CollegeStyles }) {
 function useCollegeTemplate() {
 	const { metadata, r, foreground, background, metrics, base } = useTemplateBase();
 	return useMemo(() => {
+		const pictureHeight = Math.max(metadata.typography.body.fontSize * 5.5, 54);
+		const pictureWidth = pictureHeight * 0.75;
 		const colors: TemplateColorRoles = { foreground, background, primary: foreground };
 		const styles = StyleSheet.create({
 			...base,
@@ -123,8 +125,15 @@ function useCollegeTemplate() {
 				paddingVertical: metrics.page.paddingVertical,
 				rowGap: metrics.gapY(1.5),
 			},
-			header: { alignItems: "center" },
-			headerIdentity: { width: "100%", alignItems: "center", rowGap: metrics.gapY(0.35) },
+			header: { alignItems: "center", minHeight: pictureHeight },
+			picture: { ...base.picture, width: pictureWidth, height: pictureHeight, aspectRatio: 0.75 },
+			headerIdentity: {
+				width: "100%",
+				minHeight: pictureHeight,
+				alignItems: "center",
+				justifyContent: "center",
+				rowGap: metrics.gapY(0.35),
+			},
 			headerName: {
 				fontSize: metadata.typography.heading.fontSize * 1.35,
 				fontWeight: metadata.typography.heading.fontWeights.at(-1) ?? "700",
