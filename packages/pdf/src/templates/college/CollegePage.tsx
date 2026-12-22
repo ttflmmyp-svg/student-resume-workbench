@@ -2,11 +2,12 @@ import type { TemplatePageProps } from "../../document";
 import type { Style } from "../../forme/style-types";
 import type { TemplateColorRoles, TemplateStyleSlots } from "../shared/types";
 import { useMemo } from "react";
+import { deriveCollegeInformation } from "@reactive-resume/resume/college-information";
 import { Page, StyleSheet, View } from "#react-pdf-renderer";
 import { useRender } from "../../context";
-import { useRenderedSectionIds, useResolvedNode } from "../../semantic/context";
+import { resolvedPdfFlowProps } from "../../semantic/adapter";
+import { SemanticNodeKeyProvider, useRenderedSectionIds, useResolvedNode } from "../../semantic/context";
 import { semanticNodeKeys } from "../../semantic/node-keys";
-import { parseCollegeEducationDescription } from "../shared/college-content";
 import { EmailContactItem, PhoneContactItem } from "../shared/contact-item";
 import { TemplateProvider } from "../shared/context";
 import { filterSections } from "../shared/filtering";
@@ -59,31 +60,7 @@ export function CollegePage({ page, pageSize, pageMinHeightStyle, showHeader, pa
 	const otherSections = sections.filter(
 		(section) => !grouped.has(section) && section !== "skills" && section !== "awards",
 	);
-	const educationDetails = data.sections.education.items
-		.filter((item) => !item.hidden)
-		.map((item) => parseCollegeEducationDescription(item.description));
-	const unique = (values: string[]) => [...new Set(values.map((value) => value.trim()).filter(Boolean))];
-	const positions = unique(educationDetails.flatMap((details) => details.positions));
-	const honors = unique([
-		...educationDetails.flatMap((details) => details.honors),
-		...(sections.includes("awards")
-			? data.sections.awards.items
-					.filter((item) => !item.hidden)
-					.map((item) => [item.title, item.date ? `（${item.date}）` : ""].join(""))
-			: []),
-	]);
-	const skills = unique(
-		sections.includes("skills")
-			? data.sections.skills.items
-					.filter((item) => !item.hidden)
-					.flatMap((item) => (item.keywords.length > 0 ? item.keywords : [item.name]))
-			: [],
-	);
-	const information = [
-		{ label: "学生职务", values: positions },
-		{ label: "荣誉奖项", values: honors },
-		{ label: "工作技能", values: skills },
-	].filter((item) => item.values.length > 0);
+	const information = deriveCollegeInformation(data).filter((item) => item.label.trim() && item.content.trim());
 
 	return (
 		<Page
@@ -101,7 +78,12 @@ export function CollegePage({ page, pageSize, pageMinHeightStyle, showHeader, pa
 						) : null;
 					})}
 					{(information.length > 0 || otherSections.length > 0) && (
-						<CollegeInformation information={information} sections={otherSections} styles={styles} />
+						<CollegeInformation
+							pageNodeKey={pageNodeKey}
+							information={information}
+							sections={otherSections}
+							styles={styles}
+						/>
 					)}
 				</SemanticRegionView>
 			</TemplateProvider>
@@ -110,29 +92,39 @@ export function CollegePage({ page, pageSize, pageMinHeightStyle, showHeader, pa
 }
 
 function CollegeInformation({
+	pageNodeKey,
 	information,
 	sections,
 	styles,
 }: {
-	information: { label: string; values: string[] }[];
+	pageNodeKey: string;
+	information: { id: string; label: string; content: string }[];
 	sections: readonly string[];
 	styles: CollegeStyles;
 }) {
+	const nodeKey = semanticNodeKeys.section(pageNodeKey, "skills");
+	const resolved = useResolvedNode(nodeKey);
 	return (
-		<View style={composeStyles(styles.section)}>
-			<Heading style={composeStyles(styles.sectionHeading)}>其他信息</Heading>
-			<View style={styles.informationList}>
-				{information.map((item) => (
-					<Text key={item.label} bindSemanticNode={false}>
-						<Bold bindSemanticNode={false}>{item.label}：</Bold>
-						{item.values.join("；")}
-					</Text>
+		<SemanticNodeKeyProvider nodeKey={nodeKey}>
+			<View
+				{...resolvedPdfFlowProps(resolved)}
+				data-resume-node={nodeKey}
+				style={composeStyles(styles.section, resolved.style)}
+			>
+				<Heading style={composeStyles(styles.sectionHeading)}>其他信息</Heading>
+				<View style={styles.informationList}>
+					{information.map((item) => (
+						<Text key={item.id} bindSemanticNode={false}>
+							<Bold bindSemanticNode={false}>{item.label}：</Bold>
+							{item.content}
+						</Text>
+					))}
+				</View>
+				{sections.map((section) => (
+					<Section key={section} section={section} placement="main" showHeading={false} />
 				))}
 			</View>
-			{sections.map((section) => (
-				<Section key={section} section={section} placement="main" showHeading={false} />
-			))}
-		</View>
+		</SemanticNodeKeyProvider>
 	);
 }
 
