@@ -158,6 +158,8 @@ type SectionProps = {
 	showHeading?: boolean;
 };
 
+const ShowSectionHeadingContext = createContext(true);
+
 type SemanticTextRun = {
 	field: string;
 	value: string;
@@ -344,6 +346,7 @@ const getVisibleItems = <T extends { hidden: boolean }>(section: ItemSection<T>,
 
 const SectionShell = ({ sectionId, title, showHeading = true, children }: SectionShellProps) => {
 	const data = useRender();
+	const shouldShowHeading = showHeading && use(ShowSectionHeadingContext);
 	const pageNodeKey = useTemplatePageNodeKey();
 	const sectionNodeKey = useSemanticSectionNodeKey(pageNodeKey, sectionId);
 	const resolved = useResolvedNode(sectionNodeKey);
@@ -386,7 +389,7 @@ const SectionShell = ({ sectionId, title, showHeading = true, children }: Sectio
 		return (
 			<SemanticNodeKeyProvider nodeKey={sectionNodeKey}>
 				<View style={resolvedSectionStyle} {...flowProps} data-resume-node={sectionNodeKey}>
-					{showHeading && sectionHeadingEnabled && (
+					{shouldShowHeading && sectionHeadingEnabled && (
 						<Heading style={composeStyles(sectionHeadingStyle)}>{sectionTitle}</Heading>
 					)}
 					{children}
@@ -399,7 +402,7 @@ const SectionShell = ({ sectionId, title, showHeading = true, children }: Sectio
 	return (
 		<SemanticNodeKeyProvider nodeKey={sectionNodeKey}>
 			<View style={resolvedSectionStyle} {...flowProps} data-resume-node={sectionNodeKey}>
-				{showHeading && sectionHeadingEnabled && sectionHeadingVisible && (
+				{shouldShowHeading && sectionHeadingEnabled && sectionHeadingVisible && (
 					<View
 						{...resolvedPdfFlowProps(sectionHeadingResolved)}
 						{...{ [HEADING_NODE_PROP]: sectionHeadingNodeKey }}
@@ -1880,5 +1883,9 @@ export const Section = ({ section: sectionId, placement, showHeading = true }: S
 
 	const render = (sectionMap as Record<string, (() => ReactNode) | undefined>)[custom?.type ?? sectionId];
 
-	return <TemplatePlacementProvider placement={placement}>{render?.()}</TemplatePlacementProvider>;
+	return (
+		<TemplatePlacementProvider placement={placement}>
+			<ShowSectionHeadingContext value={showHeading}>{render?.()}</ShowSectionHeadingContext>
+		</TemplatePlacementProvider>
+	);
 };

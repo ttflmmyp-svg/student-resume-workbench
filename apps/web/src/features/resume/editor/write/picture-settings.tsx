@@ -4,10 +4,10 @@ import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useMutation } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import Cropper from "react-easy-crop";
 import { pictureSchema } from "@reactive-resume/schema/resume/data";
-import { Button } from "@reactive-resume/ui/components/button";
+import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
 import { ButtonGroup } from "@reactive-resume/ui/components/button-group";
 import {
 	Dialog,
@@ -588,6 +588,7 @@ type PictureSettingsProps = { locked: boolean };
 
 export function PictureSettings({ locked }: PictureSettingsProps) {
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const fileInputId = useId();
 	const appOrigin = window.location.origin;
 
 	const [cropState, setCropState] = useState<CropState | null>(null);
@@ -733,6 +734,7 @@ export function PictureSettings({ locked }: PictureSettingsProps) {
 	return (
 		<div id="sidebar-picture" className="col-span-full flex items-center gap-3">
 			<input
+				id={fileInputId}
 				ref={fileInputRef}
 				type="file"
 				accept="image/*"
@@ -764,9 +766,17 @@ export function PictureSettings({ locked }: PictureSettingsProps) {
 			/>
 
 			{!picture.url && (
-				<Button variant="secondary" size="sm" disabled={locked} onClick={onSelectPicture}>
+				<label
+					htmlFor={locked ? undefined : fileInputId}
+					aria-disabled={locked || undefined}
+					className={buttonVariants({
+						variant: "secondary",
+						size: "sm",
+						className: locked ? "pointer-events-none opacity-45" : undefined,
+					})}
+				>
 					<Trans>Add photo</Trans>
-				</Button>
+				</label>
 			)}
 			<Popover>
 				<PopoverTrigger
@@ -855,18 +865,18 @@ export function PictureSettings({ locked }: PictureSettingsProps) {
 					</form>
 				</PopoverContent>
 			</Popover>
+			<IconButton
+				icon={picture.hidden ? "eye-slash" : "eye"}
+				label={picture.hidden ? t`Show photo` : t`Hide photo`}
+				size="icon-sm"
+				disabled={locked}
+				onClick={() => {
+					form.setFieldValue("hidden", !picture.hidden);
+					handleAutoSave();
+				}}
+			/>
 			{picture.url && (
 				<>
-					<IconButton
-						icon={picture.hidden ? "eye-slash" : "eye"}
-						label={picture.hidden ? t`Show photo` : t`Hide photo`}
-						size="icon-sm"
-						disabled={locked}
-						onClick={() => {
-							form.setFieldValue("hidden", !picture.hidden);
-							handleAutoSave();
-						}}
-					/>
 					<IconButton icon="trash" label={t`Remove photo`} size="icon-sm" disabled={locked} onClick={onDeletePicture} />
 				</>
 			)}

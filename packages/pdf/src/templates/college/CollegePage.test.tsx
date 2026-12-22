@@ -67,6 +67,9 @@ describe("College recommended template", () => {
 
 		const name = find(data.basics.name);
 		expect(name.transform[4] + name.width / 2).toBeCloseTo(page.width / 2, 0);
+		expect(page.items.filter((item) => ["Summary", "Education", "Experience", "Skills"].includes(item.str))).toEqual(
+			[],
+		);
 		expect(find(experience.company).transform[5]).toBeCloseTo(find(experience.position).transform[5], 1);
 		expect(find(experience.company).transform[5]).toBeCloseTo(find(experience.period).transform[5], 1);
 		expect(find(experience.period).transform[4] + find(experience.period).width).toBeCloseTo(page.width - 24, 0);

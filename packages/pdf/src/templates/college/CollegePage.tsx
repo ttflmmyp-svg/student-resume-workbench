@@ -6,13 +6,7 @@ import { Page, StyleSheet, View } from "#react-pdf-renderer";
 import { useRender } from "../../context";
 import { useRenderedSectionIds, useResolvedNode } from "../../semantic/context";
 import { semanticNodeKeys } from "../../semantic/node-keys";
-import {
-	CustomFieldContactItem,
-	EmailContactItem,
-	LocationContactItem,
-	PhoneContactItem,
-	WebsiteContactItem,
-} from "../shared/contact-item";
+import { EmailContactItem, PhoneContactItem } from "../shared/contact-item";
 import { TemplateProvider } from "../shared/context";
 import { filterSections } from "../shared/filtering";
 import { getTemplateMetrics } from "../shared/metrics";
@@ -23,19 +17,24 @@ import {
 	SemanticHeaderPicture,
 	SemanticHeaderView,
 	SemanticRegionView,
-	Text,
 } from "../shared/primitives";
 import { Section } from "../shared/sections";
 import { composeStyles, headerNameLineHeight } from "../shared/styles";
 import { useTemplateBase } from "../shared/template-base";
 
-type CollegeStyles = Omit<TemplateStyleSlots, "page"> & {
+const COLLEGE_GROUPS = [
+	{ title: "教育背景", sections: ["education"] },
+	{ title: "实践经历", sections: ["experience", "projects", "volunteer"] },
+] as const;
+
+type CollegeStyles = Omit<TemplateStyleSlots, "page" | "section" | "sectionHeading"> & {
 	page: Style;
+	section: Style;
+	sectionHeading: Style;
 	header: Style;
 	picture: Style;
 	headerIdentity: Style;
 	headerName: Style;
-	headerHeadline: Style;
 	contactList: Style;
 	contactItem: Style;
 	contactText: Style;
@@ -52,6 +51,8 @@ export function CollegePage({ page, pageSize, pageMinHeightStyle, showHeader, pa
 		pageNodeKey,
 		filterSections([...page.main, ...(page.fullWidth ? [] : page.sidebar)], data),
 	);
+	const grouped = new Set<string>(["summary", ...COLLEGE_GROUPS.flatMap((group) => group.sections)]);
+	const otherSections = sections.filter((section) => !grouped.has(section));
 
 	return (
 		<Page
@@ -62,12 +63,35 @@ export function CollegePage({ page, pageSize, pageMinHeightStyle, showHeader, pa
 			<TemplateProvider pageNodeKey={pageNodeKey} styles={styles} colors={colors}>
 				{showHeader && <Header styles={styles} />}
 				<SemanticRegionView region="main" style={{ rowGap: metrics.gapY(1.25) }}>
-					{sections.map((section) => (
-						<Section key={section} section={section} placement="main" />
-					))}
+					{COLLEGE_GROUPS.map((group) => {
+						const visibleSections = group.sections.filter((section) => sections.includes(section));
+						return visibleSections.length > 0 ? (
+							<CollegeGroup key={group.title} title={group.title} sections={visibleSections} styles={styles} />
+						) : null;
+					})}
+					{otherSections.length > 0 && <CollegeGroup title="其他信息" sections={otherSections} styles={styles} />}
 				</SemanticRegionView>
 			</TemplateProvider>
 		</Page>
+	);
+}
+
+function CollegeGroup({
+	title,
+	sections,
+	styles,
+}: {
+	title: string;
+	sections: readonly string[];
+	styles: CollegeStyles;
+}) {
+	return (
+		<View style={composeStyles(styles.section)}>
+			<Heading style={composeStyles(styles.sectionHeading)}>{title}</Heading>
+			{sections.map((section) => (
+				<Section key={section} section={section} placement="main" showHeading={false} />
+			))}
+		</View>
 	);
 }
 
@@ -78,20 +102,9 @@ function Header({ styles }: { styles: CollegeStyles }) {
 			{hasTemplatePicture(picture) && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
 			<View style={styles.headerIdentity}>
 				<Heading style={styles.headerName}>{basics.name}</Heading>
-				{basics.headline && <Text style={styles.headerHeadline}>{basics.headline}</Text>}
 				<SemanticContactListView style={styles.contactList}>
 					<PhoneContactItem phone={basics.phone} style={styles.contactItem} textStyle={styles.contactText} />
 					<EmailContactItem email={basics.email} style={styles.contactItem} textStyle={styles.contactText} />
-					<WebsiteContactItem website={basics.website} style={styles.contactItem} textStyle={styles.contactText} />
-					<LocationContactItem location={basics.location} style={styles.contactItem} textStyle={styles.contactText} />
-					{basics.customFields.map((field) => (
-						<CustomFieldContactItem
-							key={field.id}
-							field={field}
-							style={styles.contactItem}
-							textStyle={styles.contactText}
-						/>
-					))}
 				</SemanticContactListView>
 			</View>
 		</SemanticHeaderView>
@@ -118,7 +131,6 @@ function useCollegeTemplate() {
 				lineHeight: headerNameLineHeight,
 				textAlign: "center",
 			},
-			headerHeadline: { textAlign: "center", fontSize: metadata.typography.body.fontSize },
 			contactList: {
 				flexDirection: r.row,
 				flexWrap: "wrap",
