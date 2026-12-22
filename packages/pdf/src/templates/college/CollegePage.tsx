@@ -6,17 +6,20 @@ import { Page, StyleSheet, View } from "#react-pdf-renderer";
 import { useRender } from "../../context";
 import { useRenderedSectionIds, useResolvedNode } from "../../semantic/context";
 import { semanticNodeKeys } from "../../semantic/node-keys";
+import { parseCollegeEducationDescription } from "../shared/college-content";
 import { EmailContactItem, PhoneContactItem } from "../shared/contact-item";
 import { TemplateProvider } from "../shared/context";
 import { filterSections } from "../shared/filtering";
 import { getTemplateMetrics } from "../shared/metrics";
 import { hasTemplatePicture } from "../shared/picture";
 import {
+	Bold,
 	Heading,
 	SemanticContactListView,
 	SemanticHeaderPicture,
 	SemanticHeaderView,
 	SemanticRegionView,
+	Text,
 } from "../shared/primitives";
 import { Section } from "../shared/sections";
 import { composeStyles, headerNameLineHeight } from "../shared/styles";
@@ -38,6 +41,7 @@ type CollegeStyles = Omit<TemplateStyleSlots, "page" | "section" | "sectionHeadi
 	contactList: Style;
 	contactItem: Style;
 	contactText: Style;
+	informationList: Style;
 };
 
 /** College-recommended Chinese format: compact black type, ruled headings and one clear reading column. */
@@ -52,7 +56,34 @@ export function CollegePage({ page, pageSize, pageMinHeightStyle, showHeader, pa
 		filterSections([...page.main, ...(page.fullWidth ? [] : page.sidebar)], data),
 	);
 	const grouped = new Set<string>(["summary", ...COLLEGE_GROUPS.flatMap((group) => group.sections)]);
-	const otherSections = sections.filter((section) => !grouped.has(section));
+	const otherSections = sections.filter(
+		(section) => !grouped.has(section) && section !== "skills" && section !== "awards",
+	);
+	const educationDetails = data.sections.education.items
+		.filter((item) => !item.hidden)
+		.map((item) => parseCollegeEducationDescription(item.description));
+	const unique = (values: string[]) => [...new Set(values.map((value) => value.trim()).filter(Boolean))];
+	const positions = unique(educationDetails.flatMap((details) => details.positions));
+	const honors = unique([
+		...educationDetails.flatMap((details) => details.honors),
+		...(sections.includes("awards")
+			? data.sections.awards.items
+					.filter((item) => !item.hidden)
+					.map((item) => [item.title, item.date ? `（${item.date}）` : ""].join(""))
+			: []),
+	]);
+	const skills = unique(
+		sections.includes("skills")
+			? data.sections.skills.items
+					.filter((item) => !item.hidden)
+					.flatMap((item) => (item.keywords.length > 0 ? item.keywords : [item.name]))
+			: [],
+	);
+	const information = [
+		{ label: "学生职务", values: positions },
+		{ label: "荣誉奖项", values: honors },
+		{ label: "工作技能", values: skills },
+	].filter((item) => item.values.length > 0);
 
 	return (
 		<Page
@@ -69,10 +100,39 @@ export function CollegePage({ page, pageSize, pageMinHeightStyle, showHeader, pa
 							<CollegeGroup key={group.title} title={group.title} sections={visibleSections} styles={styles} />
 						) : null;
 					})}
-					{otherSections.length > 0 && <CollegeGroup title="其他信息" sections={otherSections} styles={styles} />}
+					{(information.length > 0 || otherSections.length > 0) && (
+						<CollegeInformation information={information} sections={otherSections} styles={styles} />
+					)}
 				</SemanticRegionView>
 			</TemplateProvider>
 		</Page>
+	);
+}
+
+function CollegeInformation({
+	information,
+	sections,
+	styles,
+}: {
+	information: { label: string; values: string[] }[];
+	sections: readonly string[];
+	styles: CollegeStyles;
+}) {
+	return (
+		<View style={composeStyles(styles.section)}>
+			<Heading style={composeStyles(styles.sectionHeading)}>其他信息</Heading>
+			<View style={styles.informationList}>
+				{information.map((item) => (
+					<Text key={item.label} bindSemanticNode={false}>
+						<Bold bindSemanticNode={false}>{item.label}：</Bold>
+						{item.values.join("；")}
+					</Text>
+				))}
+			</View>
+			{sections.map((section) => (
+				<Section key={section} section={section} placement="main" showHeading={false} />
+			))}
+		</View>
 	);
 }
 
@@ -103,8 +163,18 @@ function Header({ styles }: { styles: CollegeStyles }) {
 			<View style={styles.headerIdentity}>
 				<Heading style={styles.headerName}>{basics.name}</Heading>
 				<SemanticContactListView style={styles.contactList}>
-					<PhoneContactItem phone={basics.phone} style={styles.contactItem} textStyle={styles.contactText} />
-					<EmailContactItem email={basics.email} style={styles.contactItem} textStyle={styles.contactText} />
+					<PhoneContactItem
+						phone={basics.phone}
+						prefix="电话："
+						style={styles.contactItem}
+						textStyle={styles.contactText}
+					/>
+					<EmailContactItem
+						email={basics.email}
+						prefix="电子邮件："
+						style={styles.contactItem}
+						textStyle={styles.contactText}
+					/>
 				</SemanticContactListView>
 			</View>
 		</SemanticHeaderView>
@@ -125,10 +195,10 @@ function useCollegeTemplate() {
 				paddingVertical: metrics.page.paddingVertical,
 				rowGap: metrics.gapY(1.5),
 			},
-			header: { alignItems: "center", minHeight: pictureVisible ? pictureHeight : undefined },
+			header: { alignItems: "center", ...(pictureVisible ? { minHeight: pictureHeight } : {}) },
 			headerIdentity: {
 				width: "100%",
-				height: pictureVisible ? pictureHeight : undefined,
+				...(pictureVisible ? { height: pictureHeight } : {}),
 				alignItems: "center",
 				justifyContent: "flex-start",
 				paddingTop: pictureVisible ? pictureHeight * 0.25 : 0,
@@ -149,6 +219,7 @@ function useCollegeTemplate() {
 			},
 			contactItem: { flexDirection: r.row, alignItems: "center" },
 			contactText: { fontSize: metadata.typography.body.fontSize, flexShrink: 1 },
+			informationList: { rowGap: metrics.gapY(0.25) },
 			section: { flexDirection: "column", rowGap: metrics.gapY(0.5) },
 			sectionHeading: {
 				fontSize: metadata.typography.heading.fontSize * 0.92,

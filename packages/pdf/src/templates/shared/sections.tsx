@@ -43,6 +43,7 @@ import {
 } from "../../semantic/context";
 import { semanticNodeKeys } from "../../semantic/node-keys";
 import { ITEM_HEADER_ROW_PART_KEYS } from "../../semantic/shared-parts";
+import { parseCollegeEducationDescription } from "./college-content";
 import { getPrimaryTint } from "./color-helpers";
 import { getSectionItemRows, getSectionItemsLayout, shouldUseSectionTimeline } from "./columns";
 import { getWebsiteDisplayText } from "./contact";
@@ -1226,6 +1227,9 @@ type EducationItemContentProps = {
 };
 
 const EducationItemContent = ({ item, header }: EducationItemContentProps) => {
+	const data = useRender();
+	const collegeDescription =
+		data.metadata.template === "college" ? parseCollegeEducationDescription(item.description) : undefined;
 	const itemNodeKey = useSemanticNodeKey();
 	const renderedChildKeys = useRenderedChildKeys(itemNodeKey);
 	const headerNodeKey = itemNodeKey ? semanticNodeKeys.itemHeader(itemNodeKey) : undefined;
@@ -1251,10 +1255,14 @@ const EducationItemContent = ({ item, header }: EducationItemContentProps) => {
 									nodeKey={gradeRowNodeKey}
 									fieldOwnerNodeKey={headerNodeKey}
 									separator=" • "
-									runs={[
-										{ field: "grade", value: item.grade },
-										{ field: "location", value: item.location },
-									]}
+									runs={
+										collegeDescription
+											? [{ field: "grade", value: item.grade, prefix: "学业成绩：" }]
+											: [
+													{ field: "grade", value: item.grade },
+													{ field: "location", value: item.location },
+												]
+									}
 								/>
 							</Fragment>
 						),
@@ -1267,7 +1275,20 @@ const EducationItemContent = ({ item, header }: EducationItemContentProps) => {
 						nodeKey: descriptionNodeKey,
 						value: (
 							<Fragment key={descriptionNodeKey}>
-								<RichText semanticField="description">{item.description}</RichText>
+								{collegeDescription ? (
+									<Text semanticField="description">
+										{collegeDescription.coreCourses.length > 0 && (
+											<>
+												<Bold bindSemanticNode={false}>核心课程：</Bold>
+												{collegeDescription.coreCourses.join("；")}
+											</>
+										)}
+										{collegeDescription.coreCourses.length > 0 && collegeDescription.remaining.length > 0 ? "\n" : ""}
+										{collegeDescription.remaining.join("；")}
+									</Text>
+								) : (
+									<RichText semanticField="description">{item.description}</RichText>
+								)}
 							</Fragment>
 						),
 					},
