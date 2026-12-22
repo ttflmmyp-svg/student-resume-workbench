@@ -2,7 +2,7 @@ import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useRouteContext, useSearch } from "@tanstack/react-router";
+import { getRouteApi, useNavigate, useRouteContext, useSearch } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { Alert, AlertDescription } from "@reactive-resume/ui/components/alert";
 import { Button } from "@reactive-resume/ui/components/button";
@@ -22,12 +22,14 @@ import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { useCurrentBuilderResumeSelector, useIsResumeLocked } from "@/features/resume/builder/draft";
 import { useUnlockResume } from "@/features/resume/builder/use-unlock-resume";
 import { PanelBody, PanelFoot, PanelHeader } from "@/features/resume/editor/chrome/panel";
+import { StudentLayoutPanel } from "@/features/student-resume/layout-panel";
 
 /**
  * Write shows one thing at a time, which is whatever is selected: the outline of sections, one section and its
  * entries, or one entry. Every field saves as you type; a locked resume shows the same panels read-only.
  */
 export function WritePanel() {
+	const { resumeId } = getRouteApi("/builder/$resumeId").useParams();
 	const locked = useIsResumeLocked();
 	const locale = useCurrentBuilderResumeSelector((resume) => resume.data.metadata.page.locale);
 	// The selector hook reads `undefined` as "no resume yet", so optional values need a fallback.
@@ -40,11 +42,11 @@ export function WritePanel() {
 	if (view.kind === "section") return <SectionView key={view.sectionId} sectionId={view.sectionId} locked={locked} />;
 	if (view.kind === "entry")
 		return <EntryView sectionId={view.sectionId} entryId={view.entryId} locked={locked} page={page} />;
-	return <OutlineView locked={locked} />;
+	return <OutlineView locked={locked} resumeId={resumeId} />;
 }
 
 /** The whole resume as rows: Basics, then each section with a line saying what it holds. */
-function OutlineView({ locked }: { locked: boolean }) {
+function OutlineView({ locked, resumeId }: { locked: boolean; resumeId: string }) {
 	const added = useEditorStore((state) => state.addedSections);
 	// Phones and tablets show the page as its own view, edited by touch.
 	const breakpoint = useBreakpoint();
@@ -66,6 +68,7 @@ function OutlineView({ locked }: { locked: boolean }) {
 		<PanelBody>
 			<PanelHeader fit={!locked} title={<Trans>Sections</Trans>} actions={!locked && <AddSectionMenu />} />
 			{locked && <LockedNote className="mt-3" />}
+			<StudentLayoutPanel resumeId={resumeId} />
 			<ImportedNote />
 
 			<Outline locked={locked} />

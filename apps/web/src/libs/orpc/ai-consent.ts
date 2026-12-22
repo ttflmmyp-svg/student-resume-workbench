@@ -79,7 +79,11 @@ export async function authorizeAiRequest(
 		signal?.throwIfAborted();
 		const provider = webOnly ? undefined : await resolve();
 		// Reading a public posting/search works without AI and keeps its manual fallback.
-		if (!provider && !optionalAi && !webOnly) throw new Error(t`Choose a tested AI provider before sharing data.`);
+		if (!provider && !optionalAi && !webOnly) {
+			const error = new Error(t`Choose a tested AI provider before sharing data.`);
+			error.name = "NoAiProvider";
+			throw error;
+		}
 		if (provider && !provider.recipientVersion)
 			throw new Error(t`Update this server before approving an AI destination.`);
 		if (

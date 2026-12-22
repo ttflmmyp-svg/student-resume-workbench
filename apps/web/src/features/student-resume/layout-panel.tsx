@@ -49,7 +49,7 @@ export function LayoutSelection({ resumeId, context }: { resumeId: string; conte
 		});
 	}
 	return (
-		<section className="mb-4 space-y-4 border-b border-line pb-5" aria-label="经历精修">
+		<section className="mb-4 space-y-4 rounded-lg border border-line bg-raised p-4" aria-label="经历精修">
 			<h2 className="text-lg font-semibold">经历精修</h2>
 			{context.target && (
 				<p className="text-sm break-words whitespace-pre-wrap text-ink-2">目标岗位 · {context.target}</p>
