@@ -1,13 +1,14 @@
+import type { Experience, ExperienceBatch } from "@reactive-resume/schema/student-resume";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Experience } from "@reactive-resume/schema/student-resume";
 import { toast } from "@reactive-resume/ui/components/toast";
-import { orpc } from "@/libs/orpc/client";
 import { getReadableErrorMessage } from "@/libs/error-message";
+import { orpc } from "@/libs/orpc/client";
 
 export function useExperienceLibrary(sampleMode: boolean, localExperiences: Experience[]) {
 	const queryClient = useQueryClient();
 	const library = useQuery({ ...orpc.studentResume.library.queryOptions(), enabled: !sampleMode });
 	const saveEntries = useMutation(orpc.studentResume.addExperiences.mutationOptions());
+	const saveBatch = useMutation(orpc.studentResume.saveBatch.mutationOptions());
 	const entries = new Map((library.data ?? []).map((entry) => [entry.id, entry]));
 	const unsynced = localExperiences.filter((entry) => !entries.has(entry.id));
 	const experiences = sampleMode ? localExperiences : [...entries.values(), ...unsynced];
@@ -25,5 +26,24 @@ export function useExperienceLibrary(sampleMode: boolean, localExperiences: Expe
 		}
 	}
 
-	return { library, experiences, unsynced, persist, saving: saveEntries.isPending };
+	/** Saves one entry batch plus the experiences split from it; returns the inserted count, or null on failure. */
+	async function persistBatch(batch: ExperienceBatch, items: Experience[]) {
+		try {
+			const result = await saveBatch.mutateAsync({ batch, experiences: items });
+			await queryClient.invalidateQueries({ queryKey: orpc.studentResume.library.key() });
+			return result.saved;
+		} catch (error) {
+			toast.add({ type: "error", description: getReadableErrorMessage(error, "经历未能保存，请重试。") });
+			return null;
+		}
+	}
+
+	return {
+		library,
+		experiences,
+		unsynced,
+		persist,
+		persistBatch,
+		saving: saveEntries.isPending || saveBatch.isPending,
+	};
 }
