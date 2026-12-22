@@ -1,11 +1,8 @@
 import type { CSSProperties } from "react";
 import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
-import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
-import { templateSchema } from "@reactive-resume/schema/templates";
-import { supportedLocales } from "@reactive-resume/utils/locale";
 import { cn } from "@reactive-resume/utils/style";
 import { SCENE } from "./scroll";
 import { Doodle, labelClass } from "./ui";
@@ -20,57 +17,41 @@ type Question = {
 };
 
 function useQuestions(): Question[] {
-	const { i18n } = useLingui();
-	const templates = i18n.number(templateSchema.options.length);
-	const languages = i18n.number(supportedLocales.length);
-
 	return [
 		{
-			id: "free",
-			question: t`Is Reactive Resume really free?`,
-			answer: t`Yes. Every feature is free: all ${templates} templates, PDF and Word downloads, the ATS checker, cover letters and the job tracker. There are no ads, no tracking and no paid tier. Donations pay for hosting and development.`,
+			id: "no-internship",
+			question: "我没有实习经历，只有课程作业和社团活动，能做出简历吗？",
+			answer: "能。课程报告、比赛、社团、兼职都可以记进经历库，挑相关的写进简历。",
 		},
 		{
-			id: "ats",
-			question: t`Will my resume get past applicant tracking systems?`,
-			answer: t`Every template exports a text-based PDF with the words in reading order, which is what applicant tracking systems (ATS) need to parse a resume. To test any PDF, including one made elsewhere, the free ATS checker shows the text software extracts and what to fix.`,
-			link: { label: t`Try the ATS checker`, to: "/ats-checker" },
+			id: "reuse",
+			question: "同一段经历，投不同岗位要重新写吗？",
+			answer: "不用。原话存在经历库里，换岗位重新推荐、重新精修就行，之前的简历也不受影响。",
 		},
 		{
-			id: "privacy",
-			question: t`Who can see my resume?`,
-			answer: t`Only you, until you share it. A resume can stay private, go live at a public link, or be protected with a password, and you can change that at any time. Deleting your account deletes your resumes with it.`,
+			id: "recommend",
+			question: "岗位推荐是怎么判断哪段经历合适的？",
+			answer: "按你填的目标岗位或岗位描述，从经历库里挑出匹配的并给出理由；你也可以不采纳、手动选。",
 		},
 		{
-			id: "import",
-			question: t`Can I import a resume I already have?`,
-			answer: t`Yes. Import a PDF, a LinkedIn data export, a JSON Resume file or a Reactive Resume export, then pick up where it left off. With an AI provider set up, Word documents work too.`,
+			id: "edit",
+			question: "精修生成的文案我不满意，能自己改吗？",
+			answer: "能。生成的是候选文案，你可以手写、修改，确认后才进简历正文。",
+		},
+		{
+			id: "source-vs-bullet",
+			question: "「原话」和简历里的文案有什么区别？原话会写进 PDF 吗？",
+			answer: "原话是你当初记下的真实说法，只用来核对文案有没有夸大；PDF 里只有你确认后的文案，不含原话。",
+		},
+		{
+			id: "ai-key",
+			question: "需要自己准备 AI 账号和密钥吗？",
+			answer: "需要。推荐和精修会用你自己的模型连接；没配 AI 也能手动选经历、手写文案。",
 		},
 		{
 			id: "export",
-			question: t`What formats can I download?`,
-			answer: t`PDF, Word (DOCX), Markdown and JSON. The JSON export imports back into any Reactive Resume, including one you host yourself, so your data is never locked in.`,
-		},
-		{
-			id: "ai",
-			question: t`Does it use AI?`,
-			answer: t`Only if you want it to. Add your own key from OpenAI, Anthropic, Google Gemini, OpenRouter, Ollama or another provider for sharper lines, tailoring to a job posting, coaching for applications and interviews, and reading Word files. Without a key, nothing is sent to an AI service.`,
-		},
-		{
-			id: "interviews",
-			question: t`Can it help me prepare for interviews?`,
-			answer: t`Yes. Every job you track gets its own workspace: check your fit against the posting, draft answers from stories you wrote once, get a short plan before the interview, practice out loud with feedback and debrief afterwards. When offers arrive, compare them side by side. The coaching uses your own AI key; the comparison doesn’t need one.`,
-		},
-		{
-			id: "self-host",
-			question: t`Can I host it myself?`,
-			answer: t`Yes. Reactive Resume is open source under the MIT License and ships as a Docker image, so it runs on your own server with your own database and storage.`,
-			link: { label: t`Read the self-hosting guide`, href: "https://docs.rxresu.me/self-hosting/docker" },
-		},
-		{
-			id: "languages",
-			question: t`Which languages does it speak?`,
-			answer: t`The app is translated into ${languages} languages by volunteers, and a resume can be written in any language, including right-to-left scripts like Arabic and Hebrew.`,
+			question: "最后能导出什么格式？",
+			answer: "首版支持下载 PDF（中文单栏 A4），页数超了会有提示。",
 		},
 	];
 }
@@ -179,16 +160,7 @@ export function Faq() {
 					</Trans>
 				</h2>
 				<p className="max-w-[24em] font-display text-[clamp(17px,1.4vw,21px)] leading-normal text-pretty text-ink-2">
-					<Trans>
-						9 short answers to what people ask before they start. Anything else, ask on{" "}
-						<a
-							href="https://discord.gg/jSVSJyWd2k"
-							className="text-accent-text italic underline underline-offset-[3px] transition-colors hover:text-accent-hover"
-						>
-							Discord
-						</a>
-						.
-					</Trans>
+					7 个常见问题的解答，帮你快速上手。
 				</p>
 				{/* In the sticky column, so it travels with the heading instead of crossing it. */}
 				<div aria-hidden="true" className="relative mt-4 aspect-[800/746] w-[11vw] max-[900px]:hidden">

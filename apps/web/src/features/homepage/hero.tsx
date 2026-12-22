@@ -2,86 +2,79 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useIsClient } from "usehooks-ts";
 import { toast } from "@reactive-resume/ui/components/toast";
-import { prefersReducedMotion, SCENE } from "./scroll";
+import { SCENE } from "./scroll";
 import { Sheet } from "./sheet";
-import { CtaLink } from "./ui";
+import { CtaLink, Doodle } from "./ui";
 import { authClient } from "@/libs/auth/client";
 import { sessionQueryKey } from "@/libs/root-context";
 
-/** The four lines of the headline; the footer repeats them. Lines 2 and 4 are highlighted. */
-export const getHeadline = () => ["把课程、比赛、社团", "都写进简历", "换一个岗位", "还能接着用"] as const;
+/** The headline shown in the hero and the footer. */
+export const getHeadline = () => "走过的每一步，都算数";
 
 /**
- * 00 Hero. A student resume page sits in the centre, with the headline split to either side and the call to action
- * below it.
+ * 00 Hero. Scroll-driven: the headline starts centred with a paper plane beside it, then moves to the top as the plane
+ * glides down to the resume, which fades in with its corner doodles and the call to action.
  */
 export function Hero() {
-	const ref = useRef<HTMLElement>(null);
-
-	useEffect(() => {
-		const section = ref.current;
-		if (!section) return;
-		if (prefersReducedMotion()) return void section.style.setProperty("--ld", "1");
-		const timer = window.setTimeout(() => section.style.setProperty("--ld", "1"), 120);
-		return () => window.clearTimeout(timer);
-	}, []);
-
-	const headline = getHeadline();
-
 	return (
 		<section
-			ref={ref}
 			id="top"
 			data-scene={SCENE.hero}
 			data-pin
 			aria-labelledby="hero-title"
 			className="relative h-[170vh] min-[900px]:h-[220vh]"
 		>
-			{/* --pt is the page's centre. Below 900px it sits under the stacked headline (128px + three 10vw lines). */}
-			<div className="min-[900px]:short:[--pw:min(24vw,40vh)] sticky top-0 h-svh overflow-clip [--e2:clamp(0,(var(--p)-.16)/.6,1)] [--e:clamp(0,(var(--p)-.03)/.5,1)] [--pt:calc(144px+30vw+var(--pw)*.647)] [--pw:min(46vw,30vh)] motion-reduce:[--ld:1] min-[900px]:[--pt:50%] min-[900px]:[--pw:min(24vw,46vh)]">
-				<div className="hero-page absolute top-(--pt) left-1/2 aspect-[612/792] w-(--pw) rounded-paper shadow-paper">
+			<div className="sticky top-0 h-svh overflow-clip [--e:clamp(0,(var(--p)-.08)/.45,1)] [--pw:min(40vw,46vh)] [--resume:clamp(0,(var(--e)-.3)/.55,1)]">
+				<h1
+					id="hero-title"
+					className="absolute top-[calc(50%-(var(--e)*32vh))] left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-center font-display text-[clamp(30px,6vw,64px)] leading-[1.1] font-light tracking-[-.01em] whitespace-nowrap text-ink"
+				>
+					走过的每一步，都算数
+				</h1>
+
+				<Doodle
+					name="plane"
+					wipe="1"
+					eager
+					sizes="8vw"
+					className="top-[40vh] left-[22vw] w-[8vw] [transform:rotate(calc(-10deg-var(--e)*30deg))_translate(calc(var(--e)*(31vw+var(--pw)/2)),calc(var(--e)*(17vh+var(--pw)*0.647)))]"
+				/>
+
+				<div className="hero-page absolute top-[56vh] left-1/2 aspect-[612/792] w-(--pw) -translate-x-1/2 -translate-y-1/2 scale-[calc(.92+.08*var(--resume))] opacity-(--resume)">
 					<Sheet />
 				</div>
 
-				<h1
-					id="hero-title"
-					className="absolute inset-x-(--gutter) top-32 font-display text-[8vw] leading-[1.05] font-light text-ink min-[900px]:sr-only"
-				>
-					{headline[0]} <br className="min-[900px]:hidden" />
-					<em className="text-accent-text">{headline[1]}</em> <br className="min-[900px]:hidden" />
-					{headline[2]} <em className="text-accent-text">{headline[3]}</em>
-				</h1>
+				<Doodle
+					name="paperclip"
+					wipe="var(--resume)"
+					sizes="5vw"
+					className="top-[calc(56vh-var(--pw)*0.647-3vh)] left-[calc(50%-var(--pw)/2-2vw)] w-[5vw]"
+				/>
+				<Doodle
+					name="note"
+					wipe="var(--resume)"
+					sizes="7vw"
+					className="top-[56vh] left-[calc(50%-var(--pw)/2-24vw)] w-[7vw] -translate-y-1/2"
+				/>
+				<Doodle name="pencil" wipe="var(--resume)" sizes="6vw" className="right-[13vw] bottom-[3vh] w-[6vw]" />
 
-				{/* The headline, drawn as two halves either side of the page (below 900px, stacked above it). Both halves share one
-				    size; a translation too long for its side wraps instead of running off screen. */}
-				<div
-					aria-hidden="true"
-					className="hero-headline-start absolute end-[calc(50%+var(--pw)/2+2.6vw)] top-1/2 hidden max-w-[calc(50vw-var(--pw)/2-2.6vw-var(--gutter))] text-end text-[3.4vw] leading-none text-balance text-ink min-[900px]:block"
-				>
-					<span className="font-anybody block font-light tracking-[-.025em] [font-stretch:calc(112%-var(--e)*12%)]">
-						{headline[0]}
-					</span>
-					<span className="block font-display tracking-[-.02em] text-accent-text italic">{headline[1]}</span>
-				</div>
-				<div
-					aria-hidden="true"
-					className="absolute start-[calc(50%+var(--pw)/2+2.6vw)] top-1/2 hidden max-w-[calc(50vw-var(--pw)/2-2.6vw-var(--gutter))] [transform:translate(calc(var(--dir)*(1-var(--e))*6vw),-50%)] text-[3.4vw] leading-none text-balance opacity-[clamp(0,(var(--e)-.5)*3,1)] [transition:transform_.45s_var(--ease)] min-[900px]:block"
-				>
-					<span className="font-anybody block tracking-[-.025em] text-ink">{headline[2]}</span>
-					<span className="block font-display tracking-[-.02em] text-accent-text italic">{headline[3]}</span>
-				</div>
+				<span className="absolute top-[56vh] right-[calc(50%+var(--pw)/2+2.5vw)] hidden -translate-y-1/2 text-end font-display text-[clamp(20px,2.4vw,32px)] text-ink-2 opacity-(--resume) min-[900px]:block">
+					第一份简历，
+				</span>
+				<span className="absolute top-[56vh] left-[calc(50%+var(--pw)/2+2.5vw)] hidden -translate-y-1/2 text-start font-display text-[clamp(20px,2.4vw,32px)] text-ink-2 opacity-(--resume) min-[900px]:block">
+					从这里开始，
+				</span>
 
-				<div className="absolute inset-x-(--gutter) bottom-[clamp(20px,4vh,40px)] z-2 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-					<p className="max-w-full font-display text-base leading-[1.45] text-pretty text-ink-2 min-[900px]:max-w-[min(25em,calc(50vw-var(--pw)/2-5vw))] min-[900px]:text-[clamp(17px,1.3vw,20px)]">
-						把课程报告、比赛和社团经历记下来，按目标岗位挑选精修，生成一份可以投递的 PDF 简历。免费、无广告。
-					</p>
-					<div className="flex flex-col items-end gap-2">
-						<CtaLink size="hero" />
-						<GuestLink />
-					</div>
+				<p className="absolute bottom-[clamp(20px,5vh,44px)] left-(--gutter) max-w-[30em] font-display text-[clamp(15px,1.3vw,18px)] leading-relaxed text-pretty text-ink-2 opacity-(--resume)">
+					把课程、比赛、社团的经历，按岗位挑好、精修，生成一份能投的 PDF 简历。
+				</p>
+
+				<div className="absolute right-(--gutter) bottom-[clamp(20px,5vh,44px)] flex flex-col items-end gap-2 opacity-(--resume)">
+					<CtaLink size="hero" />
+					<GuestLink />
 				</div>
 			</div>
 		</section>

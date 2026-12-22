@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { cn } from "@reactive-resume/utils/style";
 import { getHeadline } from "./hero";
@@ -10,8 +9,6 @@ import { LanguageDoorway } from "./sections";
 import { labelClass } from "./ui";
 import { useTheme } from "@/features/theme/provider";
 
-const githubUrl = "https://github.com/reactive-resume/reactive-resume";
-const licenseUrl = `${githubUrl}/blob/main/LICENSE`;
 // On touch, each link is a 44px row; the column gap closes so the columns don't grow.
 const linkClass =
 	"text-ink transition-colors hover:text-accent-text pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center";
@@ -33,36 +30,9 @@ const getColumns = (story: boolean): { id: string; title: string; links: FooterL
 		],
 	},
 	{
-		id: "resources",
-		title: t`Resources`,
-		links: [
-			{ label: t`About`, href: "https://docs.rxresu.me/getting-started" },
-			{ label: t`Documentation`, href: "https://docs.rxresu.me" },
-			{ label: t`Changelog`, href: "https://docs.rxresu.me/changelog" },
-			{ label: t`Source code`, href: githubUrl },
-			{ label: t`Self-hosting`, href: "https://docs.rxresu.me/self-hosting/docker" },
-		],
-	},
-	{
-		id: "community",
-		title: t`Community`,
-		links: [
-			{ label: t`Join Discord`, href: "https://discord.gg/jSVSJyWd2k" },
-			{ label: t`Subreddit`, href: "https://reddit.com/r/reactiveresume" },
-			{ label: t`Translations`, href: "https://crowdin.com/project/reactive-resume" },
-			{ label: t`Contact`, href: "mailto:amruth@rxresu.me" },
-			{ label: "LinkedIn", href: "https://www.linkedin.com/company/reactive-resume" },
-			{ label: "Amruth Pillai · X", href: "https://x.com/KingOKings" },
-			{ label: t`Report a bug`, href: `${githubUrl}/issues` },
-		],
-	},
-	{
 		id: "legal",
 		title: t`Legal`,
-		links: [
-			{ label: t`Privacy policy`, href: "https://docs.rxresu.me/legal/privacy-policy" },
-			{ label: t`MIT License`, href: licenseUrl },
-		],
+		links: [{ label: t`Privacy policy`, href: "https://docs.rxresu.me/legal/privacy-policy" }],
 	},
 ];
 
@@ -98,28 +68,8 @@ export function LandingFooter({ story = true }: LandingFooterProps) {
 		>
 			<div className="relative z-1 mx-auto grid max-w-[1440px] gap-x-12 gap-y-14 px-(--gutter) pt-20 min-[1000px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
 				<div className="flex min-w-0 flex-col items-start gap-5">
-					<img
-						loading="lazy"
-						src="/logo/light.svg"
-						alt="Reactive Resume"
-						width={140}
-						height={140}
-						className="-ms-[18px] -mt-[22px] -mb-[22px] size-[140px] dark:hidden"
-					/>
-					<img
-						loading="lazy"
-						src="/logo/dark.svg"
-						alt="Reactive Resume"
-						width={140}
-						height={140}
-						className="-ms-[18px] -mt-[22px] -mb-[22px] hidden size-[140px] dark:block"
-					/>
 					<p className="font-display text-[clamp(30px,3vw,46px)] leading-[1.06] tracking-[-.01em] text-balance text-ink">
-						<span className="block">{headline[0]}</span>
-						<em className="block text-accent-text">{headline[1]}</em>
-						<span className="block">
-							{headline[2]} <em className="text-accent-text">{headline[3]}</em>
-						</span>
+						{headline}
 					</p>
 				</div>
 
@@ -145,22 +95,9 @@ export function LandingFooter({ story = true }: LandingFooterProps) {
 				</div>
 			</div>
 
-			<div className="relative z-1 mx-auto mt-16 flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-(--gutter) font-ui text-[13px] leading-normal text-ink-3">
-				{/* Narrow enough to wrap into two balanced lines in any language, without splitting the translation. */}
-				<p className="max-w-[20ch] text-balance">{t`By the community, for the community.`}</p>
+			<div className="relative z-1 mx-auto mt-16 flex max-w-[1440px] flex-wrap items-center justify-end gap-x-6 gap-y-2 px-(--gutter) font-ui text-[13px] leading-normal text-ink-3">
 				<p className="flex flex-wrap items-center gap-x-4 gap-y-1">
 					<LanguageDoorway story={story} className={cn("gap-1.5", linkClass)} />
-					<span>
-						<Trans>
-							Licensed under{" "}
-							<a
-								href={licenseUrl}
-								className="text-accent-text underline underline-offset-[3px] transition-colors hover:text-accent-hover"
-							>
-								MIT
-							</a>
-						</Trans>
-					</span>
 					<span className="font-mono text-xs">v{__APP_VERSION__}</span>
 				</p>
 			</div>
@@ -181,8 +118,6 @@ type DeskSpot = {
 const getDeskSpots = (): DeskSpot[] => [
 	{ box: [38.2, 71, 18.8, 24], number: "01", label: t`Write`, href: "#write" },
 	{ box: [77.6, 72, 10.2, 12], number: "03", label: t`Check`, href: "#check" },
-	{ box: [1.2, 60, 18.4, 26], number: "05", label: t`Share`, href: "#share" },
-	{ box: [19.8, 56, 9.4, 26], number: "06", label: t`Prepare`, href: "#prepare" },
 	{ box: [30.3, 15, 36.9, 53], number: "07", label: t`Remember`, href: "#remember" },
 ];
 
