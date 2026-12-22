@@ -1,3 +1,4 @@
+import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import type { StudentProfile } from "@reactive-resume/schema/student-resume";
 import z from "zod";
 import {
@@ -104,3 +105,11 @@ export const layoutEditKey = (resumeId: string, experienceId: string) =>
 export const parseWorkbenchDraft = (value: unknown) => draftSchema.safeParse(value).data;
 
 export const toResumeData = toStudentResumeData;
+
+type StudentExperienceItem = ResumeData["sections"]["experience"]["items"][number];
+
+export function upsertStudentExperienceItem(items: StudentExperienceItem[], next: StudentExperienceItem) {
+	const index = items.findIndex((item) => item.id === next.id);
+	if (index < 0) items.push(next);
+	else items[index] = next;
+}

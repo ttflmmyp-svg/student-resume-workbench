@@ -7,11 +7,9 @@ import { Faq } from "./faq";
 import { LandingFooter } from "./footer";
 import { LandingHeader, ThemeCord } from "./header";
 import { Hero } from "./hero";
-import { Prepare } from "./prepare";
 import { Remember } from "./remember";
 import { useScrollScenes } from "./scroll";
-import { Closing, Languages, Numbers, Support } from "./sections";
-import { Share } from "./share";
+import { Closing, Languages } from "./sections";
 import { Tailor } from "./tailor";
 import { Write } from "./write";
 
@@ -43,12 +41,8 @@ export function Homepage() {
 				<Design />
 				<Check />
 				<Tailor />
-				<Share />
-				<Prepare />
 				<Remember />
-				<Numbers />
 				<Languages />
-				<Support />
 				<Faq />
 				<Closing />
 			</main>

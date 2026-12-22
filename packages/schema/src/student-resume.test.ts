@@ -1,5 +1,10 @@
-import { describe, expect, it } from "vitest";
-import { confirmedExperienceSchema, studentLayoutSchema, studentResumeSample, toStudentResumeData } from "./student-resume";
+import { describe, expect, it } from "vite-plus/test";
+import {
+	confirmedExperienceSchema,
+	studentLayoutSchema,
+	studentResumeSample,
+	toStudentResumeData,
+} from "./student-resume";
 
 describe("student resume shared sample", () => {
 	it("keeps three source experiences and two role recommendations connected", () => {
@@ -20,7 +25,9 @@ describe("student resume shared sample", () => {
 	});
 
 	it("converts confirmed copy only and escapes candidate HTML", () => {
-		const experience = studentResumeSample.experiences[0]!;
+		const experience = studentResumeSample.experiences[0];
+		const second = studentResumeSample.experiences[1];
+		if (!experience || !second) throw new Error("sample experiences are incomplete");
 		const confirmed = confirmedExperienceSchema.parse({
 			experienceId: experience.id,
 			title: experience.title,
@@ -37,19 +44,22 @@ describe("student resume shared sample", () => {
 		expect(entries[0]?.id).toBe(experience.id);
 		expect(entries[0]?.description).toContain("&lt;script&gt;");
 		expect(entries[0]?.description).not.toContain("<script>");
-		expect(JSON.stringify(data)).not.toContain(studentResumeSample.experiences[1]!.source);
+		expect(JSON.stringify(data)).not.toContain(second.source);
 	});
 
 	it("keeps private layout sources separate from the ordered, confirmed document", () => {
 		const { profile, target, experiences, refinements } = studentResumeSample;
 		const layout = studentLayoutSchema.parse({ target, experiences, sample: true });
-		const confirmed = layout.experiences.slice(0, 2).reverse().map((entry) =>
-			confirmedExperienceSchema.parse({
-				...entry,
-				experienceId: entry.id,
-				bullets: refinements[entry.id]?.bullets,
-			}),
-		);
+		const confirmed = layout.experiences
+			.slice(0, 2)
+			.reverse()
+			.map((entry) =>
+				confirmedExperienceSchema.parse({
+					...entry,
+					experienceId: entry.id,
+					bullets: refinements[entry.id]?.bullets,
+				}),
+			);
 		const document = toStudentResumeData(profile, confirmed);
 		expect(document.sections.experience.items.map((item) => item.id)).toEqual(["competition", "course-research"]);
 		for (const entry of layout.experiences) {

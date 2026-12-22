@@ -25,10 +25,10 @@ export function ChooseExperiences({
 	const remaining = draft.experiences.filter((item) => !reasons.has(item.id));
 	return (
 		<div className="space-y-5">
-			<label htmlFor="target" className="grid gap-1.5 text-sm font-medium">
+			<label htmlFor="student-resume-target" className="grid gap-1.5 text-sm font-medium">
 				目标岗位或岗位描述
 				<Textarea
-					id="target"
+					id="student-resume-target"
 					rows={4}
 					maxLength={6_000}
 					disabled={recommending}
@@ -47,7 +47,9 @@ export function ChooseExperiences({
 				推荐经历
 			</Button>
 			{draft.experiences.length === 0 ? (
-				<p className="text-sm text-ink-3">先到经历库添加一段经历。</p>
+				<p className="rounded-md border border-dashed border-line-2 px-4 py-5 text-sm text-ink-3">
+					还没有经历可以选。点右上角「打开样例」用示例经历体验，或点上方「回到经历库」先添加自己的经历。
+				</p>
 			) : (
 				<ul className="divide-y divide-line border-y border-line">
 					{[...recommended, ...remaining].map((item, index) => (
