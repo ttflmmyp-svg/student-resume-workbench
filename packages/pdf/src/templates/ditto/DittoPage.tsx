@@ -34,7 +34,6 @@ type DittoStyles = Omit<TemplateStyleSlots, "page"> & {
 	page: Style;
 	header: Style;
 	headerBand: Style;
-	pictureAnchor: Style;
 	picture: Style;
 	headerTitle: Style;
 	headerIdentity: Style;
@@ -125,11 +124,8 @@ const Header = ({ styles }: DittoHeaderProps) => {
 
 	return (
 		<SemanticHeaderView style={styles.header}>
+			{hasPicture && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
 			<SemanticTemplatePartView partKeys={["header-band"]} style={styles.headerBand}>
-				<SemanticTemplatePartView partKeys={["header-band", "picture-anchor"]} style={styles.pictureAnchor}>
-					{hasPicture && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
-				</SemanticTemplatePartView>
-
 				<View style={styles.headerTitle}>
 					<View style={styles.headerIdentity}>
 						<Heading style={styles.headerName}>{basics.name}</Heading>
@@ -166,10 +162,8 @@ const useDittoTemplate = (): DittoTemplate => {
 			...base,
 			picture: {
 				...base.picture,
-				position: "absolute",
-				top: metrics.page.paddingVertical * 0.75,
-				left: "50%",
-				marginLeft: -picture.size / 2,
+				top: 0,
+				right: metrics.page.paddingHorizontal,
 			},
 			page: {
 				...base.page,
@@ -197,17 +191,12 @@ const useDittoTemplate = (): DittoTemplate => {
 			header: {
 				marginTop: -metrics.page.paddingVertical,
 				position: "relative",
+				...(hasPicture ? { paddingRight: metrics.page.paddingHorizontal } : {}),
 			},
 			headerBand: {
 				backgroundColor: primary,
 				color: background,
-				flexDirection: r.columns,
 				...(hasPicture ? { minHeight: picture.size * 0.6 } : {}),
-			},
-			pictureAnchor: {
-				width: `${metadata.layout.sidebarWidth}%`,
-				flexShrink: 0,
-				position: "relative",
 			},
 			headerTitle: {
 				flex: 1,

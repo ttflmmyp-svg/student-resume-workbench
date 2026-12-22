@@ -94,6 +94,7 @@ const Header = ({ styles }: PorygonHeaderProps) => {
 
 	return (
 		<SemanticHeaderView style={styles.header}>
+			{hasPicture && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
 			<View style={styles.headerFields}>
 				<View style={styles.headerIdentity}>
 					<Heading style={styles.headerName}>{basics.name}</Heading>
@@ -110,12 +111,6 @@ const Header = ({ styles }: PorygonHeaderProps) => {
 					))}
 				</SemanticContactListView>
 			</View>
-
-			{hasPicture && (
-				<View style={styles.pictureCell}>
-					<SemanticHeaderPicture src={picture.url} style={styles.picture} />
-				</View>
-			)}
 		</SemanticHeaderView>
 	);
 };

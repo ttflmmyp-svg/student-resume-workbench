@@ -10,10 +10,11 @@ import { getPrimaryTint } from "../shared/color-helpers";
 import { TemplateProvider } from "../shared/context";
 import { filterSections } from "../shared/filtering";
 import { getTemplateMetrics } from "../shared/metrics";
+import { getTemplatePictureHeight, hasTemplatePicture } from "../shared/picture";
 import { SemanticRegionView, SemanticTemplatePartView } from "../shared/primitives";
 import { Section } from "../shared/sections";
 import { composeStyles, headerNameLineHeight, resolvePlacementColor } from "../shared/styles";
-import { createIconSlot, TemplateHeader, useTemplateBase } from "../shared/template-base";
+import { createIconSlot, PageHeaderPicture, TemplateHeader, useTemplateBase } from "../shared/template-base";
 
 type GlalieStyles = Omit<TemplateStyleSlots, "page"> & {
 	page: Style;
@@ -50,9 +51,10 @@ export const GlaliePage = ({ page, pageSize, pageMinHeightStyle, showHeader, pag
 	const data = useRender();
 	const pageNodeKey = semanticNodeKeys.page(pageNumber);
 	const { style: semanticPageStyle, size: semanticPageSize, ...semanticPageProps } = useResolvedNode(pageNodeKey);
-	const { metadata } = data;
+	const { metadata, picture } = data;
 	const { colors, styles } = useGlalieTemplate();
 	const metrics = getTemplateMetrics(metadata.page);
+	const hasPicture = showHeader && hasTemplatePicture(picture);
 	const showSidebar = !page.fullWidth || showHeader;
 	const mainSections = useRenderedSectionIds(pageNodeKey, filterSections(page.main, data));
 	const sidebarSections = useRenderedSectionIds(pageNodeKey, filterSections(page.sidebar, data));
@@ -76,6 +78,9 @@ export const GlaliePage = ({ page, pageSize, pageMinHeightStyle, showHeader, pag
 						fixed
 						style={styles.sidebarBackground}
 					/>
+				)}
+				{hasPicture && (
+					<PageHeaderPicture style={{ ...styles.picture, top: 0, right: metrics.page.paddingHorizontal }} />
 				)}
 
 				<View style={composeStyles(styles.layout, { marginTop: -metrics.page.paddingVertical })}>
@@ -101,7 +106,15 @@ export const GlaliePage = ({ page, pageSize, pageMinHeightStyle, showHeader, pag
 					)}
 
 					<View style={styles.mainColumn}>
-						<SemanticRegionView region="main" style={composeStyles(styles.mainContent, { rowGap: metrics.sectionGap })}>
+						<SemanticRegionView
+							region="main"
+							style={composeStyles(styles.mainContent, {
+								paddingTop: hasPicture
+									? metrics.page.paddingVertical + getTemplatePictureHeight(picture) + metrics.headerGap
+									: metrics.page.paddingVertical,
+								rowGap: metrics.sectionGap,
+							})}
+						>
 							{mainSections.map((section) => (
 								<Section key={section} section={section} placement="main" />
 							))}
@@ -126,6 +139,8 @@ const Header = ({ styles }: GlalieHeaderProps) => (
 			contactText: styles.contactText,
 		}}
 		contactListOutsideTitle
+		showPicture={false}
+		reservePictureSpace={false}
 	/>
 );
 

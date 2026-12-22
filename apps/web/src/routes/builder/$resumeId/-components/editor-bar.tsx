@@ -1,10 +1,15 @@
 import type { EditorMode } from "@/features/resume/editor/store";
 import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
+import { useState } from "react";
+import { Button } from "@reactive-resume/ui/components/button";
+import { Icon } from "@reactive-resume/ui/components/icon";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { TabsList, TabsTrigger } from "@reactive-resume/ui/components/tabs";
 import { cn } from "@reactive-resume/utils/style";
 import { DocumentMenu } from "./document-menu";
+import { alternateResumeLocale } from "@/features/assistant/language-copy";
+import { TranslateResume } from "@/features/assistant/translate-resume";
 import { useShortcutSettings } from "@/features/keyboard-shortcuts/settings";
 import { useCurrentResume, useResumeStore } from "@/features/resume/builder/draft";
 import { useOpenIssueCount } from "@/features/resume/editor/check/use-check";
@@ -27,28 +32,49 @@ export function EditorBar({ layout, pinnable }: EditorBarProps) {
 	// Download needs a connection.
 	const offline = useResumeStore((state) => state.saveStatus === "offline");
 	const resume = useCurrentResume();
+	const [translating, setTranslating] = useState(false);
 	const { onDownloadPDF, isExporting } = useResumeExport(resume);
 	const [, setMode] = useEditorMode();
 
 	return (
-		<EditorBarFrame
-			layout={layout}
-			pinnable={pinnable}
-			menu={<DocumentMenu />}
-			modes={<ModeTabs compact={layout === "tablet"} offline={offline} />}
-			history={<UndoRedo />}
-			historyInPanel
-		>
-			<DownloadButtons
-				busy={isExporting}
-				onDownload={() => void onDownloadPDF()}
-				onPreload={preloadDocumentExport}
-				compact={layout === "mobile"}
-				iconOnly={layout === "tablet"}
-				disabled={offline}
-				renderMore={(button) => <ResumeDownloadMenu trigger={button} onReview={() => void setMode("check")} />}
-			/>
-		</EditorBarFrame>
+		<>
+			<EditorBarFrame
+				layout={layout}
+				pinnable={pinnable}
+				menu={<DocumentMenu />}
+				modes={<ModeTabs compact={layout === "tablet"} offline={offline} />}
+				history={<UndoRedo />}
+				historyInPanel
+			>
+				<Button
+					variant="ghost"
+					size={layout === "desktop" ? "default" : "icon"}
+					aria-label={t`Translate into…`}
+					className="me-1"
+					disabled={offline}
+					onClick={() => setTranslating(true)}
+				>
+					<Icon name="translate" />
+					{layout === "desktop" && <span>中 / EN</span>}
+				</Button>
+				<DownloadButtons
+					busy={isExporting}
+					onDownload={() => void onDownloadPDF()}
+					onPreload={preloadDocumentExport}
+					compact={layout === "mobile"}
+					iconOnly={layout === "tablet"}
+					disabled={offline}
+					renderMore={(button) => <ResumeDownloadMenu trigger={button} onReview={() => void setMode("check")} />}
+				/>
+			</EditorBarFrame>
+			{translating && (
+				<TranslateResume
+					resumeId={resume.id}
+					initialLocale={alternateResumeLocale(resume.data.metadata.page.locale)}
+					onClose={() => setTranslating(false)}
+				/>
+			)}
+		</>
 	);
 }
 

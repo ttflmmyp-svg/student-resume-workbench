@@ -62,9 +62,13 @@ type TemplateHeaderStyles = {
 export const TemplateHeader = ({
 	styles,
 	contactListOutsideTitle = false,
+	showPicture = true,
+	reservePictureSpace = true,
 }: {
 	styles: TemplateHeaderStyles;
 	contactListOutsideTitle?: boolean;
+	showPicture?: boolean;
+	reservePictureSpace?: boolean;
 }) => {
 	const { basics, picture } = useRender();
 	const hasPicture = hasTemplatePicture(picture);
@@ -86,8 +90,8 @@ export const TemplateHeader = ({
 	);
 
 	return (
-		<SemanticHeaderView style={styles.header}>
-			{hasPicture && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
+		<SemanticHeaderView style={styles.header} reservePictureSpace={reservePictureSpace}>
+			{showPicture && hasPicture && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
 
 			<View style={styles.title}>
 				<View style={styles.identity}>
@@ -100,4 +104,9 @@ export const TemplateHeader = ({
 			{contactListOutsideTitle && contactList}
 		</SemanticHeaderView>
 	);
+};
+
+export const PageHeaderPicture = ({ style }: { style?: Style }) => {
+	const { picture } = useRender();
+	return hasTemplatePicture(picture) ? <SemanticHeaderPicture src={picture.url} style={style} /> : null;
 };

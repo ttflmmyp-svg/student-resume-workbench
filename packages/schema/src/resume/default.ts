@@ -1,4 +1,5 @@
 import type { ResumeData } from "./data";
+import { RESUME_ID_PHOTO_ASPECT_RATIO, RESUME_ID_PHOTO_WIDTH_PT } from "./data";
 
 /** The shared fields every section starts with, minus its items or content. */
 export const sectionDefaults = (icon: string) => ({
@@ -18,9 +19,9 @@ export const defaultResumeData: ResumeData = {
 		hidden: false,
 		fit: "cover",
 		url: "",
-		size: 80,
+		size: RESUME_ID_PHOTO_WIDTH_PT,
 		rotation: 0,
-		aspectRatio: 1,
+		aspectRatio: RESUME_ID_PHOTO_ASPECT_RATIO,
 		borderRadius: 0,
 		borderColor: "rgba(0, 0, 0, 0.5)",
 		borderWidth: 0,
@@ -71,7 +72,7 @@ export const defaultResumeData: ResumeData = {
 			marginX: 24,
 			marginY: 18,
 			format: "a4",
-			locale: "en-US",
+			locale: "zh-CN",
 			dateFormat: "short",
 			hideLinkUnderline: false,
 			hideIcons: true,

@@ -16,7 +16,15 @@ import {
 import { TemplateProvider } from "../shared/context";
 import { filterSections } from "../shared/filtering";
 import { getTemplateMetrics } from "../shared/metrics";
-import { Heading, SemanticContactListView, SemanticHeaderView, SemanticRegionView, Text } from "../shared/primitives";
+import { hasTemplatePicture } from "../shared/picture";
+import {
+	Heading,
+	SemanticContactListView,
+	SemanticHeaderPicture,
+	SemanticHeaderView,
+	SemanticRegionView,
+	Text,
+} from "../shared/primitives";
 import { Section } from "../shared/sections";
 import { composeStyles, headerNameLineHeight } from "../shared/styles";
 import { useTemplateBase } from "../shared/template-base";
@@ -24,6 +32,7 @@ import { useTemplateBase } from "../shared/template-base";
 type CollegeStyles = Omit<TemplateStyleSlots, "page"> & {
 	page: Style;
 	header: Style;
+	picture: Style;
 	headerIdentity: Style;
 	headerName: Style;
 	headerHeadline: Style;
@@ -63,9 +72,10 @@ export function CollegePage({ page, pageSize, pageMinHeightStyle, showHeader, pa
 }
 
 function Header({ styles }: { styles: CollegeStyles }) {
-	const { basics } = useRender();
+	const { basics, picture } = useRender();
 	return (
 		<SemanticHeaderView style={styles.header}>
+			{hasTemplatePicture(picture) && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
 			<View style={styles.headerIdentity}>
 				<Heading style={styles.headerName}>{basics.name}</Heading>
 				{basics.headline && <Text style={styles.headerHeadline}>{basics.headline}</Text>}

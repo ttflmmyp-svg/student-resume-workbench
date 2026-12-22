@@ -61,8 +61,8 @@ describe("Onyx headline width (#3339)", () => {
 				expect(line.transform[4] + line.width).toBeLessThanOrEqual(565.38);
 			}
 			if (locale === "en-US" && hasPicture) {
-				// The 100pt photo keeps its width, followed by the configured 4pt gap.
-				expect(lines[0]?.transform[4]).toBeCloseTo(134, 1);
+				// Right-aligned photos leave the first line at the configured left page margin.
+				expect(lines[0]?.transform[4]).toBeCloseTo(30, 1);
 			}
 		},
 	);
