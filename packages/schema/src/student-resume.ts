@@ -1,7 +1,7 @@
-import { z } from "zod";
 import type { ResumeData } from "./resume/data";
-import { defaultResumeData } from "./resume/default";
+import { z } from "zod";
 import { escapeHtml } from "@reactive-resume/utils/string";
+import { defaultResumeData } from "./resume/default";
 
 export const experienceSchema = z.object({
 	id: z.string().trim().min(1).max(120),
@@ -11,6 +11,11 @@ export const experienceSchema = z.object({
 	source: z.string().trim().min(1).max(6_000),
 	contribution: z.string().max(1_500),
 	deliverable: z.string().max(1_500),
+});
+
+export const experienceBatchSchema = z.object({
+	id: z.string().trim().min(1).max(120),
+	text: z.string().trim().min(1).max(6_000),
 });
 
 export const experienceRecommendationSchema = z.object({
@@ -56,6 +61,7 @@ export const studentLayoutSchema = z.object({
 export type StudentLayout = z.infer<typeof studentLayoutSchema>;
 
 export type Experience = z.infer<typeof experienceSchema>;
+export type ExperienceBatch = z.infer<typeof experienceBatchSchema>;
 export type ExperienceRecommendation = z.infer<typeof experienceRecommendationSchema>;
 export type Refinement = z.infer<typeof refinementSchema>;
 export type StudentProfile = z.infer<typeof studentProfileSchema>;
@@ -131,7 +137,8 @@ export const studentResumeSample: {
 			title: "新能源汽车行业课程报告",
 			role: "课程小组成员",
 			period: "2026.03–2026.04",
-			source: "我们四人交了一份新能源汽车行业报告。我查了 6 家上市公司的公开年报，把三年的销量数据整理到 Excel，还做了 2 张对比图给小组用。最后的报告是大家一起写的。",
+			source:
+				"我们四人交了一份新能源汽车行业报告。我查了 6 家上市公司的公开年报，把三年的销量数据整理到 Excel，还做了 2 张对比图给小组用。最后的报告是大家一起写的。",
 			contribution: "查阅公司年报，整理销量数据并制作对比图。",
 			deliverable: "提供数据表和两张图，供小组撰写课程报告。",
 		},
@@ -140,7 +147,8 @@ export const studentResumeSample: {
 			title: "校园消费调查比赛",
 			role: "数据整理成员",
 			period: "2026.05",
-			source: "调研问卷是队友设计的。我负责检查回收问卷，标记了 18 份重复或漏填记录，并把有效样本按年级汇总成透视表，供队友写结论。",
+			source:
+				"调研问卷是队友设计的。我负责检查回收问卷，标记了 18 份重复或漏填记录，并把有效样本按年级汇总成透视表，供队友写结论。",
 			contribution: "检查回收问卷并按年级进行汇总。",
 			deliverable: "把按年级汇总的透视表交给队友用于撰写结论。",
 		},
@@ -174,7 +182,9 @@ export const studentResumeSample: {
 			bullets: [
 				{
 					text: "核查回收问卷并标记 18 份重复或漏填记录，按年级汇总有效样本至透视表，供队友撰写调研结论。",
-					sourceQuotes: ["我负责检查回收问卷，标记了 18 份重复或漏填记录，并把有效样本按年级汇总成透视表，供队友写结论。"],
+					sourceQuotes: [
+						"我负责检查回收问卷，标记了 18 份重复或漏填记录，并把有效样本按年级汇总成透视表，供队友写结论。",
+					],
 				},
 			],
 		},

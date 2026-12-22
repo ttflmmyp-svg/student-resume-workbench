@@ -3,12 +3,13 @@ import { ORPCError } from "@orpc/server";
 import { and, asc, eq } from "drizzle-orm";
 import z from "zod";
 import { db } from "@reactive-resume/db/client";
-import { resume, studentExperience, studentLayout } from "@reactive-resume/db/schema";
+import { resume, studentExperience, studentExperienceBatch, studentLayout } from "@reactive-resume/db/schema";
 import {
 	confirmedExperienceSchema,
 	studentProfileSchema,
 	studentLayoutSchema,
 	toStudentResumeData,
+	experienceBatchSchema,
 	experienceRecommendationSchema,
 	experienceSchema,
 	refinementSchema,
@@ -121,6 +122,24 @@ export const studentResumeRouter = {
 				.insert(studentExperience)
 				.values(input.map((data) => ({ userId: context.user.id, id: data.id, data })))
 				.onConflictDoNothing();
+		}),
+	saveBatch: protectedProcedure
+		.route({ tags: ["Internal"] })
+		.input(z.object({ batch: experienceBatchSchema, experiences: z.array(experienceSchema).min(1).max(100) }))
+		.output(z.object({ saved: z.number().int().nonnegative() }))
+		.handler(async ({ context, input }) => {
+			await db
+				.insert(studentExperienceBatch)
+				.values({ userId: context.user.id, id: input.batch.id, text: input.batch.text })
+				.onConflictDoNothing();
+			const inserted = await db
+				.insert(studentExperience)
+				.values(
+					input.experiences.map((data) => ({ userId: context.user.id, id: data.id, batchId: input.batch.id, data })),
+				)
+				.onConflictDoNothing()
+				.returning({ id: studentExperience.id });
+			return { saved: inserted.length };
 		}),
 	recommend: protectedProcedure
 		.route({ tags: ["Internal"] })

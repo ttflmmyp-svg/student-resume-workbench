@@ -27,7 +27,10 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 		parseWorkbenchDraft,
 	);
 	const local = saved.value;
-	const { library, experiences, unsynced, persist, saving } = useExperienceLibrary(sampleMode, local.experiences);
+	const { library, experiences, unsynced, persist, persistBatch, saving } = useExperienceLibrary(
+		sampleMode,
+		local.experiences,
+	);
 	const legacyIds =
 		local.step === "refine" || local.step === "resume"
 			? [
@@ -120,6 +123,7 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 				sample={sampleMode}
 				saving={saving}
 				onSave={sampleMode ? undefined : persist}
+				onSaveBatch={sampleMode ? undefined : persistBatch}
 				onContinue={() => {
 					change({ step: "target" });
 					if (libraryOnly) void navigate({ to: "/dashboard/documents", search: { new: "experiences" } });
