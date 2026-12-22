@@ -108,6 +108,7 @@ export const CustomFieldContactItem = ({
 
 type EmailContactItemProps = {
 	email: string;
+	prefix?: string;
 	style?: ContactStyle;
 	textStyle?: ContactStyle | undefined;
 	iconColor?: string;
@@ -118,6 +119,7 @@ type EmailContactItemProps = {
 
 export const EmailContactItem = ({
 	email,
+	prefix = "",
 	style,
 	textStyle,
 	iconColor,
@@ -131,6 +133,7 @@ export const EmailContactItem = ({
 		<Link nodeKey={keys.primitiveNodeKey} src={`mailto:${email}`} {...(style ? { style } : {})}>
 			<Icon nodeKey={keys.iconNodeKey} name={iconName} {...(iconColor ? { color: iconColor } : {})} />
 			<Text nodeKey={keys.fieldNodeKey} style={ltrText(textStyle)}>
+				{prefix}
 				{email}
 			</Text>
 		</Link>
@@ -139,13 +142,21 @@ export const EmailContactItem = ({
 
 type PhoneContactItemProps = {
 	phone: string;
+	prefix?: string;
 	style?: ContactStyle;
 	textStyle?: ContactStyle | undefined;
 	iconColor?: string;
 	primitiveNodeKey?: string | undefined;
 };
 
-export const PhoneContactItem = ({ phone, style, textStyle, iconColor, primitiveNodeKey }: PhoneContactItemProps) => {
+export const PhoneContactItem = ({
+	phone,
+	prefix = "",
+	style,
+	textStyle,
+	iconColor,
+	primitiveNodeKey,
+}: PhoneContactItemProps) => {
 	const keys = useContactNodeKeys("phone", undefined, primitiveNodeKey);
 	const visible = useSemanticNodeVisible(keys.primitiveNodeKey);
 	if (!phone || !visible) return null;
@@ -153,6 +164,7 @@ export const PhoneContactItem = ({ phone, style, textStyle, iconColor, primitive
 		<Link nodeKey={keys.primitiveNodeKey} src={`tel:${phone}`} {...(style ? { style } : {})}>
 			<Icon nodeKey={keys.iconNodeKey} name="phone" {...(iconColor ? { color: iconColor } : {})} />
 			<Text nodeKey={keys.fieldNodeKey} style={ltrText(textStyle)}>
+				{prefix}
 				{phone}
 			</Text>
 		</Link>
