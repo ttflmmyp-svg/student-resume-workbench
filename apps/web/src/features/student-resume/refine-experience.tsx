@@ -105,7 +105,7 @@ export function RefineExperience({
 							</label>
 						</fieldset>
 					))}
-					<Button variant="soft" disabled={!hasCandidate || refining} onClick={onConfirm}>
+					<Button size="lg" disabled={!hasCandidate || refining} onClick={onConfirm}>
 						确认加入简历
 					</Button>
 				</div>
