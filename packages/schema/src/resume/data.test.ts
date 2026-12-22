@@ -3,6 +3,10 @@ import { describe, expect, it } from "vite-plus/test";
 import { customSectionSchema, parseResumeData, resumeDataSchema } from "./data";
 import { defaultResumeData } from "./default";
 
+it("starts new resumes in Simplified Chinese", () => {
+	expect(defaultResumeData.metadata.page.locale).toBe("zh-CN");
+});
+
 const representativeCustomSectionItemByType = {
 	summary: { id: "summary-item", hidden: false, content: "<p>Summary</p>" },
 	experience: {

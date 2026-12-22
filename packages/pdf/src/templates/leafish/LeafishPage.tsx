@@ -120,10 +120,9 @@ const Header = ({ styles }: LeafishHeaderProps) => {
 
 	return (
 		<SemanticHeaderView style={styles.header}>
+			{hasPicture && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
 			<SemanticTemplatePartView partKeys={["header-intro"]} style={styles.headerIntro}>
 				<SemanticTemplatePartView partKeys={["header-intro", "header-body"]} style={styles.headerBody}>
-					{hasPicture && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
-
 					<View style={styles.headerTitle}>
 						<View style={styles.headerIdentity}>
 							<Heading style={styles.headerName}>{basics.name}</Heading>
@@ -153,12 +152,13 @@ const Header = ({ styles }: LeafishHeaderProps) => {
 };
 
 const useLeafishTemplate = (): LeafishTemplate => {
-	const { metadata, r, foreground, background, primary, metrics, base } = useTemplateBase();
+	const { picture, metadata, r, foreground, background, primary, metrics, base } = useTemplateBase();
 
 	return useMemo(() => {
 		const primaryTintLight = getPrimaryAlpha(metadata.design.colors.primary, 0.1);
 		const primaryTintDark = getPrimaryAlpha(metadata.design.colors.primary, 0.2);
 		const colors: TemplateColorRoles = { foreground, background, primary };
+		const hasPicture = hasTemplatePicture(picture);
 
 		const baseStyles = StyleSheet.create({
 			...base,
@@ -182,7 +182,15 @@ const useLeafishTemplate = (): LeafishTemplate => {
 			levelItemActive: {
 				backgroundColor: primary,
 			},
-			header: { marginTop: -metrics.page.paddingVertical },
+			picture: {
+				...base.picture,
+				top: 0,
+				right: metrics.page.paddingHorizontal,
+			},
+			header: {
+				marginTop: -metrics.page.paddingVertical,
+				...(hasPicture ? { paddingRight: metrics.page.paddingHorizontal } : {}),
+			},
 			headerIntro: {
 				backgroundColor: primaryTintLight,
 				paddingHorizontal: metrics.page.paddingHorizontal,
@@ -247,5 +255,5 @@ const useLeafishTemplate = (): LeafishTemplate => {
 				icon: createIconSlot({ metadata, accentFor }),
 			} satisfies LeafishStyles,
 		};
-	}, [metadata, r, primary, metrics, base, foreground, background]);
+	}, [picture, metadata, r, primary, metrics, base, foreground, background]);
 };

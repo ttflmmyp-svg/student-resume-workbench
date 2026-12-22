@@ -2,7 +2,7 @@ import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import type { Template } from "@reactive-resume/schema/templates";
 import type { Locale } from "@reactive-resume/utils/locale";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
-import { sampleResumeData } from "@reactive-resume/schema/resume/sample";
+import { getSampleResumeDataForLocale } from "@reactive-resume/schema/resume/sample";
 import { EMPTY_SEMANTIC_CSS_SOURCE } from "@reactive-resume/schema/resume/stylesheet";
 
 const LETTER_LOCALES: ReadonlySet<string> = new Set(["en-US", "en-CA", "es-MX", "fr-CA"]);
@@ -18,7 +18,8 @@ type CreateResumeDataOptions = {
 };
 
 export function createResumeData(options: CreateResumeDataOptions): ResumeData {
-	const data = structuredClone(options.withSampleData ? sampleResumeData : defaultResumeData);
+	const locale = options.locale ?? defaultResumeData.metadata.page.locale;
+	const data = structuredClone(options.withSampleData ? getSampleResumeDataForLocale(locale) : defaultResumeData);
 
 	// A sample keeps its fictional person: printing the account's name (or "Guest") on someone else's career misleads.
 	const name = options.name?.trim();
@@ -26,7 +27,7 @@ export function createResumeData(options: CreateResumeDataOptions): ResumeData {
 	// A sample keeps its own fictional contact details.
 	const email = options.email?.trim();
 	if (email && !options.withSampleData) data.basics.email = email;
-	if (options.locale) data.metadata.page.locale = options.locale;
+	data.metadata.page.locale = locale;
 	if (!options.withSampleData) {
 		// A blank resume starts on choices Design offers (the Balanced pairing, the Ink blue accent), so its first visit
 		// shows them selected rather than reading as something custom.

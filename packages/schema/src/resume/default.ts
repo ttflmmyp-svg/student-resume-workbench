@@ -1,4 +1,5 @@
 import type { ResumeData } from "./data";
+import { RESUME_ID_PHOTO_ASPECT_RATIO, RESUME_ID_PHOTO_WIDTH_PT } from "./data";
 
 /** The shared fields every section starts with, minus its items or content. */
 export const sectionDefaults = (icon: string) => ({
@@ -18,9 +19,9 @@ export const defaultResumeData: ResumeData = {
 		hidden: false,
 		fit: "cover",
 		url: "",
-		size: 80,
+		size: RESUME_ID_PHOTO_WIDTH_PT,
 		rotation: 0,
-		aspectRatio: 1,
+		aspectRatio: RESUME_ID_PHOTO_ASPECT_RATIO,
 		borderRadius: 0,
 		borderColor: "rgba(0, 0, 0, 0.5)",
 		borderWidth: 0,
@@ -53,7 +54,7 @@ export const defaultResumeData: ResumeData = {
 	},
 	customSections: [],
 	metadata: {
-		template: "onyx",
+		template: "college",
 		layout: {
 			sidebarWidth: 35,
 			pages: [
@@ -67,19 +68,19 @@ export const defaultResumeData: ResumeData = {
 		},
 		page: {
 			gapX: 4,
-			gapY: 6,
-			marginX: 14,
-			marginY: 12,
+			gapY: 4,
+			marginX: 24,
+			marginY: 18,
 			format: "a4",
-			locale: "en-US",
+			locale: "zh-CN",
 			dateFormat: "short",
 			hideLinkUnderline: false,
-			hideIcons: false,
+			hideIcons: true,
 			hideSectionIcons: true,
 		},
 		design: {
 			colors: {
-				primary: "rgba(220, 38, 38, 1)",
+				primary: "rgba(0, 0, 0, 1)",
 				text: "rgba(0, 0, 0, 1)",
 				background: "rgba(255, 255, 255, 1)",
 			},
@@ -87,20 +88,20 @@ export const defaultResumeData: ResumeData = {
 				icon: "star",
 				type: "circle",
 			},
-			entry: { layout: "stacked", lead: "organization", accent: "none" },
+			entry: { layout: "inline", lead: "organization", accent: "none" },
 		},
 		typography: {
 			body: {
-				fontFamily: "IBM Plex Serif",
-				fontWeights: ["400", "500"],
-				fontSize: 10,
-				lineHeight: 1.5,
+				fontFamily: "Noto Serif SC",
+				fontWeights: ["400", "700"],
+				fontSize: 10.5,
+				lineHeight: 1.45,
 			},
 			heading: {
-				fontFamily: "IBM Plex Serif",
-				fontWeights: ["600"],
-				fontSize: 14,
-				lineHeight: 1.5,
+				fontFamily: "Noto Serif SC",
+				fontWeights: ["700"],
+				fontSize: 12,
+				lineHeight: 1.35,
 			},
 		},
 		notes: "",

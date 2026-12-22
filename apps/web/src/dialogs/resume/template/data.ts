@@ -6,11 +6,26 @@ export type TemplateMetadata = {
 	name: string;
 	description: MessageDescriptor;
 	imageUrl: string;
+	/** Only the product's preferred starting template carries this marker. */
+	recommended?: boolean;
 	/** Style tags (one shared context keeps short words apart from the same words elsewhere); the column count comes from `templateLayouts`. */
 	tags: MessageDescriptor[];
 };
 
 export const templates = {
+	college: {
+		name: "学院推荐",
+		description: msg`A compact black-and-white Chinese resume with centered contact details, Song-style serif type, ruled section headings, and single-line experience headers.`,
+		imageUrl: "/templates/jpg/college.jpg",
+		recommended: true,
+		tags: [
+			msg({ message: "Recommended", context: "Template style tag" }),
+			msg({ message: "ATS friendly", context: "Template style tag" }),
+			msg({ message: "Chinese resume", context: "Template style tag" }),
+			msg({ message: "Black and white", context: "Template style tag" }),
+			msg({ message: "Compact", context: "Template style tag" }),
+		],
+	},
 	azurill: {
 		name: "Azurill",
 		description: msg`Two-column with a bold colored sidebar and skill bars; great for creative or tech roles where visual flair is welcome.`,

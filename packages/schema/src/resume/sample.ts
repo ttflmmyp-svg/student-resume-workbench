@@ -1,5 +1,11 @@
 import type { ResumeData } from "./data";
-import { sectionDefaults } from "./default";
+import { defaultResumeData, sectionDefaults } from "./default";
+
+const requiredSampleItem = <T>(items: readonly T[], index: number): T => {
+	const item = items[index];
+	if (item === undefined) throw new Error(`Missing sample item at index ${index}.`);
+	return item;
+};
 
 export const sampleResumeData: ResumeData = {
 	picture: {
@@ -541,6 +547,196 @@ export const sampleResumeData: ResumeData = {
 		styleRules: [],
 	},
 };
+
+export const sampleResumeDataZhCN: ResumeData = (() => {
+	const data = structuredClone(sampleResumeData);
+	data.picture = { ...structuredClone(defaultResumeData.picture), url: "/photos/sample-picture.jpg" };
+	data.basics = {
+		name: "林晓然",
+		headline: "数据分析与行业研究方向",
+		email: "lin.xiaoran@example.com",
+		phone: "+86 138 0000 0000",
+		location: "上海市",
+		website: { url: "https://example.com/lin-xiaoran", label: "example.com/lin-xiaoran" },
+		customFields: [
+			{
+				id: "019bef5a-0477-77e0-968b-5d0e2ecb34e3",
+				icon: "github-logo",
+				text: "github.com/example-student",
+				link: "https://github.com/example-student",
+			},
+			{
+				id: "019bef5a-93e4-7746-ad39-3a132360f823",
+				icon: "link",
+				text: "个人作品集",
+				link: "https://example.com/portfolio",
+			},
+		],
+	};
+	data.summary.content =
+		"<p><strong>具备扎实的数据分析与行业研究基础</strong>，能够围绕业务问题完成资料检索、数据清洗、分析建模与结论表达。熟悉 Excel、Python、SQL 和可视化工具，重视信息来源、分析逻辑与成果复盘，能够与团队协作推进研究任务。</p>";
+
+	Object.assign(requiredSampleItem(data.sections.experience.items, 0), {
+		company: "远航咨询（虚构）",
+		position: "行业研究实习生",
+		location: "上海市",
+		period: "2025.06 - 至今",
+		description:
+			"<ul><li><p>围绕消费与科技行业开展桌面研究，整理政策、公司公告和公开数据库资料并建立信息索引</p></li><li><p>使用 Excel 与 Python 清洗多来源数据，统一字段口径并完成基础统计和趋势分析</p></li><li><p>参与撰写行业周报和专题报告，将分析过程整理为可复用模板</p></li><li><p>与项目成员核对数据来源和结论表述，按反馈迭代图表与汇报材料</p></li></ul>",
+	});
+	Object.assign(requiredSampleItem(data.sections.education.items, 0), {
+		school: "华东明德大学（虚构）",
+		degree: "经济学学士",
+		area: "经济统计方向",
+		grade: "专业前 20%",
+		location: "上海市",
+		period: "2022.09 - 2026.06",
+		description: "<p>主修课程：统计学、计量经济学、公司金融、数据库基础、数据可视化、行业研究方法。</p>",
+	});
+
+	const projects = data.sections.projects.items;
+	Object.assign(requiredSampleItem(projects, 0), {
+		name: "校园消费行为分析（课程项目）",
+		period: "2025.03 - 2025.05",
+		website: { url: "https://example.com/project/consumer", label: "查看项目说明", inlineLink: false },
+		description:
+			"<p>基于匿名问卷数据完成变量整理、描述性统计与用户分群，使用可视化图表呈现主要发现，并在课程答辩中说明样本限制和后续改进方向。</p>",
+	});
+	Object.assign(requiredSampleItem(projects, 1), {
+		name: "上市公司经营指标跟踪（个人项目）",
+		period: "2024.10 - 2025.02",
+		website: { url: "https://example.com/project/company", label: "查看分析笔记", inlineLink: false },
+		description:
+			"<p>从公开年报中整理收入、利润率与研发投入等指标，建立可更新的数据表和图表看板，记录指标定义、来源与异常值处理方式。</p>",
+	});
+	Object.assign(requiredSampleItem(projects, 2), {
+		name: "公益活动数据复盘（团队项目）",
+		period: "2024.04 - 2024.06",
+		website: { url: "", label: "", inlineLink: false },
+		description:
+			"<p>负责汇总报名、到场与反馈数据，协助团队分析参与路径并提出流程优化建议，最终形成活动复盘报告和下一期执行清单。</p>",
+	});
+
+	const skills = data.sections.skills.items;
+	Object.assign(requiredSampleItem(skills, 0), {
+		name: "数据分析",
+		proficiency: "熟练",
+		keywords: ["Excel", "Python", "数据清洗"],
+	});
+	Object.assign(requiredSampleItem(skills, 1), {
+		name: "数据库",
+		proficiency: "熟练",
+		keywords: ["SQL", "数据查询", "字段设计"],
+	});
+	Object.assign(requiredSampleItem(skills, 2), {
+		name: "研究能力",
+		proficiency: "熟练",
+		keywords: ["资料检索", "行业分析", "信息核验"],
+	});
+	Object.assign(requiredSampleItem(skills, 3), {
+		name: "数据可视化",
+		proficiency: "良好",
+		keywords: ["Power BI", "图表设计", "分析汇报"],
+	});
+	Object.assign(requiredSampleItem(skills, 4), {
+		name: "通用能力",
+		proficiency: "良好",
+		keywords: ["结构化表达", "团队协作", "项目复盘"],
+	});
+	Object.assign(requiredSampleItem(skills, 5), {
+		name: "办公工具",
+		proficiency: "熟练",
+		keywords: ["Word", "PowerPoint", "协作文档"],
+	});
+
+	Object.assign(requiredSampleItem(data.sections.languages.items, 0), { language: "中文", fluency: "母语", level: 5 });
+	Object.assign(requiredSampleItem(data.sections.languages.items, 1), { language: "英语", fluency: "熟练", level: 4 });
+
+	const interests = data.sections.interests.items;
+	Object.assign(requiredSampleItem(interests, 0), { name: "商业分析", keywords: ["商业模式", "用户研究", "案例拆解"] });
+	Object.assign(requiredSampleItem(interests, 1), { name: "数据工具", keywords: ["自动化", "可视化", "开放数据"] });
+	Object.assign(requiredSampleItem(interests, 2), { name: "阅读与写作", keywords: ["非虚构", "研究笔记", "知识整理"] });
+	Object.assign(requiredSampleItem(interests, 3), { name: "校园活动", keywords: ["志愿服务", "团队协作", "活动策划"] });
+
+	Object.assign(requiredSampleItem(data.sections.awards.items, 0), {
+		title: "校级商业分析案例赛二等奖（虚构）",
+		awarder: "华东明德大学（虚构）",
+		date: "2025.05",
+		description: "<p>负责数据整理、指标分析与答辩图表制作。</p>",
+	});
+	Object.assign(requiredSampleItem(data.sections.awards.items, 1), {
+		title: "优秀学生志愿者（虚构）",
+		awarder: "华东明德大学（虚构）",
+		date: "2024.12",
+		description: "<p>参与校园公益项目的组织与数据复盘。</p>",
+	});
+
+	Object.assign(requiredSampleItem(data.sections.certifications.items, 0), {
+		title: "数据分析基础课程证书（虚构）",
+		issuer: "示例学习平台",
+		date: "2025.01",
+	});
+	Object.assign(requiredSampleItem(data.sections.certifications.items, 1), {
+		title: "大学英语六级",
+		issuer: "全国大学英语四、六级考试委员会",
+		date: "2024.06",
+	});
+
+	Object.assign(requiredSampleItem(data.sections.publications.items, 0), {
+		title: "校园消费趋势观察（课程报告）",
+		publisher: "华东明德大学（虚构）",
+		date: "2025.05",
+		description: "<p>梳理调研设计、数据分析过程、主要发现与研究限制。</p>",
+	});
+	Object.assign(requiredSampleItem(data.sections.publications.items, 1), {
+		title: "公开数据在行业研究中的应用（分享材料）",
+		publisher: "学生研究社（虚构）",
+		date: "2024.11",
+		description: "<p>介绍公开信息检索、来源核验和数据口径记录方法。</p>",
+	});
+
+	Object.assign(requiredSampleItem(data.sections.volunteer.items, 0), {
+		organization: "校园公益中心（虚构）",
+		location: "上海市",
+		period: "2023.09 - 至今",
+		description: "<p>协助活动报名、现场执行和反馈整理，参与完善志愿者工作清单。</p>",
+	});
+	Object.assign(requiredSampleItem(data.sections.volunteer.items, 1), {
+		organization: "社区数字助老项目（虚构）",
+		location: "上海市",
+		period: "2024.03 - 2024.12",
+		description: "<p>参与智能设备使用讲解，整理常见问题并协助更新教学材料。</p>",
+	});
+	Object.assign(requiredSampleItem(data.sections.references.items, 0), { name: "可按需提供", position: "" });
+
+	const earlierSection = requiredSampleItem(data.customSections, 0);
+	earlierSection.title = "其他经历";
+	const earlier = earlierSection.items;
+	Object.assign(requiredSampleItem(earlier, 0), {
+		company: "学生研究社（虚构）",
+		position: "项目成员",
+		location: "上海市",
+		period: "2024.03 - 2025.03",
+		description:
+			"<ul><li><p>参与选题讨论、资料搜集和访谈纪要整理</p></li><li><p>维护共享资料库，统一文件命名和信息来源记录方式</p></li></ul>",
+	});
+	Object.assign(requiredSampleItem(earlier, 1), {
+		company: "学院学生会（虚构）",
+		position: "活动部成员",
+		location: "上海市",
+		period: "2022.10 - 2023.12",
+		description:
+			"<ul><li><p>协助策划校园活动并跟进报名、物资和现场执行</p></li><li><p>整理参与反馈和活动数据，形成复盘记录</p></li></ul>",
+	});
+
+	data.metadata = structuredClone(defaultResumeData.metadata);
+	data.metadata.template = "college";
+	data.metadata.page.locale = "zh-CN";
+	return data;
+})();
+
+export const getSampleResumeDataForLocale = (locale?: string): ResumeData =>
+	locale === "zh-CN" ? sampleResumeDataZhCN : sampleResumeData;
 
 /**
  * Returns the sample resume, optionally overriding `basics.name` so the seeded
