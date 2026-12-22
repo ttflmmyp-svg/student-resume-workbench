@@ -406,5 +406,172 @@
 				}
 			]
 		}
+	},
+	{
+		"case": "17",
+		"name": "小组作业 · 先问分工",
+		"input": {
+			"target": "市场研究实习生",
+			"experience": {
+				"id": "case-17",
+				"title": "小组作业",
+				"role": "",
+				"period": "",
+				"source": "我们做了小组作业。",
+				"contribution": "",
+				"deliverable": ""
+			},
+			"answers": ""
+		},
+		"reference": {
+			"questions": ["可以先说一件小事。你在小组里做了什么？比如查资料、写文稿、做 PPT，或其他工作。"],
+			"bullets": []
+		}
+	},
+	{
+		"case": "18",
+		"name": "小组作业 · 先写已知工作",
+		"input": {
+			"target": "市场研究实习生",
+			"experience": {
+				"id": "case-18",
+				"title": "小组作业",
+				"role": "",
+				"period": "",
+				"source": "我们做了小组作业。",
+				"contribution": "",
+				"deliverable": ""
+			},
+			"answers": "我做了 PPT。"
+		},
+		"reference": {
+			"questions": ["你负责的 PPT 页面讲了什么？"],
+			"bullets": [
+				{
+					"text": "为小组作业制作 PPT",
+					"sourceQuotes": ["我们做了小组作业。", "我做了 PPT。"]
+				}
+			]
+		}
+	},
+	{
+		"case": "19",
+		"name": "小组作业 · 补齐内容和用途",
+		"input": {
+			"target": "市场研究实习生",
+			"experience": {
+				"id": "case-19",
+				"title": "小组作业",
+				"role": "",
+				"period": "",
+				"source": "我们做了小组作业。",
+				"contribution": "",
+				"deliverable": ""
+			},
+			"answers": "我做了 PPT 里比较三家超市价格的两页，组员用它们做了课堂汇报。"
+		},
+		"reference": {
+			"questions": [],
+			"bullets": [
+				{
+					"text": "制作 2 页对比 3 家超市价格的 PPT，供组员课堂汇报使用",
+					"sourceQuotes": ["我做了 PPT 里比较三家超市价格的两页，组员用它们做了课堂汇报。"]
+				}
+			]
+		}
+	},
+	{
+		"case": "20",
+		"name": "团队获奖且本人分工明确",
+		"input": {
+			"target": "市场研究实习生",
+			"experience": {
+				"id": "case-20",
+				"title": "校园调研大赛",
+				"role": "",
+				"period": "",
+				"source": "我们组在校园调研大赛拿了校级二等奖。",
+				"contribution": "",
+				"deliverable": ""
+			},
+			"answers": "我按年级整理了问卷结果，交给组员写报告。"
+		},
+		"reference": {
+			"questions": [],
+			"bullets": [
+				{
+					"text": "按年级整理问卷结果供组员撰写报告，所在团队获校园调研大赛校级二等奖",
+					"sourceQuotes": ["我按年级整理了问卷结果，交给组员写报告。", "我们组在校园调研大赛拿了校级二等奖。"]
+				}
+			]
+		}
+	},
+	{
+		"case": "21",
+		"name": "只有实习证明",
+		"input": {
+			"target": "市场研究实习生",
+			"experience": {
+				"id": "case-21",
+				"title": "暑期实习",
+				"role": "",
+				"period": "",
+				"source": "我有一张暑期实习证明。",
+				"contribution": "",
+				"deliverable": ""
+			},
+			"answers": ""
+		},
+		"reference": {
+			"questions": ["实习期间，你亲手完成过哪一项具体工作？"],
+			"bullets": []
+		}
+	},
+	{
+		"case": "22",
+		"name": "未统计使用效果",
+		"input": {
+			"target": "用户运营实习生",
+			"experience": {
+				"id": "case-22",
+				"title": "社团招新",
+				"role": "",
+				"period": "",
+				"source": "我把社团招新时收到的问题整理成答疑清单，发到新生群。",
+				"contribution": "",
+				"deliverable": ""
+			},
+			"answers": "没统计多少人看过，也不知道效果。"
+		},
+		"reference": {
+			"questions": [],
+			"bullets": [
+				{
+					"text": "整理社团招新常见问题，制作答疑清单并发至新生群",
+					"sourceQuotes": ["我把社团招新时收到的问题整理成答疑清单，发到新生群。"]
+				}
+			]
+		}
+	},
+	{
+		"case": "23",
+		"name": "回答缺少指代对象",
+		"input": {
+			"target": "市场研究实习生",
+			"experience": {
+				"id": "case-23",
+				"title": "小组作业",
+				"role": "",
+				"period": "",
+				"source": "我们做了小组作业。",
+				"contribution": "",
+				"deliverable": ""
+			},
+			"answers": "第二个。"
+		},
+		"reference": {
+			"questions": ["能用自己的话说说你在小组里做的那项工作吗？"],
+			"bullets": []
+		}
 	}
 ]

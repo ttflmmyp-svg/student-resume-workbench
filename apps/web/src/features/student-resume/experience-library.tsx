@@ -37,6 +37,8 @@ const emptyCandidate = () =>
 function isExpectedSplitError(error: unknown): boolean {
 	if (error instanceof ORPCError) return true;
 	if (error instanceof DOMException && error.name === "AbortError") return true;
+	// No tested AI provider: the consent gate rejects before any data is sent, so fall back to local splitting.
+	if (error instanceof Error && error.name === "NoAiProvider") return true;
 	return isNetworkError(error);
 }
 
@@ -366,12 +368,18 @@ export function ExperienceLibrary({
 							disabled={!draft.experienceText.trim()}
 							onClick={() => void splitText()}
 						>
-							拆分成长文经历
+							一键拆分经历
 						</Button>
 						<Button variant="secondary" onClick={addCandidate}>
 							手动补填一段
 						</Button>
 					</div>
+					<p className="text-xs text-ink-3">
+						未配置 AI 时用本地规则拆分。配置后拆分更智能，也可用于推荐岗位和精修文案。
+						<a className="text-accent-text hover:underline" href="/dashboard/settings/ai">
+							去配置
+						</a>
+					</p>
 					{draft.candidates.length > 0 && (
 						<>
 							<ul className="space-y-3">

@@ -18,11 +18,10 @@ import { TemplateProvider } from "../shared/context";
 import { getFeaturedSummaryLayout } from "../shared/featured-summary";
 import { filterSections } from "../shared/filtering";
 import { getTemplateMetrics } from "../shared/metrics";
-import { hasTemplatePicture } from "../shared/picture";
+import { getTemplatePictureHeight, hasTemplatePicture } from "../shared/picture";
 import {
 	Heading,
 	SemanticContactListView,
-	SemanticHeaderPicture,
 	SemanticHeaderView,
 	SemanticRegionTemplatePartView,
 	SemanticRegionView,
@@ -30,7 +29,7 @@ import {
 } from "../shared/primitives";
 import { Section } from "../shared/sections";
 import { composeStyles, headerNameLineHeight, resolvePlacementColor } from "../shared/styles";
-import { useTemplateBase } from "../shared/template-base";
+import { PageHeaderPicture, useTemplateBase } from "../shared/template-base";
 
 type GengarStyles = Omit<TemplateStyleSlots, "page"> & {
 	page: Style;
@@ -65,9 +64,10 @@ export const GengarPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pag
 	const data = useRender();
 	const pageNodeKey = semanticNodeKeys.page(pageNumber);
 	const { style: semanticPageStyle, size: semanticPageSize, ...semanticPageProps } = useResolvedNode(pageNodeKey);
-	const { metadata } = data;
+	const { metadata, picture } = data;
 	const { colors, styles } = useGengarTemplate();
 	const metrics = getTemplateMetrics(metadata.page);
+	const hasPicture = showHeader && hasTemplatePicture(picture);
 	const showSidebar = !page.fullWidth || showHeader;
 	const sidebarSections = useRenderedSectionIds(pageNodeKey, filterSections(page.sidebar, data));
 	const mainSections = useRenderedSectionIds(pageNodeKey, filterSections(page.main, data));
@@ -86,6 +86,11 @@ export const GengarPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pag
 			style={composeStyles(styles.page, pageMinHeightStyle, semanticPageStyle)}
 		>
 			<TemplateProvider pageNodeKey={pageNodeKey} styles={styles} colors={colors} features={gengarFeatures}>
+				{hasPicture && (
+					<PageHeaderPicture
+						style={{ ...styles.picture, top: metrics.page.paddingVertical, right: metrics.page.paddingHorizontal }}
+					/>
+				)}
 				{showSidebar && (
 					<View
 						style={composeStyles(styles.sidebarColumn, {
@@ -107,6 +112,11 @@ export const GengarPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pag
 				)}
 
 				<View style={styles.mainColumn}>
+					{hasPicture && (
+						<View
+							style={{ height: metrics.page.paddingVertical + getTemplatePictureHeight(picture) + metrics.headerGap }}
+						/>
+					)}
 					{featuredSummarySection && (
 						<SemanticRegionTemplatePartView
 							region="featured"
@@ -129,13 +139,10 @@ export const GengarPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pag
 };
 
 const Header = ({ styles, colors }: GengarHeaderProps) => {
-	const { basics, picture } = useRender();
-	const hasPicture = hasTemplatePicture(picture);
+	const { basics } = useRender();
 
 	return (
-		<SemanticHeaderView style={styles.header}>
-			{hasPicture && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
-
+		<SemanticHeaderView style={styles.header} reservePictureSpace={false}>
 			<View style={styles.headerTitle}>
 				<View style={styles.headerIdentity}>
 					<Heading style={styles.headerName}>{basics.name}</Heading>

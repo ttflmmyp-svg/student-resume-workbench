@@ -29,7 +29,6 @@ const cropMarker = {
 } as const;
 
 const frameColor = [255, 0, 255] as const;
-const pictureBounds = { left: 21, right: 170, top: 18, bottom: 167 } as const;
 
 function markedImage(orientation: Orientation) {
 	const [width, height] = dimensions[orientation];
@@ -48,9 +47,9 @@ function markedImage(orientation: Orientation) {
 	context.fillRect(strip, height - strip, width - strip * 2, strip);
 	if (orientation === "landscape") {
 		context.fillStyle = "#ff8000";
-		context.fillRect(50, 0, 5, height);
+		context.fillRect(50, 0, 10, height);
 		context.fillStyle = "#008080";
-		context.fillRect(width - 55, 0, 5, height);
+		context.fillRect(width - 60, 0, 10, height);
 	}
 	if (orientation === "portrait") {
 		context.fillStyle = "#ff8000";
@@ -151,18 +150,18 @@ function expectSameCenter(actual: Bounds, expected: Bounds) {
 	expect(Math.abs(actualCenter.y - expectedCenter.y), "center y").toBeLessThanOrEqual(1);
 }
 
-function expectedContentBounds(borderWidth: number): Bounds {
+function expectedContentBounds(frame: Bounds, borderWidth: number): Bounds {
 	const inset = borderWidth * 1.5;
 	return {
-		left: pictureBounds.left + inset,
-		right: pictureBounds.right - inset,
-		top: pictureBounds.top + inset,
-		bottom: pictureBounds.bottom - inset,
+		left: frame.left + inset,
+		right: frame.right - inset,
+		top: frame.top + inset,
+		bottom: frame.bottom - inset,
 	};
 }
 
-function expectedContainBounds(orientation: Orientation, borderWidth: number): Bounds {
-	const content = expectedContentBounds(borderWidth);
+function expectedContainBounds(orientation: Orientation, frame: Bounds, borderWidth: number): Bounds {
+	const content = expectedContentBounds(frame, borderWidth);
 	const contentWidth = content.right - content.left + 1;
 	const contentHeight = content.bottom - content.top + 1;
 	const [sourceWidth, sourceHeight] = dimensions[orientation];
@@ -193,10 +192,11 @@ describe("picture fit geometry (#2782)", () => {
 		"keeps every %s source edge visible and centered in contain mode",
 		async (orientation) => {
 			const page = await rasterPicture(orientation, "contain");
+			const frame = requiredColorBounds(page, frameColor, "frame");
 			const edges = Object.entries(marker).map(([name, color]) => requiredColorBounds(page, color, name));
 			const image = mergedBounds(edges);
-			expectBoundsWithinPixel(image, expectedContainBounds(orientation, 6));
-			expectSameCenter(image, requiredColorBounds(page, frameColor, "frame"));
+			expectBoundsWithinPixel(image, expectedContainBounds(orientation, frame, 6));
+			expectSameCenter(image, frame);
 		},
 	);
 
@@ -207,7 +207,7 @@ describe("picture fit geometry (#2782)", () => {
 			for (const edge of retained) expect(colorBounds(page, marker[edge]), `${edge} retained`).toBeDefined();
 			for (const edge of cropped) expect(colorBounds(page, marker[edge]), `${edge} cropped`).toBeUndefined();
 
-			const content = expectedContentBounds(6);
+			const content = expectedContentBounds(requiredColorBounds(page, frameColor, "frame"), 6);
 			const start = requiredColorBounds(page, cropMarker.start, "start crop marker");
 			const end = requiredColorBounds(page, cropMarker.end, "end crop marker");
 			const visibleImage = mergedBounds([

@@ -4,6 +4,7 @@ import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
 import { useState } from "react";
 import { studentResumeSample } from "@reactive-resume/schema/student-resume";
 import { Button } from "@reactive-resume/ui/components/button";
+import { Icon } from "@reactive-resume/ui/components/icon";
 import { Input } from "@reactive-resume/ui/components/input";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { ChooseExperiences } from "./choose-experiences";
@@ -85,7 +86,7 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 						toast.add({ description: "浏览器无法迁移旧草稿，原选材页已保留。" });
 					}
 				}
-				await navigate({ to: "/builder/$resumeId", params: { resumeId }, search: { mode: "design" } });
+				await navigate({ to: "/builder/$resumeId", params: { resumeId }, search: { mode: "write" } });
 				void queryClient.invalidateQueries({ queryKey: orpc.documents.key() });
 				if (copied)
 					change({
@@ -134,7 +135,16 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 		return (
 			<Page>
 				<PageBody className="max-w-4xl space-y-6">
-					<RootHeader title="经历库" subtitle="记录你做过的事和原话，做不同岗位的简历时可以反复选用。" />
+					<RootHeader
+						title="经历库"
+						subtitle="记录你做过的事和原话，做不同岗位的简历时可以反复选用。"
+						actions={
+							<Button nativeButton={false} render={<Link to="/dashboard/settings/ai" />}>
+								<Icon name="magic-wand" />
+								配置 AI
+							</Button>
+						}
+					/>
 					{libraryForm}
 				</PageBody>
 			</Page>

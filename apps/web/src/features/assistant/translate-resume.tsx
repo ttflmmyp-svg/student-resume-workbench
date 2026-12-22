@@ -18,6 +18,7 @@ import { Icon } from "@reactive-resume/ui/components/icon";
 import { Label } from "@reactive-resume/ui/components/label";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { handToAssistant } from "./handoff";
+import { alternateResumeLocale } from "./language-copy";
 import { Combobox } from "@/components/ui/combobox";
 import { getLocaleOptions } from "@/features/locale/locale-options";
 import { savePendingChanges, useResumeStore } from "@/features/resume/builder/draft";
@@ -25,10 +26,10 @@ import { getResumeErrorMessage } from "@/libs/error-message";
 import { localeMap } from "@/libs/locale";
 import { client, orpc } from "@/libs/orpc/client";
 
-type TranslateResumeProps = { resumeId: string; onClose: () => void };
+type TranslateResumeProps = { resumeId: string; initialLocale?: Locale; onClose: () => void };
 
 /** Creating a language copy never sends data to a provider; the copied assistant opens with an unsent draft. */
-export function TranslateResume({ resumeId, onClose }: TranslateResumeProps) {
+export function TranslateResume({ resumeId, initialLocale, onClose }: TranslateResumeProps) {
 	const { i18n } = useLingui();
 	const { session } = useRouteContext({ from: "/builder/$resumeId" });
 	const navigate = useNavigate();
@@ -37,8 +38,8 @@ export function TranslateResume({ resumeId, onClose }: TranslateResumeProps) {
 	const sourceLocale = useResumeStore((state) =>
 		state.resume?.id === resumeId ? state.resume.data.metadata.page.locale : undefined,
 	);
-	const [chosenLocale, setChosenLocale] = useState<Locale | null>(null);
-	const fallbackLocale: Locale = sourceLocale === "de-DE" ? "en-US" : "de-DE";
+	const [chosenLocale, setChosenLocale] = useState<Locale | null>(initialLocale ?? null);
+	const fallbackLocale = alternateResumeLocale(sourceLocale ?? "zh-CN");
 	const locale = chosenLocale && chosenLocale !== sourceLocale ? chosenLocale : fallbackLocale;
 	const sourceName = useResumeStore((state) => (state.resume?.id === resumeId ? state.resume.name : ""));
 	const copyName = `${sourceName} — ${i18n._(localeMap[locale])}`;

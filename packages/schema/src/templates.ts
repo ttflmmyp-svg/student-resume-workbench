@@ -1,6 +1,7 @@
 import z from "zod";
 
 export const templateSchema = z.enum([
+	"college",
 	"azurill",
 	"bronzor",
 	"chikorita",
@@ -38,6 +39,7 @@ export type TemplateLayout = {
 const oneColumn: TemplateLayout = { columns: 1, sidebarSide: null, headerPlacement: "full-width", atsSafe: true };
 
 export const templateLayouts = {
+	college: oneColumn,
 	azurill: { columns: 2, sidebarSide: "left", headerPlacement: "full-width", atsSafe: false },
 	// Bronzor prints sidebar sections as labelled rows inside one column.
 	bronzor: oneColumn,

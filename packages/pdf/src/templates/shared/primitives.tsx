@@ -20,6 +20,7 @@ import { semanticNodeKeys } from "../../semantic/node-keys";
 import { Link as PdfLink, Text as PdfText } from "../../text";
 import { useTemplateIconSlot, useTemplatePageNodeKey, useTemplateStyle } from "./context";
 import { resolveIconSize } from "./icon-size";
+import { getTemplatePictureHeight, hasTemplatePicture } from "./picture";
 import { getPictureShadow } from "./picture-shadow";
 import { safeTextStyle } from "./safe-text-style";
 import { composeStyles, mergeStyles } from "./styles";
@@ -270,7 +271,12 @@ export const Icon = ({
 	);
 };
 
-export const SemanticHeaderView = ({ style, ...props }: ComponentProps<typeof View>) => {
+export const SemanticHeaderView = ({
+	style,
+	reservePictureSpace = true,
+	...props
+}: ComponentProps<typeof View> & { reservePictureSpace?: boolean }) => {
+	const { metadata, picture } = useRender();
 	const pageNodeKey = useTemplatePageNodeKey();
 	const regionNodeKey = semanticNodeKeys.region(pageNodeKey, "header");
 	const nodeKey = semanticNodeKeys.header(regionNodeKey);
@@ -280,6 +286,17 @@ export const SemanticHeaderView = ({ style, ...props }: ComponentProps<typeof Vi
 	const headerVisible = useSemanticNodeVisible(nodeKey);
 	if (!regionVisible || !headerVisible) return null;
 
+	const resolvedStyle = mergeStyles(asStyleInput(style), regionResolved.style, resolved.style);
+	const pictureVisible = reservePictureSpace && hasTemplatePicture(picture);
+	const numeric = (value: unknown) => (typeof value === "number" ? value : 0);
+	const reservedStyle = pictureVisible
+		? {
+				position: "relative" as const,
+				minHeight: Math.max(numeric(resolvedStyle.minHeight), getTemplatePictureHeight(picture)),
+				paddingRight: numeric(resolvedStyle.paddingRight) + picture.size + metadata.page.gapX,
+			}
+		: { position: "relative" as const };
+
 	return (
 		<SemanticNodeKeyProvider nodeKey={nodeKey}>
 			<View
@@ -288,7 +305,7 @@ export const SemanticHeaderView = ({ style, ...props }: ComponentProps<typeof Vi
 				data-region="header"
 				{...resolvedPdfFlowProps(regionResolved)}
 				{...resolvedPdfFlowProps(resolved)}
-				style={composeStyles(asStyleInput(style), regionResolved.style, resolved.style)}
+				style={composeStyles(resolvedStyle, reservedStyle)}
 			/>
 		</SemanticNodeKeyProvider>
 	);
@@ -408,7 +425,19 @@ export const SemanticHeaderPicture = ({ style, ...props }: ComponentProps<typeof
 	const visible = useSemanticNodeVisible(nodeKey);
 	if (!visible) return null;
 
-	const pictureStyle = mergeStyles(asStyleInput(style), resolved.style);
+	const authoredPictureStyle = mergeStyles(asStyleInput(style), resolved.style);
+	const { bottom: _bottom, left: _left, ...positionablePictureStyle } = authoredPictureStyle;
+	const pictureStyle = {
+		...positionablePictureStyle,
+		position: "absolute" as const,
+		top: typeof authoredPictureStyle.top === "number" ? authoredPictureStyle.top : 0,
+		right: typeof authoredPictureStyle.right === "number" ? authoredPictureStyle.right : 0,
+		margin: 0,
+		marginTop: 0,
+		marginRight: 0,
+		marginBottom: 0,
+		marginLeft: 0,
+	};
 	const shadow = getPictureShadow(pictureStyle);
 	const borderWidth = (value: Style["borderWidth"]) => (typeof value === "number" ? value : 0);
 	const borderInsets = {

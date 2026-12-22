@@ -6,6 +6,10 @@ import { semanticStylesheetSchema } from "./stylesheet";
 /** The longest stylesheet the web page takes from its author. */
 export const WEB_PAGE_CSS_MAX_LENGTH = 20_000;
 
+/** Standard Chinese one-inch resume photo: 25 mm wide with a 5:7 portrait ratio. */
+export const RESUME_ID_PHOTO_WIDTH_PT = 71;
+export const RESUME_ID_PHOTO_ASPECT_RATIO = 5 / 7;
+
 /**
  * The data with `metadata.web.css` always present, empty when there is none. Current clients save through this: a
  * save without the field comes from an app built before it, and the server keeps the saved stylesheet for those.
@@ -787,7 +791,7 @@ export type StyleRuleTarget = z.infer<typeof styleRuleTargetSchema>;
 
 export const metadataSchema = z.object({
 	template: templateSchema
-		.catch("onyx")
+		.catch("college")
 		.describe("The template to use for the resume. Determines the overall design and appearance of the resume."),
 	layout: layoutSchema.describe(
 		"The layout of the resume. Determines the structure and arrangement of the sections on the resume.",

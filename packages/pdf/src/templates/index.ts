@@ -3,6 +3,7 @@ import type { Template } from "@reactive-resume/schema/templates";
 import { AzurillPage } from "./azurill/AzurillPage";
 import { BronzorPage } from "./bronzor/BronzorPage";
 import { ChikoritaPage } from "./chikorita/ChikoritaPage";
+import { CollegePage } from "./college/CollegePage";
 import { DitgarPage } from "./ditgar/DitgarPage";
 import { DittoPage } from "./ditto/DittoPage";
 import { GengarPage } from "./gengar/GengarPage";
@@ -20,6 +21,7 @@ import { ScizorPage } from "./scizor/ScizorPage";
 import { SmearglePage } from "./smeargle/SmearglePage";
 
 const templatePages: Partial<Record<Template, TemplatePage>> = {
+	college: CollegePage,
 	azurill: AzurillPage,
 	bronzor: BronzorPage,
 	chikorita: ChikoritaPage,

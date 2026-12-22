@@ -89,6 +89,7 @@ describe("getPresentLabel", () => {
 describe("upgradeResumeDates", () => {
 	const withExperience = (period: string) => {
 		const data = structuredClone(defaultResumeData);
+		data.metadata.page.locale = "en-US";
 		// Saved before structured dates: no date format yet.
 		delete data.metadata.page.dateFormat;
 		data.sections.experience.items = [
@@ -210,6 +211,7 @@ describe("formatResumeDates", () => {
 describe("syncResumeDates", () => {
 	const resume = (period: string) => {
 		const data = structuredClone(defaultResumeData);
+		data.metadata.page.locale = "en-US";
 		data.metadata.page.dateFormat = "short";
 		data.sections.experience.items = [
 			{

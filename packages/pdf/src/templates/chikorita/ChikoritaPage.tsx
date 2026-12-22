@@ -16,12 +16,11 @@ import {
 import { TemplateProvider } from "../shared/context";
 import { filterSections } from "../shared/filtering";
 import { getTemplateMetrics } from "../shared/metrics";
-import { hasTemplatePicture } from "../shared/picture";
+import { getTemplatePictureHeight, hasTemplatePicture } from "../shared/picture";
 import {
 	Heading,
 	SemanticContactListView,
 	SemanticContactRowView,
-	SemanticHeaderPicture,
 	SemanticHeaderView,
 	SemanticRegionView,
 	Text,
@@ -29,7 +28,7 @@ import {
 import { Section } from "../shared/sections";
 import { SidebarBackground } from "../shared/sidebar-background";
 import { composeStyles, headerNameLineHeight, resolvePlacementColor } from "../shared/styles";
-import { createIconSlot, useTemplateBase } from "../shared/template-base";
+import { createIconSlot, PageHeaderPicture, useTemplateBase } from "../shared/template-base";
 
 type ChikoritaStyles = Omit<TemplateStyleSlots, "page"> & {
 	page: Style;
@@ -86,6 +85,9 @@ export const ChikoritaPage = ({ page, pageSize, pageMinHeightStyle, showHeader, 
 						width={`${metadata.layout.sidebarWidth}%`}
 					/>
 				)}
+				{showHeader && hasPicture && (
+					<PageHeaderPicture style={{ ...styles.picture, top: 0, right: metrics.page.paddingHorizontal }} />
+				)}
 				<SemanticRegionView
 					region="main"
 					style={composeStyles(styles.mainColumn, {
@@ -113,7 +115,7 @@ export const ChikoritaPage = ({ page, pageSize, pageMinHeightStyle, showHeader, 
 						marginTop: -metrics.page.paddingVertical,
 						paddingTop:
 							showHeader && hasPicture
-								? metrics.page.paddingVertical + picture.size + metrics.itemGapY * 3
+								? metrics.page.paddingVertical + getTemplatePictureHeight(picture) + metrics.itemGapY * 3
 								: metrics.page.paddingVertical,
 						...r.columnInset(metrics.columnGap, metrics.page.paddingHorizontal),
 						rowGap: metrics.sectionGap,
@@ -131,13 +133,10 @@ export const ChikoritaPage = ({ page, pageSize, pageMinHeightStyle, showHeader, 
 };
 
 const Header = ({ styles }: ChikoritaHeaderProps) => {
-	const { basics, picture } = useRender();
-	const hasPicture = hasTemplatePicture(picture);
+	const { basics } = useRender();
 
 	return (
-		<SemanticHeaderView style={styles.header}>
-			{hasPicture && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
-
+		<SemanticHeaderView style={styles.header} reservePictureSpace={false}>
 			<View style={styles.headerTitle}>
 				<View style={styles.headerIdentity}>
 					<Heading style={styles.headerName}>{basics.name}</Heading>

@@ -32,7 +32,6 @@ import { TemplateGroup } from "@/features/resume/editor/design/template-group";
 import { useEditorStore } from "@/features/resume/editor/store";
 import { LockedNote } from "@/features/resume/editor/write/write-panel";
 import { resetDesignDefaults } from "@/features/student-resume/design-defaults";
-import { StudentLayoutPanel } from "@/features/student-resume/layout-panel";
 
 const ICONS: Record<DesignCategory, IconName> = {
 	template: "layout",
@@ -48,7 +47,6 @@ export function DesignPanel() {
 	const data = useResumeData();
 	const locked = useIsResumeLocked();
 	const route = getRouteApi("/builder/$resumeId");
-	const { resumeId } = route.useParams();
 	const { studentLayout } = route.useLoaderData();
 	const { designCategory: category = null } = route.useSearch();
 	const navigate = route.useNavigate();
@@ -141,7 +139,6 @@ export function DesignPanel() {
 			) : (
 				!category && <PanelHeader title={<Trans>Design</Trans>} />
 			)}
-			{!category && <StudentLayoutPanel resumeId={resumeId} />}
 			{locked && <LockedNote className="mt-3" />}
 			<fieldset disabled={locked && category !== null} className="m-0 flex min-w-0 grow flex-col border-0 p-0">
 				{!category && (
