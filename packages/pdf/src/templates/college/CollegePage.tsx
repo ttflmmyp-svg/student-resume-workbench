@@ -112,10 +112,10 @@ function Header({ styles }: { styles: CollegeStyles }) {
 }
 
 function useCollegeTemplate() {
-	const { metadata, r, foreground, background, metrics, base } = useTemplateBase();
+	const { picture, metadata, r, foreground, background, metrics, base } = useTemplateBase();
 	return useMemo(() => {
-		const pictureHeight = Math.max(metadata.typography.body.fontSize * 5.5, 54);
-		const pictureWidth = pictureHeight * 0.75;
+		const pictureVisible = hasTemplatePicture(picture);
+		const pictureHeight = picture.size / picture.aspectRatio;
 		const colors: TemplateColorRoles = { foreground, background, primary: foreground };
 		const styles = StyleSheet.create({
 			...base,
@@ -125,13 +125,13 @@ function useCollegeTemplate() {
 				paddingVertical: metrics.page.paddingVertical,
 				rowGap: metrics.gapY(1.5),
 			},
-			header: { alignItems: "center", minHeight: pictureHeight },
-			picture: { ...base.picture, width: pictureWidth, height: pictureHeight, aspectRatio: 0.75 },
+			header: { alignItems: "center", minHeight: pictureVisible ? pictureHeight : undefined },
 			headerIdentity: {
 				width: "100%",
-				minHeight: pictureHeight,
+				height: pictureVisible ? pictureHeight : undefined,
 				alignItems: "center",
-				justifyContent: "center",
+				justifyContent: "flex-start",
+				paddingTop: pictureVisible ? pictureHeight * 0.25 : 0,
 				rowGap: metrics.gapY(0.35),
 			},
 			headerName: {
@@ -170,5 +170,5 @@ function useCollegeTemplate() {
 			colors,
 			styles: { ...styles, icon: { display: "none" } } satisfies CollegeStyles,
 		};
-	}, [metadata, r, foreground, background, metrics, base]);
+	}, [picture, metadata, r, foreground, background, metrics, base]);
 }

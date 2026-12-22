@@ -79,26 +79,26 @@ describe("College recommended template", () => {
 		}
 	});
 
-	it("keeps the identity centered and the header compact when the picture is shown", async () => {
+	it("keeps the identity horizontally centered and moves it down when the picture is shown", async () => {
+		const hiddenPages = await render();
+		const hiddenPage = hiddenPages[0];
+		if (!hiddenPage) throw new Error("Missing hidden-picture page");
 		const data = fixture();
 		data.picture.hidden = false;
 		data.picture.url = "";
 		const pages = await render(data);
 		const page = pages[0];
 		if (!page) throw new Error("Missing first page");
-		const find = (value: string) => {
-			const item = page.items.find((candidate) => candidate.str.includes(value));
+		const find = (targetPage: (typeof pages)[number], value: string) => {
+			const item = targetPage.items.find((candidate) => candidate.str.includes(value));
 			if (!item) throw new Error(`Missing PDF text: ${value}`);
 			return item;
 		};
 
-		const name = find(data.basics.name);
-		const contact = find(data.basics.email);
-		const education = data.sections.education.items[0];
-		if (!education) throw new Error("Missing education fixture");
-		const firstEducationItem = find(education.school);
+		const name = find(page, data.basics.name);
+		const hiddenName = find(hiddenPage, data.basics.name);
 		expect(name.transform[4] + name.width / 2).toBeCloseTo(page.width / 2, 0);
-		expect(contact.transform[5] - firstEducationItem.transform[5]).toBeLessThan(70);
+		expect(name.transform[5]).toBeLessThan(hiddenName.transform[5] - 10);
 	});
 
 	it("paginates long experience lists without dropping the final entry", async () => {
