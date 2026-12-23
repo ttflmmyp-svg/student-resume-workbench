@@ -438,23 +438,6 @@ export const SemanticHeaderPicture = ({ style, ...props }: ComponentProps<typeof
 		marginBottom: 0,
 		marginLeft: 0,
 	};
-	if (!props.src) {
-		return (
-			<View
-				wrap={false}
-				style={{
-					...pictureStyle,
-					backgroundColor: "transparent",
-					borderColor: pictureStyle.borderColor ?? "#777777",
-					borderWidth:
-						typeof pictureStyle.borderWidth === "number" && pictureStyle.borderWidth > 0
-							? pictureStyle.borderWidth
-							: 0.8,
-					borderStyle: "solid",
-				}}
-			/>
-		);
-	}
 	const shadow = getPictureShadow(pictureStyle);
 	const borderWidth = (value: Style["borderWidth"]) => (typeof value === "number" ? value : 0);
 	const borderInsets = {

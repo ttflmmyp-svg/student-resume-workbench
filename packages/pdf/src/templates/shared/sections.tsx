@@ -43,7 +43,6 @@ import {
 } from "../../semantic/context";
 import { semanticNodeKeys } from "../../semantic/node-keys";
 import { ITEM_HEADER_ROW_PART_KEYS } from "../../semantic/shared-parts";
-import { parseCollegeEducationDescription } from "./college-content";
 import { getPrimaryTint } from "./color-helpers";
 import { getSectionItemRows, getSectionItemsLayout, shouldUseSectionTimeline } from "./columns";
 import { getWebsiteDisplayText } from "./contact";
@@ -158,8 +157,6 @@ type SectionProps = {
 	placement: TemplatePlacement;
 	showHeading?: boolean;
 };
-
-const ShowSectionHeadingContext = createContext(true);
 
 type SemanticTextRun = {
 	field: string;
@@ -347,7 +344,6 @@ const getVisibleItems = <T extends { hidden: boolean }>(section: ItemSection<T>,
 
 const SectionShell = ({ sectionId, title, showHeading = true, children }: SectionShellProps) => {
 	const data = useRender();
-	const shouldShowHeading = showHeading && use(ShowSectionHeadingContext);
 	const pageNodeKey = useTemplatePageNodeKey();
 	const sectionNodeKey = useSemanticSectionNodeKey(pageNodeKey, sectionId);
 	const resolved = useResolvedNode(sectionNodeKey);
@@ -390,7 +386,7 @@ const SectionShell = ({ sectionId, title, showHeading = true, children }: Sectio
 		return (
 			<SemanticNodeKeyProvider nodeKey={sectionNodeKey}>
 				<View style={resolvedSectionStyle} {...flowProps} data-resume-node={sectionNodeKey}>
-					{shouldShowHeading && sectionHeadingEnabled && (
+					{showHeading && sectionHeadingEnabled && (
 						<Heading style={composeStyles(sectionHeadingStyle)}>{sectionTitle}</Heading>
 					)}
 					{children}
@@ -403,7 +399,7 @@ const SectionShell = ({ sectionId, title, showHeading = true, children }: Sectio
 	return (
 		<SemanticNodeKeyProvider nodeKey={sectionNodeKey}>
 			<View style={resolvedSectionStyle} {...flowProps} data-resume-node={sectionNodeKey}>
-				{shouldShowHeading && sectionHeadingEnabled && sectionHeadingVisible && (
+				{showHeading && sectionHeadingEnabled && sectionHeadingVisible && (
 					<View
 						{...resolvedPdfFlowProps(sectionHeadingResolved)}
 						{...{ [HEADING_NODE_PROP]: sectionHeadingNodeKey }}
@@ -1227,9 +1223,6 @@ type EducationItemContentProps = {
 };
 
 const EducationItemContent = ({ item, header }: EducationItemContentProps) => {
-	const data = useRender();
-	const collegeDescription =
-		data.metadata.template === "college" ? parseCollegeEducationDescription(item.description) : undefined;
 	const itemNodeKey = useSemanticNodeKey();
 	const renderedChildKeys = useRenderedChildKeys(itemNodeKey);
 	const headerNodeKey = itemNodeKey ? semanticNodeKeys.itemHeader(itemNodeKey) : undefined;
@@ -1255,14 +1248,10 @@ const EducationItemContent = ({ item, header }: EducationItemContentProps) => {
 									nodeKey={gradeRowNodeKey}
 									fieldOwnerNodeKey={headerNodeKey}
 									separator=" • "
-									runs={
-										collegeDescription
-											? [{ field: "grade", value: item.grade, prefix: "学业成绩：" }]
-											: [
-													{ field: "grade", value: item.grade },
-													{ field: "location", value: item.location },
-												]
-									}
+									runs={[
+										{ field: "grade", value: item.grade },
+										{ field: "location", value: item.location },
+									]}
 								/>
 							</Fragment>
 						),
@@ -1275,20 +1264,7 @@ const EducationItemContent = ({ item, header }: EducationItemContentProps) => {
 						nodeKey: descriptionNodeKey,
 						value: (
 							<Fragment key={descriptionNodeKey}>
-								{collegeDescription ? (
-									<Text semanticField="description">
-										{collegeDescription.coreCourses.length > 0 && (
-											<>
-												<Bold bindSemanticNode={false}>核心课程：</Bold>
-												{collegeDescription.coreCourses.join("；")}
-											</>
-										)}
-										{collegeDescription.coreCourses.length > 0 && collegeDescription.remaining.length > 0 ? "\n" : ""}
-										{collegeDescription.remaining.join("；")}
-									</Text>
-								) : (
-									<RichText semanticField="description">{item.description}</RichText>
-								)}
+								<RichText semanticField="description">{item.description}</RichText>
 							</Fragment>
 						),
 					},
@@ -1904,9 +1880,5 @@ export const Section = ({ section: sectionId, placement, showHeading = true }: S
 
 	const render = (sectionMap as Record<string, (() => ReactNode) | undefined>)[custom?.type ?? sectionId];
 
-	return (
-		<TemplatePlacementProvider placement={placement}>
-			<ShowSectionHeadingContext value={showHeading}>{render?.()}</ShowSectionHeadingContext>
-		</TemplatePlacementProvider>
-	);
+	return <TemplatePlacementProvider placement={placement}>{render?.()}</TemplatePlacementProvider>;
 };

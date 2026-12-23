@@ -16,7 +16,7 @@ const section = (icon: string) => ({ ...sectionDefaults(icon), items: [] as neve
 
 export const defaultResumeData: ResumeData = {
 	picture: {
-		hidden: true,
+		hidden: false,
 		fit: "cover",
 		url: "",
 		size: RESUME_ID_PHOTO_WIDTH_PT,

@@ -1,4 +1,4 @@
-import type { CustomSectionType, ResumeData } from "./data";
+import type { CustomSectionType } from "./data";
 import { describe, expect, it } from "vite-plus/test";
 import { customSectionSchema, parseResumeData, resumeDataSchema } from "./data";
 import { defaultResumeData } from "./default";
@@ -33,19 +33,6 @@ const customSectionFixture = (type: CustomSectionType, item: Record<string, unkn
 });
 
 describe("resumeDataSchema", () => {
-	it("keeps editable college information optional for older resumes", () => {
-		const legacy = structuredClone(defaultResumeData) as ResumeData & { collegeInformation?: unknown };
-		delete legacy.collegeInformation;
-
-		expect(resumeDataSchema.parse(legacy).collegeInformation).toBeUndefined();
-		expect(
-			resumeDataSchema.parse({
-				...legacy,
-				collegeInformation: [{ id: "other-1", label: "学生职务", content: "学生会干事" }],
-			}).collegeInformation,
-		).toEqual([{ id: "other-1", label: "学生职务", content: "学生会干事" }]);
-	});
-
 	it("rejects a renderer-unsafe custom section before PDF or DOCX dispatch", () => {
 		const rendererUnsafeSection = customSectionFixture("experience", representativeCustomSectionItemByType.summary);
 
