@@ -10,11 +10,6 @@ import { aiProvidersService } from "../ai-providers/service";
 import { applicationService, assertApplicationVersion } from "../applications/service";
 import { assertDocumentVersion } from "../documents/ownership";
 import { atsReviewInputSchema, atsReviewOutputSchema, reviewResumeText } from "./ats-review";
-import {
-	classifyCollegeInformation,
-	classifyCollegeInformationInputSchema,
-	classifyCollegeInformationOutputSchema,
-} from "./college-information";
 import { improveInputSchema, improveLine, improveOutputSchema } from "./improve";
 import { reportAiContent } from "./reports";
 import { aiService, fileInputSchema } from "./service";
@@ -69,40 +64,6 @@ async function getRunnableProvider(userId: string, aiProviderId?: string) {
 }
 
 export const aiRouter = {
-	classifyCollegeInformation: protectedProcedure
-		.route({
-			method: "POST",
-			path: "/ai/classify-college-information",
-			tags: ["AI"],
-			operationId: "classifyCollegeInformation",
-			summary: "Classify college resume facts into other information rows",
-		})
-		.input(classifyCollegeInformationInputSchema)
-		.use(aiRequestRateLimit)
-		.output(classifyCollegeInformationOutputSchema)
-		.errors(aiErrors)
-		.handler(async ({ context, input, signal }) => {
-			try {
-				const provider = await getRunnableProvider(context.user.id, input.aiProviderId);
-				await aiProvidersService.authorize({ userId: context.user.id, id: provider.id });
-				signal?.throwIfAborted();
-				const usage = createAiUsage(context.user.id, "improve", provider);
-				return await classifyCollegeInformation({
-					...input,
-					usage,
-					signal,
-					provider: provider.provider,
-					model: aiModelForTask(provider, "fast"),
-					apiKey: provider.apiKey,
-					baseURL: provider.baseURL ?? "",
-				});
-			} catch (error) {
-				rethrowAiError(
-					error,
-					"The AI returned other information in the wrong format. Try again, or choose another model.",
-				);
-			}
-		}),
 	usage: protectedProcedure
 		.route({
 			method: "GET",

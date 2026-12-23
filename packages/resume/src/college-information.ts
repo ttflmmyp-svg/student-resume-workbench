@@ -72,16 +72,3 @@ export function deriveCollegeInformation(data: ResumeData): CollegeInformationIt
 		{ id: "college-skills", label: "工作技能", content: skills.join("；") },
 	].filter((item) => item.content.length > 0);
 }
-
-export function collegeInformationSourceText(data: ResumeData): string {
-	return [
-		...data.sections.education.items.filter((item) => !item.hidden).map((item) => stripHtml(item.description)),
-		...data.sections.awards.items.filter((item) => !item.hidden).map((item) => `${item.title} ${item.date}`),
-		...data.sections.skills.items
-			.filter((item) => !item.hidden)
-			.map((item) => [item.name, ...item.keywords].filter(Boolean).join("；")),
-	]
-		.map((line) => line.trim())
-		.filter(Boolean)
-		.join("\n");
-}
