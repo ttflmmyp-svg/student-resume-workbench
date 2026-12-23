@@ -860,17 +860,6 @@ export const metadataSchema = z.object({
 
 export const resumeDataSchema = z.looseObject({
 	picture: pictureSchema.describe("Configuration for photograph displayed on the resume"),
-	collegeInformation: z
-		.array(
-			z.object({
-				id: z.string().min(1),
-				label: z.string().trim().max(80),
-				content: z.string().trim().max(2_000),
-			}),
-		)
-		.optional()
-		.catch(undefined)
-		.describe("Editable prefix and content rows printed under the college template's other information heading"),
 	basics: basicsSchema.describe(
 		"Basic information about the author, such as name, email, phone, location, and website",
 	),

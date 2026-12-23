@@ -161,14 +161,6 @@ function parseEndpoint(raw: string, { months, present }: Tokens): EndpointResult
 	const yearOnly = /^(\d{4})$/.exec(value);
 	if (yearOnly?.[1]) return read(toEndpoint(Number(yearOnly[1])), "year");
 
-	const localizedYearOnly = /^(\d{4})\s*年$/.exec(value);
-	if (localizedYearOnly?.[1]) return read(toEndpoint(Number(localizedYearOnly[1])), "year");
-
-	const localizedYearMonth = /^(\d{4})\s*年\s*(\d{1,2})\s*月$/.exec(value);
-	if (localizedYearMonth?.[1] && localizedYearMonth[2]) {
-		return read(toEndpoint(Number(localizedYearMonth[1]), Number(localizedYearMonth[2])), "numeric");
-	}
-
 	const iso = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/.exec(value);
 	if (iso?.[1] && iso[2]) return read(toEndpoint(Number(iso[1]), Number(iso[2])), iso[3] ? "day" : "iso");
 

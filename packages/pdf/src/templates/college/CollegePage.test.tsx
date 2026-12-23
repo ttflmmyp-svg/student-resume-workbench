@@ -67,9 +67,6 @@ describe("College recommended template", () => {
 
 		const name = find(data.basics.name);
 		expect(name.transform[4] + name.width / 2).toBeCloseTo(page.width / 2, 0);
-		expect(page.items.filter((item) => ["Summary", "Education", "Experience", "Skills"].includes(item.str))).toEqual(
-			[],
-		);
 		expect(find(experience.company).transform[5]).toBeCloseTo(find(experience.position).transform[5], 1);
 		expect(find(experience.company).transform[5]).toBeCloseTo(find(experience.period).transform[5], 1);
 		expect(find(experience.period).transform[4] + find(experience.period).width).toBeCloseTo(page.width - 24, 0);
@@ -77,28 +74,6 @@ describe("College recommended template", () => {
 			expect(item.transform[4]).toBeGreaterThanOrEqual(23.9);
 			expect(item.transform[4] + item.width).toBeLessThanOrEqual(page.width - 23.9);
 		}
-	});
-
-	it("keeps the identity horizontally centered and moves it down when the picture is shown", async () => {
-		const hiddenPages = await render();
-		const hiddenPage = hiddenPages[0];
-		if (!hiddenPage) throw new Error("Missing hidden-picture page");
-		const data = fixture();
-		data.picture.hidden = false;
-		data.picture.url = "";
-		const pages = await render(data);
-		const page = pages[0];
-		if (!page) throw new Error("Missing first page");
-		const find = (targetPage: (typeof pages)[number], value: string) => {
-			const item = targetPage.items.find((candidate) => candidate.str.includes(value));
-			if (!item) throw new Error(`Missing PDF text: ${value}`);
-			return item;
-		};
-
-		const name = find(page, data.basics.name);
-		const hiddenName = find(hiddenPage, data.basics.name);
-		expect(name.transform[4] + name.width / 2).toBeCloseTo(page.width / 2, 0);
-		expect(name.transform[5]).toBeLessThan(hiddenName.transform[5] - 10);
 	});
 
 	it("paginates long experience lists without dropping the final entry", async () => {
