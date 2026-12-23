@@ -18,6 +18,63 @@ export const experienceBatchSchema = z.object({
 	text: z.string().trim().min(1).max(6_000),
 });
 
+// 项目经历：复用 Experience 字段（title/role/period/source/contribution/deliverable）+ type。
+export const projectExperienceSchema = experienceSchema.extend({
+	type: z.literal("project"),
+});
+
+// 校园经历：title/organization/period/source/contribution/deliverable + type（无 role，多 organization）。
+export const campusExperienceSchema = z.object({
+	type: z.literal("campus"),
+	id: z.string().trim().min(1).max(120),
+	title: z.string().trim().min(1).max(160),
+	organization: z.string().max(120),
+	period: z.string().max(120),
+	source: z.string().trim().min(1).max(6_000),
+	contribution: z.string().max(1_500),
+	deliverable: z.string().max(1_500),
+});
+
+// 教育背景：结构化直填，无原话、不拆分/推荐/精修。
+export const educationExperienceSchema = z.object({
+	type: z.literal("education"),
+	id: z.string().trim().min(1).max(120),
+	school: z.string().max(200),
+	major: z.string().max(200),
+	degree: z.string().max(200),
+	period: z.string().max(120),
+	coreCourses: z.string().max(500),
+	academicScore: z.string().max(200),
+	honors: z.string().max(500),
+});
+
+// 技能：原话 → 精修（1 条），不拆分、不推荐。
+export const skillExperienceSchema = z.object({
+	type: z.literal("skill"),
+	id: z.string().trim().min(1).max(120),
+	name: z.string().trim().min(1).max(160),
+	level: z.string().max(120),
+	source: z.string().trim().min(1).max(6_000),
+	refinedText: z.string().max(6_000),
+});
+
+// 项目/校园：有原话，可拆分/推荐/精修。
+export const sourceExperienceSchema = z.discriminatedUnion("type", [projectExperienceSchema, campusExperienceSchema]);
+
+// 4 类判别联合。
+export const studentExperienceSchema = z.discriminatedUnion("type", [
+	projectExperienceSchema,
+	campusExperienceSchema,
+	educationExperienceSchema,
+	skillExperienceSchema,
+]);
+
+/** 旧经历没有 `type`，字段与 project 一致，读库时补成 project 保证兼容。 */
+export function normalizeStudentExperience(data: unknown): StudentExperience {
+	if (data && typeof data === "object" && "type" in data) return data as StudentExperience;
+	return { ...(data as object), type: "project" } as StudentExperience;
+}
+
 export const experienceRecommendationSchema = z.object({
 	experienceId: experienceSchema.shape.id,
 	reason: z.string().trim().min(1).max(350),
@@ -62,6 +119,12 @@ export type StudentLayout = z.infer<typeof studentLayoutSchema>;
 
 export type Experience = z.infer<typeof experienceSchema>;
 export type ExperienceBatch = z.infer<typeof experienceBatchSchema>;
+export type ProjectExperience = z.infer<typeof projectExperienceSchema>;
+export type CampusExperience = z.infer<typeof campusExperienceSchema>;
+export type EducationExperience = z.infer<typeof educationExperienceSchema>;
+export type SkillExperience = z.infer<typeof skillExperienceSchema>;
+export type SourceExperience = z.infer<typeof sourceExperienceSchema>;
+export type StudentExperience = z.infer<typeof studentExperienceSchema>;
 export type ExperienceRecommendation = z.infer<typeof experienceRecommendationSchema>;
 export type Refinement = z.infer<typeof refinementSchema>;
 export type StudentProfile = z.infer<typeof studentProfileSchema>;
@@ -117,7 +180,7 @@ export function toStudentExperienceItem(entry: ConfirmedExperience) {
 
 export const studentResumeSample: {
 	profile: StudentProfile;
-	experiences: Experience[];
+	experiences: StudentExperience[];
 	target: string;
 	recommendations: ExperienceRecommendation[];
 	refinements: Record<string, Refinement>;
@@ -133,6 +196,7 @@ export const studentResumeSample: {
 	},
 	experiences: [
 		{
+			type: "project",
 			id: "course-research",
 			title: "新能源汽车行业课程报告",
 			role: "课程小组成员",
@@ -143,6 +207,7 @@ export const studentResumeSample: {
 			deliverable: "提供数据表和两张图，供小组撰写课程报告。",
 		},
 		{
+			type: "project",
 			id: "competition",
 			title: "校园消费调查比赛",
 			role: "数据整理成员",
@@ -153,13 +218,33 @@ export const studentResumeSample: {
 			deliverable: "把按年级汇总的透视表交给队友用于撰写结论。",
 		},
 		{
+			type: "campus",
 			id: "campus-event",
 			title: "社团迎新活动",
-			role: "现场志愿者",
+			organization: "示例社团",
 			period: "2026.09",
 			source: "社团迎新的总流程由负责人定。我负责签到和现场引导，将当天的签到表交给负责人核对。",
 			contribution: "负责签到和引导。",
 			deliverable: "向负责人交付当天签到表。",
+		},
+		{
+			type: "education",
+			id: "education",
+			school: "示例大学",
+			major: "经济学",
+			degree: "本科",
+			period: "2024.09 至今",
+			coreCourses: "宏观经济学、统计学",
+			academicScore: "GPA 3.6/4.0",
+			honors: "校一等奖学金",
+		},
+		{
+			type: "skill",
+			id: "skill-excel",
+			name: "Excel",
+			level: "熟练",
+			source: "我会用 Excel 做数据透视表，之前做课程报告用过。",
+			refinedText: "熟练使用 Excel 数据透视表处理课程报告数据。",
 		},
 	],
 	target: "行业研究助理",
