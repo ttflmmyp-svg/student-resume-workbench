@@ -1,5 +1,5 @@
 import type { WorkbenchDraft } from "./draft";
-import type { Experience } from "@reactive-resume/schema/student-resume";
+import type { Experience, ExperienceBatch } from "@reactive-resume/schema/student-resume";
 import { ORPCError } from "@orpc/client";
 import { useEffect, useRef, useState } from "react";
 import { studentResumeSample } from "@reactive-resume/schema/student-resume";
@@ -106,6 +106,7 @@ export function ExperienceLibrary({
 	sample,
 	onContinue,
 	onSave,
+	onSaveBatch,
 	saving,
 }: {
 	draft: WorkbenchDraft;
@@ -113,6 +114,7 @@ export function ExperienceLibrary({
 	sample: boolean;
 	onContinue: () => void;
 	onSave?: ((experiences: Experience[]) => Promise<boolean>) | undefined;
+	onSaveBatch?: ((batch: ExperienceBatch, experiences: Experience[]) => Promise<number | null>) | undefined;
 	saving?: boolean;
 }) {
 	const input = draft.experienceInput;
@@ -203,8 +205,8 @@ export function ExperienceLibrary({
 		});
 	}
 
-	function applyLocalSplit(text: string) {
-		change({ candidates: splitExperiences(text), recommendations: [] });
+	function applyLocalSplit(text: string, batchId: string) {
+		change({ batchId, candidates: splitExperiences(text), recommendations: [] });
 		toast.add({ type: "info", description: "已用本地规则拆分，可以继续编辑。" });
 	}
 
@@ -212,20 +214,22 @@ export function ExperienceLibrary({
 		const text = draft.experienceText.trim();
 		if (!text) return;
 		setSplitting(true);
+		const batchId = crypto.randomUUID();
 		try {
 			const result = await client.studentResume.splitExperiences({ text });
 			const experiences = result.experiences ?? [];
 			if (experiences.length === 0) {
-				applyLocalSplit(text);
+				applyLocalSplit(text, batchId);
 				return;
 			}
 			change({
+				batchId,
 				candidates: experiences.map((item) => ({ ...item, id: crypto.randomUUID() })),
 				recommendations: [],
 			});
 		} catch (error) {
 			if (!isExpectedSplitError(error)) throw error;
-			applyLocalSplit(text);
+			applyLocalSplit(text, batchId);
 		} finally {
 			setSplitting(false);
 		}
@@ -291,11 +295,16 @@ export function ExperienceLibrary({
 	async function saveCandidates() {
 		const complete = draft.candidates.filter((item) => item.title.trim() && item.source.trim());
 		if (!complete.length) return;
-		if (onSave && !(await onSave(complete))) return;
+		const batchId = draft.batchId || crypto.randomUUID();
+		if (onSaveBatch) {
+			if (!draft.batchId) change({ batchId });
+			const saved = await onSaveBatch({ id: batchId, text: draft.experienceText }, complete);
+			if (saved == null) return;
+		} else if (onSave && !(await onSave(complete))) return;
 		const remaining = draft.candidates.filter((item) => !(item.title.trim() && item.source.trim()));
 		change({
 			candidates: remaining,
-			...(remaining.length === 0 ? { experienceText: "" } : {}),
+			...(remaining.length === 0 ? { experienceText: "", batchId: "" } : {}),
 			recommendations: [],
 		});
 		setMergeSelection([]);
