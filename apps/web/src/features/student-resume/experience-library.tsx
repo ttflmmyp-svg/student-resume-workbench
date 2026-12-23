@@ -1,5 +1,13 @@
-import type { WorkbenchDraft } from "./draft";
-import type { Experience, ExperienceBatch } from "@reactive-resume/schema/student-resume";
+import type { CandidateExperience, WorkbenchDraft } from "./draft";
+import type {
+	CampusExperience,
+	EducationExperience,
+	ExperienceBatch,
+	ProjectExperience,
+	SkillExperience,
+	SourceExperience,
+	StudentExperience,
+} from "@reactive-resume/schema/student-resume";
 import { ORPCError } from "@orpc/client";
 import { useEffect, useRef, useState } from "react";
 import { studentResumeSample } from "@reactive-resume/schema/student-resume";
@@ -9,29 +17,16 @@ import { Textarea } from "@reactive-resume/ui/components/textarea";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { isNetworkError } from "@reactive-resume/utils/http";
 import { canDictate, dictate } from "./dictation";
+import { entryName, fieldValue, sectionGuides, type SectionKey } from "./field-guides";
 import { splitExperiences } from "./split-experiences";
 import { client } from "@/libs/orpc/client";
 
 type ChangeDraft = (patch: Partial<WorkbenchDraft>) => void;
 
-const experienceFields = [
-	["title", "经历名称"],
-	["role", "个人分工"],
-	["period", "时间"],
-	["contribution", "你做了什么"],
-	["deliverable", "交付物或用途"],
-] as const;
-
-const emptyCandidate = () =>
-	({
-		id: crypto.randomUUID(),
-		title: "",
-		role: "",
-		period: "",
-		source: "",
-		contribution: "",
-		deliverable: "",
-	}) satisfies Experience;
+/** Field definitions (label + placeholder) for one experience type, in display order. */
+function fieldsFor(type: string) {
+	return sectionGuides.find((guide) => guide.key === type)?.fields ?? [];
+}
 
 /** Only expected AI failures trigger the local fallback; any other error surfaces as a real bug. */
 function isExpectedSplitError(error: unknown): boolean {
@@ -113,17 +108,19 @@ export function ExperienceLibrary({
 	change: ChangeDraft;
 	sample: boolean;
 	onContinue: () => void;
-	onSave?: ((experiences: Experience[]) => Promise<boolean>) | undefined;
-	onSaveBatch?: ((batch: ExperienceBatch, experiences: Experience[]) => Promise<number | null>) | undefined;
+	onSave?: ((experiences: StudentExperience[]) => Promise<boolean>) | undefined;
+	onSaveBatch?: ((batch: ExperienceBatch, experiences: StudentExperience[]) => Promise<number | null>) | undefined;
 	saving?: boolean;
 }) {
-	const input = draft.experienceInput;
+	const [activeTab, setActiveTab] = useState<SectionKey>("project");
 
 	const pendingId = useRef<string | null>(null);
 	const [mergeSelection, setMergeSelection] = useState<string[]>([]);
 	const [splitting, setSplitting] = useState(false);
+	const [refiningSkill, setRefiningSkill] = useState(false);
 	const [dictating, setDictating] = useState(false);
 	const [dictationText, setDictationText] = useState("");
+	const [skillRefinedText, setSkillRefinedText] = useState("");
 	const dictationRef = useRef<{ stop: () => void; cancel: () => void } | null>(null);
 	// Latest draft.experienceText, so dictation appends to what's on screen right now.
 	const experienceTextRef = useRef(draft.experienceText);
@@ -135,6 +132,28 @@ export function ExperienceLibrary({
 
 	// Leaving the page mid-dictation cancels the session; typed text is never touched.
 	useEffect(() => () => dictationRef.current?.cancel(), []);
+
+	function switchTab(key: SectionKey) {
+		const isSource = key === "project" || key === "campus";
+		const currentType = draft.candidates[0]?.type;
+		if (isSource && currentType && currentType !== key) {
+			change({ candidates: [], experienceText: "", batchId: "" });
+			setMergeSelection([]);
+		}
+		setActiveTab(key);
+	}
+
+	/** Saves one already-formed entry; returns true on success so callers can stop early on failure. */
+	async function saveEntry(entry: StudentExperience, reset: Partial<WorkbenchDraft>) {
+		if (onSave && !(await onSave([entry]))) return false;
+		pendingId.current = null;
+		change({
+			...(!onSave ? { experiences: [...draft.experiences, entry] } : {}),
+			...reset,
+			recommendations: [],
+		});
+		return true;
+	}
 
 	function startDictation() {
 		if (dictating || !canDictate()) return;
@@ -175,23 +194,96 @@ export function ExperienceLibrary({
 		dictationRef.current?.stop();
 	}
 
-	async function addExperience(event: React.FormEvent<HTMLFormElement>) {
+	async function saveProject(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault();
+		const input = draft.experienceInput;
 		if (!input.title.trim() || !input.source.trim()) return;
-		const experience = {
+		const entry: ProjectExperience = {
 			...input,
+			type: "project",
 			id: (pendingId.current ??= crypto.randomUUID()),
 			title: input.title.trim(),
 			source: input.source.trim(),
 		};
-		if (onSave && !(await onSave([experience]))) return;
-		pendingId.current = null;
-		change({
-			...(!onSave ? { experiences: [...draft.experiences, experience] } : {}),
+		await saveEntry(entry, {
 			experienceInput: { title: "", role: "", period: "", source: "", contribution: "", deliverable: "" },
-			addingExperience: false,
-			recommendations: [],
 		});
+	}
+
+	async function saveCampus(event: React.FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		const input = draft.campusInput;
+		if (!input.title.trim() || !input.source.trim()) return;
+		const entry: CampusExperience = {
+			...input,
+			type: "campus",
+			id: (pendingId.current ??= crypto.randomUUID()),
+			title: input.title.trim(),
+			source: input.source.trim(),
+		};
+		await saveEntry(entry, {
+			campusInput: { title: "", organization: "", period: "", source: "", contribution: "", deliverable: "" },
+		});
+	}
+
+	async function saveEducation(event: React.FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		const input = draft.educationInput;
+		if (!input.school.trim()) return;
+		const entry: EducationExperience = {
+			...input,
+			type: "education",
+			id: (pendingId.current ??= crypto.randomUUID()),
+			school: input.school.trim(),
+		};
+		await saveEntry(entry, {
+			educationInput: { school: "", major: "", degree: "", period: "", coreCourses: "", academicScore: "", honors: "" },
+		});
+	}
+
+	async function saveSkill() {
+		const input = draft.skillInput;
+		if (!input.name.trim() || !input.source.trim()) return;
+		const entry: SkillExperience = {
+			...input,
+			type: "skill",
+			id: (pendingId.current ??= crypto.randomUUID()),
+			name: input.name.trim(),
+			source: input.source.trim(),
+			refinedText: skillRefinedText.trim(),
+		};
+		await saveEntry(entry, { skillInput: { name: "", level: "", source: "" } });
+		setSkillRefinedText("");
+	}
+
+	async function refineSkill() {
+		const input = draft.skillInput;
+		if (!input.name.trim() || !input.source.trim()) return;
+		setRefiningSkill(true);
+		try {
+			const entry: SkillExperience = {
+				...input,
+				type: "skill",
+				id: crypto.randomUUID(),
+				name: input.name.trim(),
+				source: input.source.trim(),
+				refinedText: "",
+			};
+			const result = await client.studentResume.refineSkill({
+				target: draft.target.trim(),
+				experience: entry,
+				answers: "",
+			});
+			setSkillRefinedText(result.refinedText);
+		} catch (error) {
+			if (error instanceof ORPCError || isNetworkError(error)) {
+				toast.add({ type: "error", description: "技能精修失败，可以重试或直接保存原话。" });
+			} else {
+				throw error;
+			}
+		} finally {
+			setRefiningSkill(false);
+		}
 	}
 
 	function loadSamples() {
@@ -205,21 +297,22 @@ export function ExperienceLibrary({
 		});
 	}
 
-	function applyLocalSplit(text: string, batchId: string) {
-		change({ batchId, candidates: splitExperiences(text), recommendations: [] });
+	function applyLocalSplit(text: string, batchId: string, type: "project" | "campus") {
+		change({ batchId, candidates: splitExperiences(text, type), recommendations: [] });
 		toast.add({ type: "info", description: "已用本地规则拆分，可以继续编辑。" });
 	}
 
 	async function splitText() {
 		const text = draft.experienceText.trim();
 		if (!text) return;
+		const type = activeTab === "campus" ? "campus" : "project";
 		setSplitting(true);
 		const batchId = crypto.randomUUID();
 		try {
-			const result = await client.studentResume.splitExperiences({ text });
+			const result = await client.studentResume.splitExperiences({ text, type });
 			const experiences = result.experiences ?? [];
 			if (experiences.length === 0) {
-				applyLocalSplit(text, batchId);
+				applyLocalSplit(text, batchId, type);
 				return;
 			}
 			change({
@@ -229,14 +322,18 @@ export function ExperienceLibrary({
 			});
 		} catch (error) {
 			if (!isExpectedSplitError(error)) throw error;
-			applyLocalSplit(text, batchId);
+			applyLocalSplit(text, batchId, type);
 		} finally {
 			setSplitting(false);
 		}
 	}
 
-	function updateCandidate(id: string, patch: Partial<Experience>) {
-		change({ candidates: draft.candidates.map((item) => (item.id === id ? { ...item, ...patch } : item)) });
+	function updateCandidate(id: string, patch: Partial<SourceExperience>) {
+		change({
+			candidates: draft.candidates.map((item) =>
+				item.id === id ? ({ ...item, ...patch } as CandidateExperience) : item,
+			),
+		});
 	}
 
 	function removeCandidate(id: string) {
@@ -247,7 +344,7 @@ export function ExperienceLibrary({
 	function splitCandidate(id: string) {
 		const candidate = draft.candidates.find((item) => item.id === id);
 		if (!candidate) return;
-		const pieces = splitExperiences(candidate.source);
+		const pieces = splitExperiences(candidate.source, candidate.type);
 		if (pieces.length < 2) return;
 		const next = [...draft.candidates];
 		next.splice(
@@ -259,7 +356,30 @@ export function ExperienceLibrary({
 	}
 
 	function addCandidate() {
-		change({ candidates: [...draft.candidates, emptyCandidate()], recommendations: [] });
+		const type = activeTab === "campus" ? "campus" : "project";
+		const candidate: SourceExperience =
+			type === "project"
+				? {
+						type: "project",
+						id: crypto.randomUUID(),
+						title: "",
+						role: "",
+						period: "",
+						source: "",
+						contribution: "",
+						deliverable: "",
+					}
+				: {
+						type: "campus",
+						id: crypto.randomUUID(),
+						title: "",
+						organization: "",
+						period: "",
+						source: "",
+						contribution: "",
+						deliverable: "",
+					};
+		change({ candidates: [...draft.candidates, candidate as CandidateExperience], recommendations: [] });
 	}
 
 	function toggleMerge(id: string) {
@@ -275,10 +395,9 @@ export function ExperienceLibrary({
 		const second = draft.candidates.find((item) => item.id === secondId);
 		if (!first || !second) return;
 		const join = (...parts: string[]) => parts.filter(Boolean).join("；");
-		const merged: Experience = {
+		const merged: SourceExperience = {
 			...first,
 			title: [first.title, second.title].filter(Boolean).join("、") || first.title,
-			role: join(first.role, second.role),
 			period: join(first.period, second.period),
 			source: [first.source, second.source].filter(Boolean).join(""),
 			contribution: join(first.contribution, second.contribution),
@@ -316,226 +435,353 @@ export function ExperienceLibrary({
 		draft.experiences.some((item) => item.id === sampleItem.id),
 	);
 
+	const sourceTab = activeTab === "project" || activeTab === "campus";
+	const sourceType: "project" | "campus" = activeTab === "campus" ? "campus" : "project";
+
 	return (
 		<div className="space-y-5">
 			<div className="flex flex-wrap gap-2">
-				<Button variant="secondary" onClick={() => change({ addingExperience: !draft.addingExperience })}>
-					{draft.addingExperience ? "收起录入" : "添加经历"}
-				</Button>
+				{sectionGuides.map((guide) => (
+					<Button
+						key={guide.key}
+						variant={activeTab === guide.key ? "primary" : "secondary"}
+						onClick={() => switchTab(guide.key)}
+					>
+						{guide.label}
+					</Button>
+				))}
 				{sample && !hasAllSamples && (
 					<Button variant="secondary" onClick={loadSamples}>
 						载入三段样例
 					</Button>
 				)}
 			</div>
-			{!sample && (
-				<section className="space-y-4 rounded-lg border border-line p-4">
-					<h2 className="text-base font-semibold">从一段口述拆分经历</h2>
-					<div className="relative">
-						<label htmlFor="experience-text" className="grid gap-1.5 text-sm font-medium">
-							口述长文
-							<Textarea
-								id="experience-text"
-								rows={5}
-								maxLength={6_000}
-								value={draft.experienceText}
-								placeholder="粘贴你的一段口述，例如：我大一参加学院迎新，负责签到。后来参加市场调查比赛，负责整理问卷。上学期做新能源汽车行业报告，我负责查年报。"
-								onChange={(event) => change({ experienceText: event.target.value })}
-								className="pe-12"
-							/>
-						</label>
-						{canDictate() && (
-							<Button
-								variant="ghost"
-								size="icon"
-								aria-label={dictating ? "停止听写" : "开始听写"}
-								title={dictating ? "停止听写" : "开始听写"}
-								onClick={dictating ? stopDictation : startDictation}
-								className="absolute right-2 bottom-2"
-							>
-								{dictating ? <MicOffIcon /> : <MicIcon />}
-							</Button>
-						)}
-					</div>
-					{canDictate() && (
-						<span className="text-xs text-ink-3">浏览器可能把音频发送给识别服务，本应用不保存录音。</span>
-					)}
-					{dictating && <p className="text-sm whitespace-pre-wrap text-ink-2">{dictationText || "正在听写…"}</p>}
-					<div className="flex flex-wrap gap-2">
-						<Button
-							variant="secondary"
-							loading={splitting}
-							disabled={!draft.experienceText.trim()}
-							onClick={() => void splitText()}
-						>
-							一键拆分经历
-						</Button>
-						<Button variant="secondary" onClick={addCandidate}>
-							手动补填一段
-						</Button>
-					</div>
-					<p className="text-xs text-ink-3">
-						未配置 AI 时用本地规则拆分。配置后拆分更智能，也可用于推荐岗位和精修文案。
-						<a className="text-accent-text hover:underline" href="/dashboard/settings/ai">
-							去配置
-						</a>
-					</p>
-					{draft.candidates.length > 0 && (
-						<>
-							<ul className="space-y-3">
-								{draft.candidates.map((candidate) => (
-									<li key={candidate.id} className="space-y-3 rounded-lg bg-sunken p-4">
-										<div className="flex items-center justify-between gap-2">
-											<label className="flex items-center gap-2 text-sm">
-												<input
-													type="checkbox"
-													checked={mergeSelection.includes(candidate.id)}
-													onChange={() => toggleMerge(candidate.id)}
-												/>
-												合并选中
-											</label>
-											<div className="flex gap-2">
-												<Button variant="secondary" onClick={() => splitCandidate(candidate.id)}>
-													拆开
-												</Button>
-												<Button variant="secondary" onClick={() => removeCandidate(candidate.id)}>
-													删除
-												</Button>
-											</div>
-										</div>
-										<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-											{experienceFields.map(([key, label]) => {
-												const long = key === "contribution" || key === "deliverable";
-												return (
-													<label key={key} className="grid min-w-0 gap-1.5 text-sm font-medium">
-														{label}
-														{long ? (
-															<Textarea
-																rows={3}
-																maxLength={1_500}
-																value={candidate[key]}
-																onChange={(event) =>
-																	updateCandidate(candidate.id, { [key]: event.target.value } as Partial<Experience>)
-																}
-															/>
-														) : (
-															<Input
-																maxLength={key === "title" ? 160 : 120}
-																value={candidate[key]}
-																onChange={(event) =>
-																	updateCandidate(candidate.id, { [key]: event.target.value } as Partial<Experience>)
-																}
-															/>
-														)}
-													</label>
-												);
-											})}
-										</div>
-										<label htmlFor={`candidate-source-${candidate.id}`} className="grid gap-1.5 text-sm font-medium">
-											经历原话
-											<Textarea
-												id={`candidate-source-${candidate.id}`}
-												rows={3}
-												maxLength={6_000}
-												value={candidate.source}
-												onChange={(event) => updateCandidate(candidate.id, { source: event.target.value })}
-											/>
-										</label>
-									</li>
-								))}
-							</ul>
-							<div className="flex flex-wrap items-center gap-2">
-								{mergeSelection.length === 2 && (
-									<Button variant="secondary" onClick={mergeSelected}>
-										合并这两段
-									</Button>
-								)}
-								<Button disabled={saving || completeCount === 0} onClick={() => void saveCandidates()}>
-									保存 {completeCount} 段到经历库
-								</Button>
-							</div>
-							{draft.candidates.some((item) => !(item.title.trim() && item.source.trim())) && (
-								<p className="text-sm text-ink-3">有经历缺少名称或原话，补齐后再保存；未填完整的不入库。</p>
-							)}
-						</>
-					)}
-				</section>
-			)}
-			{draft.addingExperience && (
-				<form inert={saving} className="space-y-3 rounded-lg bg-sunken p-4" onSubmit={addExperience}>
-					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-						{experienceFields.map(([key, label]) => {
-							const long = key === "contribution" || key === "deliverable";
-							return (
-								<label key={key} className="grid min-w-0 gap-1.5 text-sm font-medium">
-									{label}
-									{long ? (
-										<Textarea
-											rows={3}
-											maxLength={1_500}
-											value={input[key]}
-											onChange={(event) => change({ experienceInput: { ...input, [key]: event.target.value } })}
-										/>
-									) : (
-										<Input
-											required={key === "title"}
-											maxLength={key === "title" ? 160 : 120}
-											value={input[key]}
-											onChange={(event) => change({ experienceInput: { ...input, [key]: event.target.value } })}
-										/>
-									)}
-								</label>
-							);
-						})}
-					</div>
-					<label htmlFor="experience-source" className="grid gap-1.5 text-sm font-medium">
-						经历原话
-						<Textarea
-							id="experience-source"
-							required
-							rows={4}
-							maxLength={6_000}
-							value={input.source}
-							placeholder="你当时做了什么、交付给谁？可以先记下自己的说法。"
-							onChange={(event) => change({ experienceInput: { ...input, source: event.target.value } })}
-						/>
-					</label>
-					<Button type="submit" disabled={saving || !input.title.trim() || !input.source.trim()}>
+
+			{!sample && activeTab === "education" && (
+				<form inert={saving} className="space-y-3 rounded-lg bg-sunken p-4" onSubmit={saveEducation}>
+					<EntryFields
+						fields={fieldsFor("education")}
+						values={draft.educationInput}
+						onChange={(key, value) => change({ educationInput: { ...draft.educationInput, [key]: value } })}
+					/>
+					<Button type="submit" disabled={saving || !draft.educationInput.school.trim()}>
 						保存到经历库
 					</Button>
 				</form>
 			)}
-			{draft.experiences.length === 0 && !draft.addingExperience && (
+
+			{!sample && activeTab === "skill" && (
+				<div className="space-y-4 rounded-lg bg-sunken p-4">
+					<EntryFields
+						fields={fieldsFor("skill")}
+						values={draft.skillInput}
+						onChange={(key, value) => {
+							change({ skillInput: { ...draft.skillInput, [key]: value } });
+							if (key === "source" || key === "name") setSkillRefinedText("");
+						}}
+					/>
+					<div className="flex flex-wrap gap-2">
+						<Button
+							variant="secondary"
+							loading={refiningSkill}
+							disabled={!draft.skillInput.name.trim() || !draft.skillInput.source.trim()}
+							onClick={() => void refineSkill()}
+						>
+							生成精修文案
+						</Button>
+						<Button
+							disabled={saving || !draft.skillInput.name.trim() || !draft.skillInput.source.trim()}
+							onClick={() => void saveSkill()}
+						>
+							保存到经历库
+						</Button>
+					</div>
+					{skillRefinedText && (
+						<p className="rounded-md border border-line-2 p-3 text-sm break-words whitespace-pre-wrap text-ink">
+							{skillRefinedText}
+						</p>
+					)}
+				</div>
+			)}
+
+			{!sample && sourceTab && (
+				<>
+					<section className="space-y-4 rounded-lg border border-line p-4">
+						<h2 className="text-base font-semibold">
+							从一段口述拆分{sourceType === "campus" ? "校园经历" : "项目经历"}
+						</h2>
+						<div className="relative">
+							<label htmlFor="experience-text" className="grid gap-1.5 text-sm font-medium">
+								口述长文
+								<Textarea
+									id="experience-text"
+									rows={5}
+									maxLength={6_000}
+									value={draft.experienceText}
+									placeholder="粘贴你的一段口述，例如：我大一参加学院迎新，负责签到。后来参加市场调查比赛，负责整理问卷。上学期做新能源汽车行业报告，我负责查年报。"
+									onChange={(event) => change({ experienceText: event.target.value })}
+									className="pe-12"
+								/>
+							</label>
+							{canDictate() && (
+								<Button
+									variant="ghost"
+									size="icon"
+									aria-label={dictating ? "停止听写" : "开始听写"}
+									title={dictating ? "停止听写" : "开始听写"}
+									onClick={dictating ? stopDictation : startDictation}
+									className="absolute right-2 bottom-2"
+								>
+									{dictating ? <MicOffIcon /> : <MicIcon />}
+								</Button>
+							)}
+						</div>
+						{canDictate() && (
+							<span className="text-xs text-ink-3">浏览器可能把音频发送给识别服务，本应用不保存录音。</span>
+						)}
+						{dictating && <p className="text-sm whitespace-pre-wrap text-ink-2">{dictationText || "正在听写…"}</p>}
+						<div className="flex flex-wrap gap-2">
+							<Button
+								variant="secondary"
+								loading={splitting}
+								disabled={!draft.experienceText.trim()}
+								onClick={() => void splitText()}
+							>
+								一键拆分经历
+							</Button>
+							<Button variant="secondary" onClick={addCandidate}>
+								手动补填一段
+							</Button>
+						</div>
+						<p className="text-xs text-ink-3">
+							未配置 AI 时用本地规则拆分。配置后拆分更智能，也可用于推荐岗位和精修文案。
+							<a className="text-accent-text hover:underline" href="/dashboard/settings/ai">
+								去配置
+							</a>
+						</p>
+						{draft.candidates.length > 0 && (
+							<>
+								<ul className="space-y-3">
+									{draft.candidates.map((candidate) => (
+										<li key={candidate.id} className="space-y-3 rounded-lg bg-sunken p-4">
+											<div className="flex items-center justify-between gap-2">
+												<label className="flex items-center gap-2 text-sm">
+													<input
+														type="checkbox"
+														checked={mergeSelection.includes(candidate.id)}
+														onChange={() => toggleMerge(candidate.id)}
+													/>
+													合并选中
+												</label>
+												<div className="flex gap-2">
+													<Button variant="secondary" onClick={() => splitCandidate(candidate.id)}>
+														拆开
+													</Button>
+													<Button variant="secondary" onClick={() => removeCandidate(candidate.id)}>
+														删除
+													</Button>
+												</div>
+											</div>
+											<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+												{fieldsFor(candidate.type)
+													.filter((field) => field.key !== "source")
+													.map((field) => {
+														const long = field.key === "contribution" || field.key === "deliverable";
+														const value = fieldValue(candidate, field.key);
+														return (
+															<label key={field.key} className="grid min-w-0 gap-1.5 text-sm font-medium">
+																{field.label}
+																{long ? (
+																	<Textarea
+																		rows={3}
+																		maxLength={1_500}
+																		value={value}
+																		onChange={(event) =>
+																			updateCandidate(candidate.id, {
+																				[field.key]: event.target.value,
+																			} as Partial<SourceExperience>)
+																		}
+																	/>
+																) : (
+																	<Input
+																		maxLength={field.key === "title" ? 160 : 120}
+																		value={value}
+																		onChange={(event) =>
+																			updateCandidate(candidate.id, {
+																				[field.key]: event.target.value,
+																			} as Partial<SourceExperience>)
+																		}
+																	/>
+																)}
+															</label>
+														);
+													})}
+											</div>
+											<label htmlFor={`candidate-source-${candidate.id}`} className="grid gap-1.5 text-sm font-medium">
+												经历原话
+												<Textarea
+													id={`candidate-source-${candidate.id}`}
+													rows={3}
+													maxLength={6_000}
+													value={candidate.source}
+													onChange={(event) => updateCandidate(candidate.id, { source: event.target.value })}
+												/>
+											</label>
+										</li>
+									))}
+								</ul>
+								<div className="flex flex-wrap items-center gap-2">
+									{mergeSelection.length === 2 && (
+										<Button variant="secondary" onClick={mergeSelected}>
+											合并这两段
+										</Button>
+									)}
+									<Button disabled={saving || completeCount === 0} onClick={() => void saveCandidates()}>
+										保存 {completeCount} 段到经历库
+									</Button>
+								</div>
+								{draft.candidates.some((item) => !(item.title.trim() && item.source.trim())) && (
+									<p className="text-sm text-ink-3">有经历缺少名称或原话，补齐后再保存；未填完整的不入库。</p>
+								)}
+							</>
+						)}
+					</section>
+
+					<form
+						inert={saving}
+						className="space-y-3 rounded-lg bg-sunken p-4"
+						onSubmit={activeTab === "campus" ? saveCampus : saveProject}
+					>
+						<EntryFields
+							fields={fieldsFor(sourceType).filter((field) => field.key !== "source")}
+							values={sourceType === "campus" ? draft.campusInput : draft.experienceInput}
+							onChange={(key, value) =>
+								sourceType === "campus"
+									? change({ campusInput: { ...draft.campusInput, [key]: value } })
+									: change({ experienceInput: { ...draft.experienceInput, [key]: value } })
+							}
+						/>
+						<label htmlFor="experience-source" className="grid gap-1.5 text-sm font-medium">
+							经历原话
+							<Textarea
+								id="experience-source"
+								required
+								rows={4}
+								maxLength={6_000}
+								value={sourceType === "campus" ? draft.campusInput.source : draft.experienceInput.source}
+								placeholder="你当时做了什么、交付给谁？可以先记下自己的说法。"
+								onChange={(event) =>
+									sourceType === "campus"
+										? change({ campusInput: { ...draft.campusInput, source: event.target.value } })
+										: change({ experienceInput: { ...draft.experienceInput, source: event.target.value } })
+								}
+							/>
+						</label>
+						<Button
+							type="submit"
+							disabled={
+								saving ||
+								(sourceType === "campus"
+									? !draft.campusInput.title.trim() || !draft.campusInput.source.trim()
+									: !draft.experienceInput.title.trim() || !draft.experienceInput.source.trim())
+							}
+						>
+							保存到经历库
+						</Button>
+					</form>
+				</>
+			)}
+
+			{draft.experiences.length === 0 && (
 				<p className="text-sm text-ink-3">从课程、比赛、社团、兼职或实习中挑一段先记录。</p>
 			)}
 			{draft.experiences.length > 0 && (
 				<>
 					<ul className="divide-y divide-line border-y border-line">
-						{draft.experiences.map((experience) => (
-							<li key={experience.id} className="py-3">
-								<details>
-									<summary className="cursor-pointer text-sm font-medium break-words">{experience.title}</summary>
-									<dl className="mt-2 space-y-1 text-sm">
-										{experienceFields.slice(1).map(
-											([key, label]) =>
-												experience[key] && (
-													<div key={key} className="flex gap-2">
-														<dt className="shrink-0 text-ink-3">{label}</dt>
-														<dd className="break-words whitespace-pre-wrap">{experience[key]}</dd>
-													</div>
-												),
+						{draft.experiences.map((experience) => {
+							const source = fieldValue(experience, "source");
+							return (
+								<li key={experience.id} className="py-3">
+									<details>
+										<summary className="cursor-pointer text-sm font-medium break-words">
+											{entryName(experience)}
+										</summary>
+										<dl className="mt-2 space-y-1 text-sm">
+											{fieldsFor(experience.type)
+												.filter(
+													(field) =>
+														field.key !== "source" &&
+														field.key !== "title" &&
+														field.key !== "school" &&
+														field.key !== "name",
+												)
+												.map((field) => {
+													const value = fieldValue(experience, field.key);
+													return value ? (
+														<div key={field.key} className="flex gap-2">
+															<dt className="shrink-0 text-ink-3">{field.label}</dt>
+															<dd className="break-words whitespace-pre-wrap">{value}</dd>
+														</div>
+													) : null;
+												})}
+										</dl>
+										{source && (
+											<blockquote className="mt-2 border-s-2 border-line-2 ps-3 text-sm break-words whitespace-pre-wrap text-ink-2">
+												{source}
+											</blockquote>
 										)}
-									</dl>
-									<blockquote className="mt-2 border-s-2 border-line-2 ps-3 text-sm break-words whitespace-pre-wrap text-ink-2">
-										{experience.source}
-									</blockquote>
-								</details>
-							</li>
-						))}
+									</details>
+								</li>
+							);
+						})}
 					</ul>
 					<Button onClick={onContinue}>填写目标岗位</Button>
 				</>
 			)}
+		</div>
+	);
+}
+
+/** Renders one entry's editable fields from the shared field guides. */
+function EntryFields({
+	fields,
+	values,
+	onChange,
+}: {
+	fields: ReturnType<typeof fieldsFor>;
+	values: Record<string, string>;
+	onChange: (key: string, value: string) => void;
+}) {
+	return (
+		<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+			{fields.map((field) => {
+				const long =
+					field.key === "contribution" ||
+					field.key === "deliverable" ||
+					field.key === "coreCourses" ||
+					field.key === "honors";
+				return (
+					<label key={field.key} className="grid min-w-0 gap-1.5 text-sm font-medium">
+						{field.label}
+						{long ? (
+							<Textarea
+								rows={3}
+								maxLength={1_500}
+								value={values[field.key] ?? ""}
+								placeholder={field.placeholder}
+								onChange={(event) => onChange(field.key, event.target.value)}
+							/>
+						) : (
+							<Input
+								maxLength={field.key === "title" || field.key === "school" || field.key === "name" ? 160 : 120}
+								value={values[field.key] ?? ""}
+								placeholder={field.placeholder}
+								onChange={(event) => onChange(field.key, event.target.value)}
+							/>
+						)}
+					</label>
+				);
+			})}
 		</div>
 	);
 }

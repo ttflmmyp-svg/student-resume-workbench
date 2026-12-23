@@ -113,7 +113,7 @@ export const confirmedExperienceSchema = z.object({
 export const studentLayoutSchema = z.object({
 	target: z.string().max(12_000),
 	sample: z.boolean(),
-	experiences: z.array(experienceSchema).min(1).max(100),
+	experiences: z.array(sourceExperienceSchema).min(1).max(100),
 });
 export type StudentLayout = z.infer<typeof studentLayoutSchema>;
 

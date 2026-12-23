@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vite-plus/test";
-import { studentResumeSample } from "@reactive-resume/schema/student-resume";
+import { studentResumeSample, type SourceExperience } from "@reactive-resume/schema/student-resume";
 import { LayoutSelection } from "./layout-panel";
 
 const mocks = vi.hoisted(() => ({
@@ -44,7 +44,9 @@ vi.mock("@/libs/orpc/client", () => ({
 }));
 
 it("disables refinement and ordering controls while the resume is locked", () => {
-	const experience = studentResumeSample.experiences.at(0);
+	const experience = studentResumeSample.experiences.find(
+		(entry): entry is SourceExperience => entry.type === "project" || entry.type === "campus",
+	);
 	expect(experience).toBeDefined();
 	if (!experience) return;
 

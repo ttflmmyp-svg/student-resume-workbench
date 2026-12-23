@@ -4,17 +4,21 @@ import {
 	studentLayoutSchema,
 	studentResumeSample,
 	toStudentResumeData,
+	type ProjectExperience,
 } from "./student-resume";
 
 describe("student resume shared sample", () => {
 	it("keeps three source experiences and two role recommendations connected", () => {
+		const sourceExperiences = studentResumeSample.experiences.filter(
+			(experience) => experience.type === "project" || experience.type === "campus",
+		);
 		const experienceIds = new Set(studentResumeSample.experiences.map((experience) => experience.id));
 
-		expect(studentResumeSample.experiences).toHaveLength(3);
+		expect(sourceExperiences).toHaveLength(3);
 		expect(studentResumeSample.recommendations).toHaveLength(2);
 		expect(studentResumeSample.recommendations.every(({ experienceId }) => experienceIds.has(experienceId))).toBe(true);
 
-		for (const experience of studentResumeSample.experiences) {
+		for (const experience of sourceExperiences) {
 			const refinement = studentResumeSample.refinements[experience.id];
 			expect(refinement).toBeDefined();
 			for (const bullet of refinement?.bullets ?? []) {
@@ -25,8 +29,11 @@ describe("student resume shared sample", () => {
 	});
 
 	it("converts confirmed copy only and escapes candidate HTML", () => {
-		const experience = studentResumeSample.experiences[0];
-		const second = studentResumeSample.experiences[1];
+		const projects = studentResumeSample.experiences.filter(
+			(entry): entry is ProjectExperience => entry.type === "project",
+		);
+		const experience = projects[0];
+		const second = projects[1];
 		if (!experience || !second) throw new Error("sample experiences are incomplete");
 		const confirmed = confirmedExperienceSchema.parse({
 			experienceId: experience.id,
@@ -49,7 +56,8 @@ describe("student resume shared sample", () => {
 
 	it("keeps private layout sources separate from the ordered, confirmed document", () => {
 		const { profile, target, experiences, refinements } = studentResumeSample;
-		const layout = studentLayoutSchema.parse({ target, experiences, sample: true });
+		const sourceExperiences = experiences.filter((entry) => entry.type === "project" || entry.type === "campus");
+		const layout = studentLayoutSchema.parse({ target, experiences: sourceExperiences, sample: true });
 		const confirmed = layout.experiences
 			.slice(0, 2)
 			.reverse()
@@ -65,7 +73,7 @@ describe("student resume shared sample", () => {
 		for (const entry of layout.experiences) {
 			expect(JSON.stringify(document)).not.toContain(entry.source);
 		}
-		expect(layout.experiences).toEqual(experiences);
+		expect(layout.experiences).toEqual(sourceExperiences);
 		expect(toStudentResumeData(profile, []).sections.experience.items).toEqual([]);
 	});
 });

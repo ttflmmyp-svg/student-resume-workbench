@@ -4,12 +4,13 @@ import z from "zod";
 import {
 	studentResumeSample,
 	toStudentExperienceItem,
-	type Experience,
+	type SourceExperience,
 	type StudentLayout,
 } from "@reactive-resume/schema/student-resume";
 import { Button } from "@reactive-resume/ui/components/button";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { editableRefinementSchema, layoutEditKey, upsertStudentExperienceItem } from "./draft";
+import { fieldValue } from "./field-guides";
 import { RefineExperience } from "./refine-experience";
 import { useSessionDraft } from "@/features/career/hooks";
 import { useIsResumeLocked, useResumeData, useUpdateResumeData } from "@/features/resume/builder/draft";
@@ -123,7 +124,7 @@ function LayoutEditor({
 	context,
 }: {
 	resumeId: string;
-	experience: Experience;
+	experience: SourceExperience;
 	context: StudentLayout;
 }) {
 	const update = useUpdateResumeData();
@@ -157,7 +158,7 @@ function LayoutEditor({
 		const next = toStudentExperienceItem({
 			experienceId: experience.id,
 			title: experience.title,
-			role: experience.role,
+			role: fieldValue(experience, "role"),
 			period: experience.period,
 			bullets,
 		});

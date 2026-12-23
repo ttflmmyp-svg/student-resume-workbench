@@ -2,25 +2,47 @@ import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import type { StudentProfile } from "@reactive-resume/schema/student-resume";
 import z from "zod";
 import {
+	campusExperienceSchema,
 	confirmedExperienceSchema,
+	educationExperienceSchema,
 	experienceRecommendationSchema,
-	experienceSchema,
+	projectExperienceSchema,
 	refinementSchema,
+	skillExperienceSchema,
+	studentExperienceSchema,
 	studentProfileSchema,
 	studentResumeSample,
 	toStudentResumeData,
 } from "@reactive-resume/schema/student-resume";
 
-const experienceInputSchema = experienceSchema.omit({ id: true }).extend({
+// 手动录入暂只针对项目经历（title/role/period/contribution/deliverable + source）；type 在保存时补成 "project"。
+const experienceInputSchema = projectExperienceSchema.omit({ id: true, type: true }).extend({
 	title: z.string().max(160),
 	source: z.string().max(6_000),
 });
 
-/** A split candidate stays editable, so title and source may be empty until the student fills them. */
-const candidateSchema = experienceSchema.extend({
+// 校园经历录入（title/organization/period/source/contribution/deliverable）；type 在保存时补成 "campus"。
+const campusInputSchema = campusExperienceSchema.omit({ id: true, type: true }).extend({
 	title: z.string().max(160),
 	source: z.string().max(6_000),
 });
+
+// 教育背景录入（结构化直填，无原话）；type 在保存时补成 "education"。
+const educationInputSchema = educationExperienceSchema.omit({ id: true, type: true });
+
+// 技能录入（name/level/source）；refinedText 由 AI 精修产出、不在这里填；type 在保存时补成 "skill"。
+const skillInputSchema = skillExperienceSchema.omit({ id: true, type: true, refinedText: true }).extend({
+	name: z.string().max(160),
+	source: z.string().max(6_000),
+});
+
+/** A split candidate stays editable, so title and source may be empty until the student fills them. */
+const candidateSchema = z.discriminatedUnion("type", [
+	projectExperienceSchema.extend({ title: z.string().max(160), source: z.string().max(6_000) }),
+	campusExperienceSchema.extend({ title: z.string().max(160), source: z.string().max(6_000) }),
+]);
+
+export type CandidateExperience = z.infer<typeof candidateSchema>;
 
 const candidateBulletSchema = refinementSchema.shape.bullets.element.extend({
 	text: z.string().max(800),
@@ -39,14 +61,42 @@ export const emptyExperienceInput = {
 	deliverable: "",
 };
 
+export const emptyCampusInput = {
+	title: "",
+	organization: "",
+	period: "",
+	source: "",
+	contribution: "",
+	deliverable: "",
+};
+
+export const emptyEducationInput = {
+	school: "",
+	major: "",
+	degree: "",
+	period: "",
+	coreCourses: "",
+	academicScore: "",
+	honors: "",
+};
+
+export const emptySkillInput = {
+	name: "",
+	level: "",
+	source: "",
+};
+
 export const workbenchSteps = ["library", "target", "refine", "resume"] as const;
 export type WorkbenchStep = (typeof workbenchSteps)[number];
 
 const draftSchema = z.object({
 	step: z.enum(workbenchSteps),
 	profile: studentProfileSchema,
-	experiences: z.array(experienceSchema),
+	experiences: z.array(studentExperienceSchema),
 	experienceInput: experienceInputSchema,
+	campusInput: campusInputSchema.default(emptyCampusInput),
+	educationInput: educationInputSchema.default(emptyEducationInput),
+	skillInput: skillInputSchema.default(emptySkillInput),
 	experienceText: z.string().max(6_000).default(""),
 	batchId: z.string().max(120).default(""),
 	candidates: z.array(candidateSchema).max(100).default([]),
@@ -88,6 +138,9 @@ export const emptyDraft: WorkbenchDraft = {
 	profile: emptyProfile,
 	experiences: [],
 	experienceInput: emptyExperienceInput,
+	campusInput: emptyCampusInput,
+	educationInput: emptyEducationInput,
+	skillInput: emptySkillInput,
 	experienceText: "",
 	batchId: "",
 	candidates: [],

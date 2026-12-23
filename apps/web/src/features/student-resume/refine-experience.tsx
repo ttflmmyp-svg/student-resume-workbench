@@ -1,5 +1,5 @@
 import type { WorkbenchDraft } from "./draft";
-import type { Experience } from "@reactive-resume/schema/student-resume";
+import type { SourceExperience } from "@reactive-resume/schema/student-resume";
 import { useId } from "react";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Textarea } from "@reactive-resume/ui/components/textarea";
@@ -14,7 +14,7 @@ export function RefineExperience({
 }: {
 	draft: Pick<WorkbenchDraft, "answers" | "refinement">;
 	change: (patch: Partial<Pick<WorkbenchDraft, "answers" | "refinement">>) => void;
-	experience: Experience;
+	experience: SourceExperience;
 	refining: boolean;
 	onRefine: () => void;
 	onConfirm: () => void;

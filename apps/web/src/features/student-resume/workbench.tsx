@@ -64,7 +64,9 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 			}
 			return;
 		}
-		recommend.mutate({ target: draft.target.trim(), experiences: draft.experiences });
+		// Recommend only reads project/campus experiences that carry original wording; education and skill are excluded.
+		const sourceExperiences = draft.experiences.filter((entry) => entry.type === "project" || entry.type === "campus");
+		recommend.mutate({ target: draft.target.trim(), experiences: sourceExperiences });
 	}
 
 	const documentName =
@@ -207,7 +209,11 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 							onClick={() =>
 								createLayout.mutate({
 									name: documentName.trim(),
-									context: { target: draft.target, experiences: chosen, sample: sampleMode },
+									context: {
+										target: draft.target,
+										experiences: chosen.filter((entry) => entry.type === "project" || entry.type === "campus"),
+										sample: sampleMode,
+									},
 									profile: draft.profile,
 									confirmed: draft.confirmed.filter((item) => selectedIds.includes(item.experienceId)),
 								})

@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vite-plus/test";
-import { studentResumeSample } from "@reactive-resume/schema/student-resume";
+import { studentResumeSample, type SourceExperience } from "@reactive-resume/schema/student-resume";
 import { RefineExperience } from "./refine-experience";
 
 it("shows follow-up questions and supports supplementary answers and a manual draft", () => {
-	const experience = studentResumeSample.experiences.at(0);
+	const experience = studentResumeSample.experiences.find(
+		(entry): entry is SourceExperience => entry.type === "project" || entry.type === "campus",
+	);
 	expect(experience).toBeDefined();
 	if (!experience) return;
 
