@@ -66,11 +66,10 @@ export const PikachuPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pa
 	const data = useRender();
 	const pageNodeKey = semanticNodeKeys.page(pageNumber);
 	const { style: semanticPageStyle, size: semanticPageSize, ...semanticPageProps } = useResolvedNode(pageNodeKey);
-	const { metadata, picture } = data;
+	const { metadata } = data;
 	const { colors, styles } = usePikachuTemplate();
 	const metrics = getTemplateMetrics(metadata.page);
 	const showSidebar = !page.fullWidth;
-	const hasPicture = hasTemplatePicture(picture);
 	const mainSections = useRenderedSectionIds(pageNodeKey, filterSections(page.main, data));
 	const sidebarSections = useRenderedSectionIds(pageNodeKey, filterSections(page.sidebar, data));
 
@@ -89,10 +88,6 @@ export const PikachuPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pa
 								rowGap: metrics.sectionGap,
 							})}
 						>
-							{showHeader && showSidebar && hasPicture && (
-								<SemanticHeaderPicture src={picture.url} style={styles.picture} />
-							)}
-
 							<SemanticRegionView
 								region="sidebar"
 								style={composeStyles(styles.sidebarContent, { rowGap: metrics.sectionGap })}
@@ -107,9 +102,6 @@ export const PikachuPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pa
 					<SemanticRegionView region="main" style={composeStyles(styles.mainColumn, { rowGap: metrics.sectionGap })}>
 						{showHeader && (
 							<View style={styles.headerRow}>
-								{showHeader && !showSidebar && hasPicture && (
-									<SemanticHeaderPicture src={picture.url} style={styles.picture} />
-								)}
 								<Header styles={styles} colors={colors} />
 							</View>
 						)}
@@ -127,11 +119,12 @@ export const PikachuPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pa
 };
 
 const Header = ({ styles, colors }: PikachuHeaderProps) => {
-	const { basics } = useRender();
+	const { basics, picture } = useRender();
 	const hasContacts = hasContactDetails(basics);
 
 	return (
 		<SemanticHeaderView style={styles.header}>
+			{hasTemplatePicture(picture) && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
 			<SemanticTemplatePartView
 				partKeys={["header-divider"]}
 				style={composeStyles(

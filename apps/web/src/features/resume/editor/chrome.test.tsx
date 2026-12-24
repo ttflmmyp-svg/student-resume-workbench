@@ -6,10 +6,22 @@ import { i18n } from "@lingui/core";
 import { DocumentMenuTrigger, usePageScale } from "./chrome";
 import { useEditorStore } from "./store";
 
-function Canvas({ pages = 0, loaderPages = 0 }: { pages?: number; loaderPages?: number }) {
-	const { canvasRef, fitScale } = usePageScale("a4");
+function Canvas({
+	pages = 0,
+	loaderPages = 0,
+	fitHeight = false,
+}: {
+	pages?: number;
+	loaderPages?: number;
+	fitHeight?: boolean;
+}) {
+	const { canvasRef, fitScale, pageScale } = usePageScale(
+		"a4",
+		0,
+		fitHeight ? { pages: 1, gap: 0, pageHeight: 841.89, chrome: 26 } : undefined,
+	);
 	return (
-		<section ref={canvasRef} data-testid="canvas" data-fit={fitScale}>
+		<section ref={canvasRef} data-testid="canvas" data-fit={fitScale} data-scale={pageScale}>
 			{Array.from({ length: pages }, (_, index) => (
 				<div key={index} data-testid={`page-${index + 1}`}>
 					<canvas />
@@ -53,6 +65,31 @@ describe("canvas zoom", () => {
 
 	afterEach(() => {
 		vi.unstubAllGlobals();
+	});
+
+	it("fits the page when the window gets shorter and preserves manual zoom", () => {
+		let resize: ((height: number) => void) | undefined;
+		vi.stubGlobal(
+			"ResizeObserver",
+			class {
+				constructor(private readonly callback: ResizeObserverCallback) {}
+				observe(element: HTMLElement) {
+					Object.defineProperty(element, "clientWidth", { value: 800 });
+					resize = (height) => this.callback([{ contentRect: { height } } as ResizeObserverEntry], this as never);
+					resize(900);
+				}
+				disconnect() {}
+			},
+		);
+
+		const { getByTestId } = render(<Canvas fitHeight />);
+		const canvas = getByTestId("canvas");
+		expect(Number(canvas.dataset.scale)).toBe(1);
+		act(() => resize?.(600));
+		expect(Number(canvas.dataset.scale)).toBeCloseTo((600 - 26) / 841.89);
+		act(() => useEditorStore.getState().setZoom(1.2));
+		act(() => resize?.(550));
+		expect(Number(canvas.dataset.scale)).toBe(1.2);
 	});
 
 	it("zooms the canvas on Ctrl+wheel, and stops the browser from zooming instead", () => {

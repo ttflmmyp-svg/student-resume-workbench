@@ -99,7 +99,7 @@ msgstr "“{highlightTerm}”"
 
 #: src/features/resume/editor/write/dates-field.tsx
 msgid "“{invalidText}” isn't saved. Use a month and year, like Mar 2025, or just a year. To print other wording, turn on Custom text."
-msgstr "“{invalidText}” 未保存。请使用月份和年份（如 Mar 2025），或仅填年份。如需打印其他文字，请开启自定义文本。"
+msgstr "“{invalidText}” 未保存。请使用中文年月（如 2025年3月），或仅填年份。如需打印其他文字，请开启自定义文本。"
 
 #: src/routes/builder/$resumeId/-components/document-menu.tsx
 #: src/routes/builder/letter/-components/letter-bar.tsx

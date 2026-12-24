@@ -1452,7 +1452,8 @@
 															"assistant",
 															"career-chat",
 															"transcription",
-															"speech"
+															"speech",
+															"split"
 														],
 														"type": "string"
 													},
@@ -2109,6 +2110,32 @@
 												"shadowWidth"
 											],
 											"description": "Configuration for photograph displayed on the resume"
+										},
+										"collegeInformation": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"minLength": 1
+													},
+													"label": {
+														"type": "string",
+														"maxLength": 80
+													},
+													"content": {
+														"type": "string",
+														"maxLength": 2000
+													}
+												},
+												"required": [
+													"id",
+													"label",
+													"content"
+												]
+											},
+											"description": "Editable prefix and content rows printed under the college template's other information heading"
 										},
 										"basics": {
 											"type": "object",
@@ -5916,6 +5943,7 @@
 											"properties": {
 												"template": {
 													"enum": [
+														"college",
 														"azurill",
 														"bronzor",
 														"chikorita",
@@ -6708,6 +6736,32 @@
 											],
 											"description": "Configuration for photograph displayed on the resume"
 										},
+										"collegeInformation": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"minLength": 1
+													},
+													"label": {
+														"type": "string",
+														"maxLength": 80
+													},
+													"content": {
+														"type": "string",
+														"maxLength": 2000
+													}
+												},
+												"required": [
+													"id",
+													"label",
+													"content"
+												]
+											},
+											"description": "Editable prefix and content rows printed under the college template's other information heading"
+										},
 										"basics": {
 											"type": "object",
 											"properties": {
@@ -10514,6 +10568,7 @@
 											"properties": {
 												"template": {
 													"enum": [
+														"college",
 														"azurill",
 														"bronzor",
 														"chikorita",
@@ -39000,6 +39055,32 @@
 															],
 															"description": "Configuration for photograph displayed on the resume"
 														},
+														"collegeInformation": {
+															"type": "array",
+															"items": {
+																"type": "object",
+																"properties": {
+																	"id": {
+																		"type": "string",
+																		"minLength": 1
+																	},
+																	"label": {
+																		"type": "string",
+																		"maxLength": 80
+																	},
+																	"content": {
+																		"type": "string",
+																		"maxLength": 2000
+																	}
+																},
+																"required": [
+																	"id",
+																	"label",
+																	"content"
+																]
+															},
+															"description": "Editable prefix and content rows printed under the college template's other information heading"
+														},
 														"basics": {
 															"type": "object",
 															"properties": {
@@ -42768,6 +42849,7 @@
 															"properties": {
 																"template": {
 																	"enum": [
+																		"college",
 																		"azurill",
 																		"bronzor",
 																		"chikorita",
@@ -46772,6 +46854,32 @@
 																],
 																"description": "Configuration for photograph displayed on the resume"
 															},
+															"collegeInformation": {
+																"type": "array",
+																"items": {
+																	"type": "object",
+																	"properties": {
+																		"id": {
+																			"type": "string",
+																			"minLength": 1
+																		},
+																		"label": {
+																			"type": "string",
+																			"maxLength": 80
+																		},
+																		"content": {
+																			"type": "string",
+																			"maxLength": 2000
+																		}
+																	},
+																	"required": [
+																		"id",
+																		"label",
+																		"content"
+																	]
+																},
+																"description": "Editable prefix and content rows printed under the college template's other information heading"
+															},
 															"basics": {
 																"type": "object",
 																"properties": {
@@ -50474,6 +50582,7 @@
 																"properties": {
 																	"template": {
 																		"enum": [
+																			"college",
 																			"azurill",
 																			"bronzor",
 																			"chikorita",
@@ -51239,6 +51348,7 @@
 																"properties": {
 																	"template": {
 																		"enum": [
+																			"college",
 																			"azurill",
 																			"bronzor",
 																			"chikorita",
@@ -70269,6 +70379,7 @@
 																"properties": {
 																	"template": {
 																		"enum": [
+																			"college",
 																			"azurill",
 																			"bronzor",
 																			"chikorita",
@@ -70968,6 +71079,7 @@
 									},
 									"template": {
 										"enum": [
+											"college",
 											"azurill",
 											"bronzor",
 											"chikorita",
@@ -71239,6 +71351,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -72094,6 +72207,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -72792,6 +72906,7 @@
 									},
 									"template": {
 										"enum": [
+											"college",
 											"azurill",
 											"bronzor",
 											"chikorita",
@@ -73495,6 +73610,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -74285,6 +74401,7 @@
 									},
 									"template": {
 										"enum": [
+											"college",
 											"azurill",
 											"bronzor",
 											"chikorita",
@@ -74988,6 +75105,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -75869,6 +75987,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -76742,6 +76861,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -77597,6 +77717,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -78337,6 +78458,7 @@
 														"properties": {
 															"template": {
 																"enum": [
+																	"college",
 																	"azurill",
 																	"bronzor",
 																	"chikorita",
@@ -79031,6 +79153,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -79648,7 +79771,7 @@
 					{
 						"lang": "bash",
 						"label": "cURL",
-						"source": "curl --request POST \"https://rxresu.me/api/openapi/cover-letters/import\" --header \"x-api-key: <api-key>\" --header \"Content-Type: application/json\" --data '{\n  \"document\": {\n    \"name\": \"<string>\",\n    \"recipient\": \"<string>\",\n    \"content\": \"<string>\",\n    \"style\": {\n      \"basics\": {\n        \"name\": \"<string>\",\n        \"headline\": \"<string>\",\n        \"email\": \"<string>\",\n        \"phone\": \"<string>\",\n        \"location\": \"<string>\",\n        \"website\": {\n          \"url\": \"<string>\",\n          \"label\": \"<string>\"\n        },\n        \"customFields\": [\n          {\n            \"id\": \"<string>\",\n            \"icon\": \"<string>\",\n            \"text\": \"<string>\",\n            \"link\": \"<string>\"\n          }\n        ]\n      },\n      \"picture\": {\n        \"hidden\": true,\n        \"fit\": \"cover\",\n        \"url\": \"<string>\",\n        \"size\": 123,\n        \"rotation\": 123,\n        \"aspectRatio\": 123,\n        \"borderRadius\": 123,\n        \"borderColor\": \"<string>\",\n        \"borderWidth\": 123,\n        \"shadowColor\": \"<string>\",\n        \"shadowWidth\": 123\n      },\n      \"metadata\": {\n        \"template\": \"azurill\",\n        \"page\": {\n          \"gapX\": 123,\n          \"gapY\": 123,\n          \"marginX\": 123,\n          \"marginY\": 123,\n          \"format\": \"a4\",\n          \"locale\": \"<string>\",\n          \"hideLinkUnderline\": true,\n          \"hideIcons\": true,\n          \"hideSectionIcons\": true\n        },\n        \"design\": {\n          \"level\": {\n            \"icon\": \"<string>\",\n            \"type\": \"hidden\"\n          },\n          \"colors\": {\n            \"primary\": \"<string>\",\n            \"text\": \"<string>\",\n            \"background\": \"<string>\"\n          }\n        },\n        \"typography\": {\n          \"body\": {\n            \"fontFamily\": \"<string>\",\n            \"fontWeights\": [\n              \"100\"\n            ],\n            \"fontSize\": 123,\n            \"lineHeight\": 123\n          },\n          \"heading\": {\n            \"fontFamily\": \"<string>\",\n            \"fontWeights\": [\n              \"100\"\n            ],\n            \"fontSize\": 123,\n            \"lineHeight\": 123\n          }\n        },\n        \"styleRules\": [\n          \"<string>\"\n        ]\n      },\n      \"sectionId\": \"<string>\",\n      \"itemId\": \"<string>\"\n    },\n    \"format\": \"reactive-resume-cover-letter\",\n    \"version\": 1\n  }\n}'"
+						"source": "curl --request POST \"https://rxresu.me/api/openapi/cover-letters/import\" --header \"x-api-key: <api-key>\" --header \"Content-Type: application/json\" --data '{\n  \"document\": {\n    \"name\": \"<string>\",\n    \"recipient\": \"<string>\",\n    \"content\": \"<string>\",\n    \"style\": {\n      \"basics\": {\n        \"name\": \"<string>\",\n        \"headline\": \"<string>\",\n        \"email\": \"<string>\",\n        \"phone\": \"<string>\",\n        \"location\": \"<string>\",\n        \"website\": {\n          \"url\": \"<string>\",\n          \"label\": \"<string>\"\n        },\n        \"customFields\": [\n          {\n            \"id\": \"<string>\",\n            \"icon\": \"<string>\",\n            \"text\": \"<string>\",\n            \"link\": \"<string>\"\n          }\n        ]\n      },\n      \"picture\": {\n        \"hidden\": true,\n        \"fit\": \"cover\",\n        \"url\": \"<string>\",\n        \"size\": 123,\n        \"rotation\": 123,\n        \"aspectRatio\": 123,\n        \"borderRadius\": 123,\n        \"borderColor\": \"<string>\",\n        \"borderWidth\": 123,\n        \"shadowColor\": \"<string>\",\n        \"shadowWidth\": 123\n      },\n      \"metadata\": {\n        \"template\": \"college\",\n        \"page\": {\n          \"gapX\": 123,\n          \"gapY\": 123,\n          \"marginX\": 123,\n          \"marginY\": 123,\n          \"format\": \"a4\",\n          \"locale\": \"<string>\",\n          \"hideLinkUnderline\": true,\n          \"hideIcons\": true,\n          \"hideSectionIcons\": true\n        },\n        \"design\": {\n          \"level\": {\n            \"icon\": \"<string>\",\n            \"type\": \"hidden\"\n          },\n          \"colors\": {\n            \"primary\": \"<string>\",\n            \"text\": \"<string>\",\n            \"background\": \"<string>\"\n          }\n        },\n        \"typography\": {\n          \"body\": {\n            \"fontFamily\": \"<string>\",\n            \"fontWeights\": [\n              \"100\"\n            ],\n            \"fontSize\": 123,\n            \"lineHeight\": 123\n          },\n          \"heading\": {\n            \"fontFamily\": \"<string>\",\n            \"fontWeights\": [\n              \"100\"\n            ],\n            \"fontSize\": 123,\n            \"lineHeight\": 123\n          }\n        },\n        \"styleRules\": [\n          \"<string>\"\n        ]\n      },\n      \"sectionId\": \"<string>\",\n      \"itemId\": \"<string>\"\n    },\n    \"format\": \"reactive-resume-cover-letter\",\n    \"version\": 1\n  }\n}'"
 					}
 				]
 			}
@@ -80288,6 +80411,7 @@
 															"properties": {
 																"template": {
 																	"enum": [
+																		"college",
 																		"azurill",
 																		"bronzor",
 																		"chikorita",
@@ -81288,6 +81412,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -84475,6 +84600,32 @@
 															],
 															"description": "Configuration for photograph displayed on the resume"
 														},
+														"collegeInformation": {
+															"type": "array",
+															"items": {
+																"type": "object",
+																"properties": {
+																	"id": {
+																		"type": "string",
+																		"minLength": 1
+																	},
+																	"label": {
+																		"type": "string",
+																		"maxLength": 80
+																	},
+																	"content": {
+																		"type": "string",
+																		"maxLength": 2000
+																	}
+																},
+																"required": [
+																	"id",
+																	"label",
+																	"content"
+																]
+															},
+															"description": "Editable prefix and content rows printed under the college template's other information heading"
+														},
 														"basics": {
 															"type": "object",
 															"properties": {
@@ -88281,6 +88432,7 @@
 															"properties": {
 																"template": {
 																	"enum": [
+																		"college",
 																		"azurill",
 																		"bronzor",
 																		"chikorita",
@@ -91406,6 +91558,32 @@
 													],
 													"description": "Configuration for photograph displayed on the resume"
 												},
+												"collegeInformation": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"minLength": 1
+															},
+															"label": {
+																"type": "string",
+																"maxLength": 80
+															},
+															"content": {
+																"type": "string",
+																"maxLength": 2000
+															}
+														},
+														"required": [
+															"id",
+															"label",
+															"content"
+														]
+													},
+													"description": "Editable prefix and content rows printed under the college template's other information heading"
+												},
 												"basics": {
 													"type": "object",
 													"properties": {
@@ -95212,6 +95390,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -97106,6 +97285,7 @@
 									},
 									"template": {
 										"enum": [
+											"college",
 											"azurill",
 											"bronzor",
 											"chikorita",
@@ -97442,6 +97622,32 @@
 														"shadowWidth"
 													],
 													"description": "Configuration for photograph displayed on the resume"
+												},
+												"collegeInformation": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"minLength": 1
+															},
+															"label": {
+																"type": "string",
+																"maxLength": 80
+															},
+															"content": {
+																"type": "string",
+																"maxLength": 2000
+															}
+														},
+														"required": [
+															"id",
+															"label",
+															"content"
+														]
+													},
+													"description": "Editable prefix and content rows printed under the college template's other information heading"
 												},
 												"basics": {
 													"type": "object",
@@ -101249,6 +101455,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -102126,6 +102333,32 @@
 													],
 													"description": "Configuration for photograph displayed on the resume"
 												},
+												"collegeInformation": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"minLength": 1
+															},
+															"label": {
+																"type": "string",
+																"maxLength": 80
+															},
+															"content": {
+																"type": "string",
+																"maxLength": 2000
+															}
+														},
+														"required": [
+															"id",
+															"label",
+															"content"
+														]
+													},
+													"description": "Editable prefix and content rows printed under the college template's other information heading"
+												},
 												"basics": {
 													"type": "object",
 													"properties": {
@@ -105932,6 +106165,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -107109,6 +107343,32 @@
 													],
 													"description": "Configuration for photograph displayed on the resume"
 												},
+												"collegeInformation": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"minLength": 1
+															},
+															"label": {
+																"type": "string",
+																"maxLength": 80
+															},
+															"content": {
+																"type": "string",
+																"maxLength": 2000
+															}
+														},
+														"required": [
+															"id",
+															"label",
+															"content"
+														]
+													},
+													"description": "Editable prefix and content rows printed under the college template's other information heading"
+												},
 												"basics": {
 													"type": "object",
 													"properties": {
@@ -110915,6 +111175,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -111999,6 +112260,32 @@
 													],
 													"description": "Configuration for photograph displayed on the resume"
 												},
+												"collegeInformation": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"minLength": 1
+															},
+															"label": {
+																"type": "string",
+																"maxLength": 80
+															},
+															"content": {
+																"type": "string",
+																"maxLength": 2000
+															}
+														},
+														"required": [
+															"id",
+															"label",
+															"content"
+														]
+													},
+													"description": "Editable prefix and content rows printed under the college template's other information heading"
+												},
 												"basics": {
 													"type": "object",
 													"properties": {
@@ -115805,6 +116092,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -116682,7 +116970,7 @@
 					{
 						"lang": "bash",
 						"label": "cURL",
-						"source": "curl --request POST \"https://rxresu.me/api/openapi/resumes/import\" --header \"x-api-key: <api-key>\" --header \"Content-Type: application/json\" --data '{\n  \"data\": {\n    \"picture\": {\n      \"hidden\": true,\n      \"url\": \"<string>\",\n      \"size\": 123,\n      \"rotation\": 123,\n      \"aspectRatio\": 123,\n      \"borderRadius\": 123,\n      \"borderColor\": \"<string>\",\n      \"borderWidth\": 123,\n      \"shadowColor\": \"<string>\",\n      \"shadowWidth\": 123\n    },\n    \"basics\": {\n      \"name\": \"<string>\",\n      \"headline\": \"<string>\",\n      \"email\": \"<string>\",\n      \"phone\": \"<string>\",\n      \"location\": \"<string>\",\n      \"website\": {\n        \"url\": \"<string>\",\n        \"label\": \"<string>\"\n      },\n      \"customFields\": [\n        {\n          \"id\": \"<string>\",\n          \"icon\": \"<string>\",\n          \"text\": \"<string>\",\n          \"link\": \"<string>\"\n        }\n      ]\n    },\n    \"summary\": {\n      \"title\": \"<string>\",\n      \"icon\": \"<string>\",\n      \"columns\": 123,\n      \"hidden\": true,\n      \"keepTogether\": true,\n      \"startOnNewPage\": true,\n      \"content\": \"<string>\"\n    },\n    \"sections\": {\n      \"profiles\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"icon\": \"<string>\",\n            \"iconColor\": \"<string>\",\n            \"network\": \"<string>\",\n            \"username\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            }\n          }\n        ]\n      },\n      \"experience\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"company\": \"<string>\",\n            \"position\": \"<string>\",\n            \"location\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\",\n            \"roles\": [\n              {\n                \"id\": \"<string>\",\n                \"position\": \"<string>\",\n                \"period\": \"<string>\",\n                \"description\": \"<string>\"\n              }\n            ]\n          }\n        ]\n      },\n      \"education\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"school\": \"<string>\",\n            \"degree\": \"<string>\",\n            \"area\": \"<string>\",\n            \"grade\": \"<string>\",\n            \"location\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"projects\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"name\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"skills\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"icon\": \"<string>\",\n            \"iconColor\": \"<string>\",\n            \"name\": \"<string>\",\n            \"proficiency\": \"<string>\",\n            \"level\": 123,\n            \"keywords\": [\n              \"<string>\"\n            ]\n          }\n        ]\n      },\n      \"languages\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"language\": \"<string>\",\n            \"fluency\": \"<string>\",\n            \"level\": 123\n          }\n        ]\n      },\n      \"interests\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"icon\": \"<string>\",\n            \"iconColor\": \"<string>\",\n            \"name\": \"<string>\",\n            \"keywords\": [\n              \"<string>\"\n            ]\n          }\n        ]\n      },\n      \"awards\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"title\": \"<string>\",\n            \"awarder\": \"<string>\",\n            \"date\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"certifications\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"title\": \"<string>\",\n            \"issuer\": \"<string>\",\n            \"date\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"publications\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"title\": \"<string>\",\n            \"publisher\": \"<string>\",\n            \"date\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"volunteer\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"organization\": \"<string>\",\n            \"location\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"references\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"name\": \"<string>\",\n            \"position\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"phone\": \"<string>\",\n            \"description\": \"<string>\"\n          }\n        ]\n      }\n    },\n    \"customSections\": [\n      {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"id\": \"<string>\",\n        \"type\": \"cover-letter\",\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"recipient\": \"<string>\",\n            \"content\": \"<string>\"\n          }\n        ]\n      }\n    ],\n    \"metadata\": {\n      \"template\": \"azurill\",\n      \"layout\": {\n        \"sidebarWidth\": 123,\n        \"pages\": [\n          {\n            \"fullWidth\": true,\n            \"main\": [\n              \"<string>\"\n            ],\n            \"sidebar\": [\n              \"<string>\"\n            ]\n          }\n        ]\n      },\n      \"page\": {\n        \"gapX\": 123,\n        \"gapY\": 123,\n        \"marginX\": 123,\n        \"marginY\": 123,\n        \"format\": \"a4\",\n        \"locale\": \"<string>\",\n        \"hideLinkUnderline\": true,\n        \"hideIcons\": true,\n        \"hideSectionIcons\": true\n      },\n      \"design\": {\n        \"level\": {\n          \"icon\": \"<string>\",\n          \"type\": \"hidden\"\n        },\n        \"colors\": {\n          \"primary\": \"<string>\",\n          \"text\": \"<string>\",\n          \"background\": \"<string>\"\n        }\n      },\n      \"typography\": {\n        \"body\": {\n          \"fontFamily\": \"<string>\",\n          \"fontWeights\": [\n            \"100\"\n          ],\n          \"fontSize\": 123,\n          \"lineHeight\": 123\n        },\n        \"heading\": {\n          \"fontFamily\": \"<string>\",\n          \"fontWeights\": [\n            \"100\"\n          ],\n          \"fontSize\": 123,\n          \"lineHeight\": 123\n        }\n      },\n      \"notes\": \"<string>\",\n      \"styleRules\": [\n        \"<string>\"\n      ]\n    }\n  }\n}'"
+						"source": "curl --request POST \"https://rxresu.me/api/openapi/resumes/import\" --header \"x-api-key: <api-key>\" --header \"Content-Type: application/json\" --data '{\n  \"data\": {\n    \"picture\": {\n      \"hidden\": true,\n      \"url\": \"<string>\",\n      \"size\": 123,\n      \"rotation\": 123,\n      \"aspectRatio\": 123,\n      \"borderRadius\": 123,\n      \"borderColor\": \"<string>\",\n      \"borderWidth\": 123,\n      \"shadowColor\": \"<string>\",\n      \"shadowWidth\": 123\n    },\n    \"basics\": {\n      \"name\": \"<string>\",\n      \"headline\": \"<string>\",\n      \"email\": \"<string>\",\n      \"phone\": \"<string>\",\n      \"location\": \"<string>\",\n      \"website\": {\n        \"url\": \"<string>\",\n        \"label\": \"<string>\"\n      },\n      \"customFields\": [\n        {\n          \"id\": \"<string>\",\n          \"icon\": \"<string>\",\n          \"text\": \"<string>\",\n          \"link\": \"<string>\"\n        }\n      ]\n    },\n    \"summary\": {\n      \"title\": \"<string>\",\n      \"icon\": \"<string>\",\n      \"columns\": 123,\n      \"hidden\": true,\n      \"keepTogether\": true,\n      \"startOnNewPage\": true,\n      \"content\": \"<string>\"\n    },\n    \"sections\": {\n      \"profiles\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"icon\": \"<string>\",\n            \"iconColor\": \"<string>\",\n            \"network\": \"<string>\",\n            \"username\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            }\n          }\n        ]\n      },\n      \"experience\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"company\": \"<string>\",\n            \"position\": \"<string>\",\n            \"location\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\",\n            \"roles\": [\n              {\n                \"id\": \"<string>\",\n                \"position\": \"<string>\",\n                \"period\": \"<string>\",\n                \"description\": \"<string>\"\n              }\n            ]\n          }\n        ]\n      },\n      \"education\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"school\": \"<string>\",\n            \"degree\": \"<string>\",\n            \"area\": \"<string>\",\n            \"grade\": \"<string>\",\n            \"location\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"projects\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"name\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"skills\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"icon\": \"<string>\",\n            \"iconColor\": \"<string>\",\n            \"name\": \"<string>\",\n            \"proficiency\": \"<string>\",\n            \"level\": 123,\n            \"keywords\": [\n              \"<string>\"\n            ]\n          }\n        ]\n      },\n      \"languages\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"language\": \"<string>\",\n            \"fluency\": \"<string>\",\n            \"level\": 123\n          }\n        ]\n      },\n      \"interests\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"icon\": \"<string>\",\n            \"iconColor\": \"<string>\",\n            \"name\": \"<string>\",\n            \"keywords\": [\n              \"<string>\"\n            ]\n          }\n        ]\n      },\n      \"awards\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"title\": \"<string>\",\n            \"awarder\": \"<string>\",\n            \"date\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"certifications\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"title\": \"<string>\",\n            \"issuer\": \"<string>\",\n            \"date\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"publications\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"title\": \"<string>\",\n            \"publisher\": \"<string>\",\n            \"date\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"volunteer\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"organization\": \"<string>\",\n            \"location\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"references\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"name\": \"<string>\",\n            \"position\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"phone\": \"<string>\",\n            \"description\": \"<string>\"\n          }\n        ]\n      }\n    },\n    \"customSections\": [\n      {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"id\": \"<string>\",\n        \"type\": \"cover-letter\",\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"recipient\": \"<string>\",\n            \"content\": \"<string>\"\n          }\n        ]\n      }\n    ],\n    \"metadata\": {\n      \"template\": \"college\",\n      \"layout\": {\n        \"sidebarWidth\": 123,\n        \"pages\": [\n          {\n            \"fullWidth\": true,\n            \"main\": [\n              \"<string>\"\n            ],\n            \"sidebar\": [\n              \"<string>\"\n            ]\n          }\n        ]\n      },\n      \"page\": {\n        \"gapX\": 123,\n        \"gapY\": 123,\n        \"marginX\": 123,\n        \"marginY\": 123,\n        \"format\": \"a4\",\n        \"locale\": \"<string>\",\n        \"hideLinkUnderline\": true,\n        \"hideIcons\": true,\n        \"hideSectionIcons\": true\n      },\n      \"design\": {\n        \"level\": {\n          \"icon\": \"<string>\",\n          \"type\": \"hidden\"\n        },\n        \"colors\": {\n          \"primary\": \"<string>\",\n          \"text\": \"<string>\",\n          \"background\": \"<string>\"\n        }\n      },\n      \"typography\": {\n        \"body\": {\n          \"fontFamily\": \"<string>\",\n          \"fontWeights\": [\n            \"100\"\n          ],\n          \"fontSize\": 123,\n          \"lineHeight\": 123\n        },\n        \"heading\": {\n          \"fontFamily\": \"<string>\",\n          \"fontWeights\": [\n            \"100\"\n          ],\n          \"fontSize\": 123,\n          \"lineHeight\": 123\n        }\n      },\n      \"notes\": \"<string>\",\n      \"styleRules\": [\n        \"<string>\"\n      ]\n    }\n  }\n}'"
 					}
 				]
 			}
@@ -116879,6 +117167,32 @@
 														"shadowWidth"
 													],
 													"description": "Configuration for photograph displayed on the resume"
+												},
+												"collegeInformation": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"minLength": 1
+															},
+															"label": {
+																"type": "string",
+																"maxLength": 80
+															},
+															"content": {
+																"type": "string",
+																"maxLength": 2000
+															}
+														},
+														"required": [
+															"id",
+															"label",
+															"content"
+														]
+													},
+													"description": "Editable prefix and content rows printed under the college template's other information heading"
 												},
 												"basics": {
 													"type": "object",
@@ -120686,6 +121000,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -121549,6 +121864,32 @@
 													],
 													"description": "Configuration for photograph displayed on the resume"
 												},
+												"collegeInformation": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"minLength": 1
+															},
+															"label": {
+																"type": "string",
+																"maxLength": 80
+															},
+															"content": {
+																"type": "string",
+																"maxLength": 2000
+															}
+														},
+														"required": [
+															"id",
+															"label",
+															"content"
+														]
+													},
+													"description": "Editable prefix and content rows printed under the college template's other information heading"
+												},
 												"basics": {
 													"type": "object",
 													"properties": {
@@ -125355,6 +125696,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -126221,6 +126563,32 @@
 													],
 													"description": "Configuration for photograph displayed on the resume"
 												},
+												"collegeInformation": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"minLength": 1
+															},
+															"label": {
+																"type": "string",
+																"maxLength": 80
+															},
+															"content": {
+																"type": "string",
+																"maxLength": 2000
+															}
+														},
+														"required": [
+															"id",
+															"label",
+															"content"
+														]
+													},
+													"description": "Editable prefix and content rows printed under the college template's other information heading"
+												},
 												"basics": {
 													"type": "object",
 													"properties": {
@@ -130027,6 +130395,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -130943,6 +131312,32 @@
 													],
 													"description": "Configuration for photograph displayed on the resume"
 												},
+												"collegeInformation": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"minLength": 1
+															},
+															"label": {
+																"type": "string",
+																"maxLength": 80
+															},
+															"content": {
+																"type": "string",
+																"maxLength": 2000
+															}
+														},
+														"required": [
+															"id",
+															"label",
+															"content"
+														]
+													},
+													"description": "Editable prefix and content rows printed under the college template's other information heading"
+												},
 												"basics": {
 													"type": "object",
 													"properties": {
@@ -134749,6 +135144,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -136373,6 +136769,32 @@
 													],
 													"description": "Configuration for photograph displayed on the resume"
 												},
+												"collegeInformation": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"minLength": 1
+															},
+															"label": {
+																"type": "string",
+																"maxLength": 80
+															},
+															"content": {
+																"type": "string",
+																"maxLength": 2000
+															}
+														},
+														"required": [
+															"id",
+															"label",
+															"content"
+														]
+													},
+													"description": "Editable prefix and content rows printed under the college template's other information heading"
+												},
 												"basics": {
 													"type": "object",
 													"properties": {
@@ -140179,6 +140601,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -141185,6 +141608,32 @@
 													],
 													"description": "Configuration for photograph displayed on the resume"
 												},
+												"collegeInformation": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"minLength": 1
+															},
+															"label": {
+																"type": "string",
+																"maxLength": 80
+															},
+															"content": {
+																"type": "string",
+																"maxLength": 2000
+															}
+														},
+														"required": [
+															"id",
+															"label",
+															"content"
+														]
+													},
+													"description": "Editable prefix and content rows printed under the college template's other information heading"
+												},
 												"basics": {
 													"type": "object",
 													"properties": {
@@ -144991,6 +145440,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -147236,6 +147686,7 @@
 														"properties": {
 															"template": {
 																"enum": [
+																	"college",
 																	"azurill",
 																	"bronzor",
 																	"chikorita",
@@ -147794,7 +148245,7 @@
 					{
 						"lang": "bash",
 						"label": "cURL",
-						"source": "curl --request POST \"https://rxresu.me/api/openapi/cover-letters/pdf-renders\" --header \"x-api-key: <api-key>\" --header \"Content-Type: application/json\" --data '{\n  \"letter\": {\n    \"name\": \"<string>\",\n    \"recipient\": \"<string>\",\n    \"content\": \"<string>\",\n    \"style\": {\n      \"basics\": {\n        \"name\": \"<string>\",\n        \"headline\": \"<string>\",\n        \"email\": \"<string>\",\n        \"phone\": \"<string>\",\n        \"location\": \"<string>\",\n        \"website\": {\n          \"url\": \"<string>\",\n          \"label\": \"<string>\"\n        },\n        \"customFields\": [\n          {\n            \"id\": \"<string>\",\n            \"icon\": \"<string>\",\n            \"text\": \"<string>\",\n            \"link\": \"<string>\"\n          }\n        ]\n      },\n      \"picture\": {\n        \"hidden\": true,\n        \"fit\": \"cover\",\n        \"url\": \"<string>\",\n        \"size\": 123,\n        \"rotation\": 123,\n        \"aspectRatio\": 123,\n        \"borderRadius\": 123,\n        \"borderColor\": \"<string>\",\n        \"borderWidth\": 123,\n        \"shadowColor\": \"<string>\",\n        \"shadowWidth\": 123\n      },\n      \"metadata\": {\n        \"template\": \"azurill\",\n        \"page\": {\n          \"gapX\": 123,\n          \"gapY\": 123,\n          \"marginX\": 123,\n          \"marginY\": 123,\n          \"format\": \"a4\",\n          \"locale\": \"<string>\",\n          \"hideLinkUnderline\": true,\n          \"hideIcons\": true,\n          \"hideSectionIcons\": true\n        },\n        \"design\": {\n          \"level\": {\n            \"icon\": \"<string>\",\n            \"type\": \"hidden\"\n          },\n          \"colors\": {\n            \"primary\": \"<string>\",\n            \"text\": \"<string>\",\n            \"background\": \"<string>\"\n          }\n        },\n        \"typography\": {\n          \"body\": {\n            \"fontFamily\": \"<string>\",\n            \"fontWeights\": [\n              \"100\"\n            ],\n            \"fontSize\": 123,\n            \"lineHeight\": 123\n          },\n          \"heading\": {\n            \"fontFamily\": \"<string>\",\n            \"fontWeights\": [\n              \"100\"\n            ],\n            \"fontSize\": 123,\n            \"lineHeight\": 123\n          }\n        },\n        \"styleRules\": [\n          \"<string>\"\n        ]\n      },\n      \"sectionId\": \"<string>\",\n      \"itemId\": \"<string>\"\n    }\n  }\n}'"
+						"source": "curl --request POST \"https://rxresu.me/api/openapi/cover-letters/pdf-renders\" --header \"x-api-key: <api-key>\" --header \"Content-Type: application/json\" --data '{\n  \"letter\": {\n    \"name\": \"<string>\",\n    \"recipient\": \"<string>\",\n    \"content\": \"<string>\",\n    \"style\": {\n      \"basics\": {\n        \"name\": \"<string>\",\n        \"headline\": \"<string>\",\n        \"email\": \"<string>\",\n        \"phone\": \"<string>\",\n        \"location\": \"<string>\",\n        \"website\": {\n          \"url\": \"<string>\",\n          \"label\": \"<string>\"\n        },\n        \"customFields\": [\n          {\n            \"id\": \"<string>\",\n            \"icon\": \"<string>\",\n            \"text\": \"<string>\",\n            \"link\": \"<string>\"\n          }\n        ]\n      },\n      \"picture\": {\n        \"hidden\": true,\n        \"fit\": \"cover\",\n        \"url\": \"<string>\",\n        \"size\": 123,\n        \"rotation\": 123,\n        \"aspectRatio\": 123,\n        \"borderRadius\": 123,\n        \"borderColor\": \"<string>\",\n        \"borderWidth\": 123,\n        \"shadowColor\": \"<string>\",\n        \"shadowWidth\": 123\n      },\n      \"metadata\": {\n        \"template\": \"college\",\n        \"page\": {\n          \"gapX\": 123,\n          \"gapY\": 123,\n          \"marginX\": 123,\n          \"marginY\": 123,\n          \"format\": \"a4\",\n          \"locale\": \"<string>\",\n          \"hideLinkUnderline\": true,\n          \"hideIcons\": true,\n          \"hideSectionIcons\": true\n        },\n        \"design\": {\n          \"level\": {\n            \"icon\": \"<string>\",\n            \"type\": \"hidden\"\n          },\n          \"colors\": {\n            \"primary\": \"<string>\",\n            \"text\": \"<string>\",\n            \"background\": \"<string>\"\n          }\n        },\n        \"typography\": {\n          \"body\": {\n            \"fontFamily\": \"<string>\",\n            \"fontWeights\": [\n              \"100\"\n            ],\n            \"fontSize\": 123,\n            \"lineHeight\": 123\n          },\n          \"heading\": {\n            \"fontFamily\": \"<string>\",\n            \"fontWeights\": [\n              \"100\"\n            ],\n            \"fontSize\": 123,\n            \"lineHeight\": 123\n          }\n        },\n        \"styleRules\": [\n          \"<string>\"\n        ]\n      },\n      \"sectionId\": \"<string>\",\n      \"itemId\": \"<string>\"\n    }\n  }\n}'"
 					}
 				]
 			}
@@ -149580,6 +150031,32 @@
 															],
 															"description": "Configuration for photograph displayed on the resume"
 														},
+														"collegeInformation": {
+															"type": "array",
+															"items": {
+																"type": "object",
+																"properties": {
+																	"id": {
+																		"type": "string",
+																		"minLength": 1
+																	},
+																	"label": {
+																		"type": "string",
+																		"maxLength": 80
+																	},
+																	"content": {
+																		"type": "string",
+																		"maxLength": 2000
+																	}
+																},
+																"required": [
+																	"id",
+																	"label",
+																	"content"
+																]
+															},
+															"description": "Editable prefix and content rows printed under the college template's other information heading"
+														},
 														"basics": {
 															"type": "object",
 															"properties": {
@@ -153386,6 +153863,7 @@
 															"properties": {
 																"template": {
 																	"enum": [
+																		"college",
 																		"azurill",
 																		"bronzor",
 																		"chikorita",
@@ -154198,6 +154676,32 @@
 														"shadowWidth"
 													],
 													"description": "Configuration for photograph displayed on the resume"
+												},
+												"collegeInformation": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"minLength": 1
+															},
+															"label": {
+																"type": "string",
+																"maxLength": 80
+															},
+															"content": {
+																"type": "string",
+																"maxLength": 2000
+															}
+														},
+														"required": [
+															"id",
+															"label",
+															"content"
+														]
+													},
+													"description": "Editable prefix and content rows printed under the college template's other information heading"
 												},
 												"basics": {
 													"type": "object",
@@ -158005,6 +158509,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -159335,7 +159840,7 @@
 					{
 						"lang": "bash",
 						"label": "cURL",
-						"source": "curl --request POST \"https://rxresu.me/api/openapi/resumes/imports\" --header \"x-api-key: <api-key>\" --header \"Content-Type: application/json\" --data '{\n  \"data\": {\n    \"picture\": {\n      \"hidden\": true,\n      \"url\": \"<string>\",\n      \"size\": 123,\n      \"rotation\": 123,\n      \"aspectRatio\": 123,\n      \"borderRadius\": 123,\n      \"borderColor\": \"<string>\",\n      \"borderWidth\": 123,\n      \"shadowColor\": \"<string>\",\n      \"shadowWidth\": 123\n    },\n    \"basics\": {\n      \"name\": \"<string>\",\n      \"headline\": \"<string>\",\n      \"email\": \"<string>\",\n      \"phone\": \"<string>\",\n      \"location\": \"<string>\",\n      \"website\": {\n        \"url\": \"<string>\",\n        \"label\": \"<string>\"\n      },\n      \"customFields\": [\n        {\n          \"id\": \"<string>\",\n          \"icon\": \"<string>\",\n          \"text\": \"<string>\",\n          \"link\": \"<string>\"\n        }\n      ]\n    },\n    \"summary\": {\n      \"title\": \"<string>\",\n      \"icon\": \"<string>\",\n      \"columns\": 123,\n      \"hidden\": true,\n      \"keepTogether\": true,\n      \"startOnNewPage\": true,\n      \"content\": \"<string>\"\n    },\n    \"sections\": {\n      \"profiles\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"icon\": \"<string>\",\n            \"iconColor\": \"<string>\",\n            \"network\": \"<string>\",\n            \"username\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            }\n          }\n        ]\n      },\n      \"experience\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"company\": \"<string>\",\n            \"position\": \"<string>\",\n            \"location\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\",\n            \"roles\": [\n              {\n                \"id\": \"<string>\",\n                \"position\": \"<string>\",\n                \"period\": \"<string>\",\n                \"description\": \"<string>\"\n              }\n            ]\n          }\n        ]\n      },\n      \"education\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"school\": \"<string>\",\n            \"degree\": \"<string>\",\n            \"area\": \"<string>\",\n            \"grade\": \"<string>\",\n            \"location\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"projects\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"name\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"skills\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"icon\": \"<string>\",\n            \"iconColor\": \"<string>\",\n            \"name\": \"<string>\",\n            \"proficiency\": \"<string>\",\n            \"level\": 123,\n            \"keywords\": [\n              \"<string>\"\n            ]\n          }\n        ]\n      },\n      \"languages\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"language\": \"<string>\",\n            \"fluency\": \"<string>\",\n            \"level\": 123\n          }\n        ]\n      },\n      \"interests\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"icon\": \"<string>\",\n            \"iconColor\": \"<string>\",\n            \"name\": \"<string>\",\n            \"keywords\": [\n              \"<string>\"\n            ]\n          }\n        ]\n      },\n      \"awards\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"title\": \"<string>\",\n            \"awarder\": \"<string>\",\n            \"date\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"certifications\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"title\": \"<string>\",\n            \"issuer\": \"<string>\",\n            \"date\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"publications\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"title\": \"<string>\",\n            \"publisher\": \"<string>\",\n            \"date\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"volunteer\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"organization\": \"<string>\",\n            \"location\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"references\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"name\": \"<string>\",\n            \"position\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"phone\": \"<string>\",\n            \"description\": \"<string>\"\n          }\n        ]\n      }\n    },\n    \"customSections\": [\n      {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"id\": \"<string>\",\n        \"type\": \"cover-letter\",\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"recipient\": \"<string>\",\n            \"content\": \"<string>\"\n          }\n        ]\n      }\n    ],\n    \"metadata\": {\n      \"template\": \"azurill\",\n      \"layout\": {\n        \"sidebarWidth\": 123,\n        \"pages\": [\n          {\n            \"fullWidth\": true,\n            \"main\": [\n              \"<string>\"\n            ],\n            \"sidebar\": [\n              \"<string>\"\n            ]\n          }\n        ]\n      },\n      \"page\": {\n        \"gapX\": 123,\n        \"gapY\": 123,\n        \"marginX\": 123,\n        \"marginY\": 123,\n        \"format\": \"a4\",\n        \"locale\": \"<string>\",\n        \"hideLinkUnderline\": true,\n        \"hideIcons\": true,\n        \"hideSectionIcons\": true\n      },\n      \"design\": {\n        \"level\": {\n          \"icon\": \"<string>\",\n          \"type\": \"hidden\"\n        },\n        \"colors\": {\n          \"primary\": \"<string>\",\n          \"text\": \"<string>\",\n          \"background\": \"<string>\"\n        }\n      },\n      \"typography\": {\n        \"body\": {\n          \"fontFamily\": \"<string>\",\n          \"fontWeights\": [\n            \"100\"\n          ],\n          \"fontSize\": 123,\n          \"lineHeight\": 123\n        },\n        \"heading\": {\n          \"fontFamily\": \"<string>\",\n          \"fontWeights\": [\n            \"100\"\n          ],\n          \"fontSize\": 123,\n          \"lineHeight\": 123\n        }\n      },\n      \"notes\": \"<string>\",\n      \"styleRules\": [\n        \"<string>\"\n      ]\n    }\n  }\n}'"
+						"source": "curl --request POST \"https://rxresu.me/api/openapi/resumes/imports\" --header \"x-api-key: <api-key>\" --header \"Content-Type: application/json\" --data '{\n  \"data\": {\n    \"picture\": {\n      \"hidden\": true,\n      \"url\": \"<string>\",\n      \"size\": 123,\n      \"rotation\": 123,\n      \"aspectRatio\": 123,\n      \"borderRadius\": 123,\n      \"borderColor\": \"<string>\",\n      \"borderWidth\": 123,\n      \"shadowColor\": \"<string>\",\n      \"shadowWidth\": 123\n    },\n    \"basics\": {\n      \"name\": \"<string>\",\n      \"headline\": \"<string>\",\n      \"email\": \"<string>\",\n      \"phone\": \"<string>\",\n      \"location\": \"<string>\",\n      \"website\": {\n        \"url\": \"<string>\",\n        \"label\": \"<string>\"\n      },\n      \"customFields\": [\n        {\n          \"id\": \"<string>\",\n          \"icon\": \"<string>\",\n          \"text\": \"<string>\",\n          \"link\": \"<string>\"\n        }\n      ]\n    },\n    \"summary\": {\n      \"title\": \"<string>\",\n      \"icon\": \"<string>\",\n      \"columns\": 123,\n      \"hidden\": true,\n      \"keepTogether\": true,\n      \"startOnNewPage\": true,\n      \"content\": \"<string>\"\n    },\n    \"sections\": {\n      \"profiles\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"icon\": \"<string>\",\n            \"iconColor\": \"<string>\",\n            \"network\": \"<string>\",\n            \"username\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            }\n          }\n        ]\n      },\n      \"experience\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"company\": \"<string>\",\n            \"position\": \"<string>\",\n            \"location\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\",\n            \"roles\": [\n              {\n                \"id\": \"<string>\",\n                \"position\": \"<string>\",\n                \"period\": \"<string>\",\n                \"description\": \"<string>\"\n              }\n            ]\n          }\n        ]\n      },\n      \"education\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"school\": \"<string>\",\n            \"degree\": \"<string>\",\n            \"area\": \"<string>\",\n            \"grade\": \"<string>\",\n            \"location\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"projects\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"name\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"skills\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"icon\": \"<string>\",\n            \"iconColor\": \"<string>\",\n            \"name\": \"<string>\",\n            \"proficiency\": \"<string>\",\n            \"level\": 123,\n            \"keywords\": [\n              \"<string>\"\n            ]\n          }\n        ]\n      },\n      \"languages\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"language\": \"<string>\",\n            \"fluency\": \"<string>\",\n            \"level\": 123\n          }\n        ]\n      },\n      \"interests\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"icon\": \"<string>\",\n            \"iconColor\": \"<string>\",\n            \"name\": \"<string>\",\n            \"keywords\": [\n              \"<string>\"\n            ]\n          }\n        ]\n      },\n      \"awards\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"title\": \"<string>\",\n            \"awarder\": \"<string>\",\n            \"date\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"certifications\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"title\": \"<string>\",\n            \"issuer\": \"<string>\",\n            \"date\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"publications\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"title\": \"<string>\",\n            \"publisher\": \"<string>\",\n            \"date\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"volunteer\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"organization\": \"<string>\",\n            \"location\": \"<string>\",\n            \"period\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"description\": \"<string>\"\n          }\n        ]\n      },\n      \"references\": {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"name\": \"<string>\",\n            \"position\": \"<string>\",\n            \"website\": {\n              \"url\": \"<string>\",\n              \"label\": \"<string>\",\n              \"inlineLink\": true\n            },\n            \"phone\": \"<string>\",\n            \"description\": \"<string>\"\n          }\n        ]\n      }\n    },\n    \"customSections\": [\n      {\n        \"title\": \"<string>\",\n        \"icon\": \"<string>\",\n        \"columns\": 123,\n        \"hidden\": true,\n        \"keepTogether\": true,\n        \"startOnNewPage\": true,\n        \"id\": \"<string>\",\n        \"type\": \"cover-letter\",\n        \"items\": [\n          {\n            \"id\": \"<string>\",\n            \"hidden\": true,\n            \"recipient\": \"<string>\",\n            \"content\": \"<string>\"\n          }\n        ]\n      }\n    ],\n    \"metadata\": {\n      \"template\": \"college\",\n      \"layout\": {\n        \"sidebarWidth\": 123,\n        \"pages\": [\n          {\n            \"fullWidth\": true,\n            \"main\": [\n              \"<string>\"\n            ],\n            \"sidebar\": [\n              \"<string>\"\n            ]\n          }\n        ]\n      },\n      \"page\": {\n        \"gapX\": 123,\n        \"gapY\": 123,\n        \"marginX\": 123,\n        \"marginY\": 123,\n        \"format\": \"a4\",\n        \"locale\": \"<string>\",\n        \"hideLinkUnderline\": true,\n        \"hideIcons\": true,\n        \"hideSectionIcons\": true\n      },\n      \"design\": {\n        \"level\": {\n          \"icon\": \"<string>\",\n          \"type\": \"hidden\"\n        },\n        \"colors\": {\n          \"primary\": \"<string>\",\n          \"text\": \"<string>\",\n          \"background\": \"<string>\"\n        }\n      },\n      \"typography\": {\n        \"body\": {\n          \"fontFamily\": \"<string>\",\n          \"fontWeights\": [\n            \"100\"\n          ],\n          \"fontSize\": 123,\n          \"lineHeight\": 123\n        },\n        \"heading\": {\n          \"fontFamily\": \"<string>\",\n          \"fontWeights\": [\n            \"100\"\n          ],\n          \"fontSize\": 123,\n          \"lineHeight\": 123\n        }\n      },\n      \"notes\": \"<string>\",\n      \"styleRules\": [\n        \"<string>\"\n      ]\n    }\n  }\n}'"
 					}
 				]
 			}
@@ -159521,6 +160026,32 @@
 														"shadowWidth"
 													],
 													"description": "Configuration for photograph displayed on the resume"
+												},
+												"collegeInformation": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"id": {
+																"type": "string",
+																"minLength": 1
+															},
+															"label": {
+																"type": "string",
+																"maxLength": 80
+															},
+															"content": {
+																"type": "string",
+																"maxLength": 2000
+															}
+														},
+														"required": [
+															"id",
+															"label",
+															"content"
+														]
+													},
+													"description": "Editable prefix and content rows printed under the college template's other information heading"
 												},
 												"basics": {
 													"type": "object",
@@ -163328,6 +163859,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -164489,6 +165021,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -165335,6 +165868,7 @@
 														"properties": {
 															"template": {
 																"enum": [
+																	"college",
 																	"azurill",
 																	"bronzor",
 																	"chikorita",
@@ -166029,6 +166563,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -166646,7 +167181,7 @@
 					{
 						"lang": "bash",
 						"label": "cURL",
-						"source": "curl --request POST \"https://rxresu.me/api/openapi/cover-letters/imports\" --header \"x-api-key: <api-key>\" --header \"Content-Type: application/json\" --data '{\n  \"document\": {\n    \"name\": \"<string>\",\n    \"recipient\": \"<string>\",\n    \"content\": \"<string>\",\n    \"style\": {\n      \"basics\": {\n        \"name\": \"<string>\",\n        \"headline\": \"<string>\",\n        \"email\": \"<string>\",\n        \"phone\": \"<string>\",\n        \"location\": \"<string>\",\n        \"website\": {\n          \"url\": \"<string>\",\n          \"label\": \"<string>\"\n        },\n        \"customFields\": [\n          {\n            \"id\": \"<string>\",\n            \"icon\": \"<string>\",\n            \"text\": \"<string>\",\n            \"link\": \"<string>\"\n          }\n        ]\n      },\n      \"picture\": {\n        \"hidden\": true,\n        \"fit\": \"cover\",\n        \"url\": \"<string>\",\n        \"size\": 123,\n        \"rotation\": 123,\n        \"aspectRatio\": 123,\n        \"borderRadius\": 123,\n        \"borderColor\": \"<string>\",\n        \"borderWidth\": 123,\n        \"shadowColor\": \"<string>\",\n        \"shadowWidth\": 123\n      },\n      \"metadata\": {\n        \"template\": \"azurill\",\n        \"page\": {\n          \"gapX\": 123,\n          \"gapY\": 123,\n          \"marginX\": 123,\n          \"marginY\": 123,\n          \"format\": \"a4\",\n          \"locale\": \"<string>\",\n          \"hideLinkUnderline\": true,\n          \"hideIcons\": true,\n          \"hideSectionIcons\": true\n        },\n        \"design\": {\n          \"level\": {\n            \"icon\": \"<string>\",\n            \"type\": \"hidden\"\n          },\n          \"colors\": {\n            \"primary\": \"<string>\",\n            \"text\": \"<string>\",\n            \"background\": \"<string>\"\n          }\n        },\n        \"typography\": {\n          \"body\": {\n            \"fontFamily\": \"<string>\",\n            \"fontWeights\": [\n              \"100\"\n            ],\n            \"fontSize\": 123,\n            \"lineHeight\": 123\n          },\n          \"heading\": {\n            \"fontFamily\": \"<string>\",\n            \"fontWeights\": [\n              \"100\"\n            ],\n            \"fontSize\": 123,\n            \"lineHeight\": 123\n          }\n        },\n        \"styleRules\": [\n          \"<string>\"\n        ]\n      },\n      \"sectionId\": \"<string>\",\n      \"itemId\": \"<string>\"\n    },\n    \"format\": \"reactive-resume-cover-letter\",\n    \"version\": 1\n  }\n}'"
+						"source": "curl --request POST \"https://rxresu.me/api/openapi/cover-letters/imports\" --header \"x-api-key: <api-key>\" --header \"Content-Type: application/json\" --data '{\n  \"document\": {\n    \"name\": \"<string>\",\n    \"recipient\": \"<string>\",\n    \"content\": \"<string>\",\n    \"style\": {\n      \"basics\": {\n        \"name\": \"<string>\",\n        \"headline\": \"<string>\",\n        \"email\": \"<string>\",\n        \"phone\": \"<string>\",\n        \"location\": \"<string>\",\n        \"website\": {\n          \"url\": \"<string>\",\n          \"label\": \"<string>\"\n        },\n        \"customFields\": [\n          {\n            \"id\": \"<string>\",\n            \"icon\": \"<string>\",\n            \"text\": \"<string>\",\n            \"link\": \"<string>\"\n          }\n        ]\n      },\n      \"picture\": {\n        \"hidden\": true,\n        \"fit\": \"cover\",\n        \"url\": \"<string>\",\n        \"size\": 123,\n        \"rotation\": 123,\n        \"aspectRatio\": 123,\n        \"borderRadius\": 123,\n        \"borderColor\": \"<string>\",\n        \"borderWidth\": 123,\n        \"shadowColor\": \"<string>\",\n        \"shadowWidth\": 123\n      },\n      \"metadata\": {\n        \"template\": \"college\",\n        \"page\": {\n          \"gapX\": 123,\n          \"gapY\": 123,\n          \"marginX\": 123,\n          \"marginY\": 123,\n          \"format\": \"a4\",\n          \"locale\": \"<string>\",\n          \"hideLinkUnderline\": true,\n          \"hideIcons\": true,\n          \"hideSectionIcons\": true\n        },\n        \"design\": {\n          \"level\": {\n            \"icon\": \"<string>\",\n            \"type\": \"hidden\"\n          },\n          \"colors\": {\n            \"primary\": \"<string>\",\n            \"text\": \"<string>\",\n            \"background\": \"<string>\"\n          }\n        },\n        \"typography\": {\n          \"body\": {\n            \"fontFamily\": \"<string>\",\n            \"fontWeights\": [\n              \"100\"\n            ],\n            \"fontSize\": 123,\n            \"lineHeight\": 123\n          },\n          \"heading\": {\n            \"fontFamily\": \"<string>\",\n            \"fontWeights\": [\n              \"100\"\n            ],\n            \"fontSize\": 123,\n            \"lineHeight\": 123\n          }\n        },\n        \"styleRules\": [\n          \"<string>\"\n        ]\n      },\n      \"sectionId\": \"<string>\",\n      \"itemId\": \"<string>\"\n    },\n    \"format\": \"reactive-resume-cover-letter\",\n    \"version\": 1\n  }\n}'"
 					}
 				]
 			}
@@ -166909,6 +167444,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -167977,6 +168513,7 @@
 													"properties": {
 														"template": {
 															"enum": [
+																"college",
 																"azurill",
 																"bronzor",
 																"chikorita",
@@ -169143,6 +169680,32 @@
 																"shadowWidth"
 															],
 															"description": "Configuration for photograph displayed on the resume"
+														},
+														"collegeInformation": {
+															"type": "array",
+															"items": {
+																"type": "object",
+																"properties": {
+																	"id": {
+																		"type": "string",
+																		"minLength": 1
+																	},
+																	"label": {
+																		"type": "string",
+																		"maxLength": 80
+																	},
+																	"content": {
+																		"type": "string",
+																		"maxLength": 2000
+																	}
+																},
+																"required": [
+																	"id",
+																	"label",
+																	"content"
+																]
+															},
+															"description": "Editable prefix and content rows printed under the college template's other information heading"
 														},
 														"basics": {
 															"type": "object",
@@ -172950,6 +173513,7 @@
 															"properties": {
 																"template": {
 																	"enum": [
+																		"college",
 																		"azurill",
 																		"bronzor",
 																		"chikorita",
@@ -178301,6 +178865,32 @@
 											],
 											"description": "Configuration for photograph displayed on the resume"
 										},
+										"collegeInformation": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"minLength": 1
+													},
+													"label": {
+														"type": "string",
+														"maxLength": 80
+													},
+													"content": {
+														"type": "string",
+														"maxLength": 2000
+													}
+												},
+												"required": [
+													"id",
+													"label",
+													"content"
+												]
+											},
+											"description": "Editable prefix and content rows printed under the college template's other information heading"
+										},
 										"basics": {
 											"type": "object",
 											"properties": {
@@ -182107,6 +182697,7 @@
 											"properties": {
 												"template": {
 													"enum": [
+														"college",
 														"azurill",
 														"bronzor",
 														"chikorita",
@@ -182898,6 +183489,32 @@
 											],
 											"description": "Configuration for photograph displayed on the resume"
 										},
+										"collegeInformation": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"minLength": 1
+													},
+													"label": {
+														"type": "string",
+														"maxLength": 80
+													},
+													"content": {
+														"type": "string",
+														"maxLength": 2000
+													}
+												},
+												"required": [
+													"id",
+													"label",
+													"content"
+												]
+											},
+											"description": "Editable prefix and content rows printed under the college template's other information heading"
+										},
 										"basics": {
 											"type": "object",
 											"properties": {
@@ -186704,6 +187321,7 @@
 											"properties": {
 												"template": {
 													"enum": [
+														"college",
 														"azurill",
 														"bronzor",
 														"chikorita",
@@ -188402,6 +189020,32 @@
 							"shadowWidth"
 						],
 						"description": "Configuration for photograph displayed on the resume"
+					},
+					"collegeInformation": {
+						"description": "Editable prefix and content rows printed under the college template's other information heading",
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"minLength": 1
+								},
+								"label": {
+									"type": "string",
+									"maxLength": 80
+								},
+								"content": {
+									"type": "string",
+									"maxLength": 2000
+								}
+							},
+							"required": [
+								"id",
+								"label",
+								"content"
+							]
+						}
 					},
 					"basics": {
 						"type": "object",
@@ -192621,10 +193265,11 @@
 						"type": "object",
 						"properties": {
 							"template": {
-								"default": "onyx",
+								"default": "college",
 								"description": "The template to use for the resume. Determines the overall design and appearance of the resume.",
 								"type": "string",
 								"enum": [
+									"college",
 									"azurill",
 									"bronzor",
 									"chikorita",

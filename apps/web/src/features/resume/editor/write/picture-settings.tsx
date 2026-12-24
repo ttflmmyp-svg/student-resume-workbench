@@ -4,7 +4,7 @@ import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useMutation } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Cropper from "react-easy-crop";
 import { pictureSchema } from "@reactive-resume/schema/resume/data";
 import { Button } from "@reactive-resume/ui/components/button";
@@ -42,18 +42,27 @@ type PicturePreviewControlsProps = {
 	normalizedPictureUrl: string;
 	picture: PictureValues;
 	onAutoSave: () => void;
-	onSelectPicture: () => void;
+	onUploadPicture: (event: React.ChangeEvent<HTMLInputElement>) => void;
+	locked: boolean;
 };
 
-function PicturePreviewControls({ normalizedPictureUrl, picture, onSelectPicture }: PicturePreviewControlsProps) {
+function PicturePreviewControls({
+	normalizedPictureUrl,
+	picture,
+	onUploadPicture,
+	locked,
+}: PicturePreviewControlsProps) {
 	return (
 		<div className="flex flex-col gap-3">
-			<button
-				type="button"
-				onClick={onSelectPicture}
-				aria-label={t`Change photo`}
-				className="group/picture relative h-28 w-full cursor-pointer overflow-hidden rounded-md bg-sunken transition-colors hover:bg-sunken/50"
-			>
+			<div className="group/picture relative h-28 w-full overflow-hidden rounded-md bg-sunken transition-colors hover:bg-sunken/50">
+				<input
+					type="file"
+					accept="image/*"
+					disabled={locked}
+					aria-label={t`Change photo`}
+					className="absolute inset-0 z-20 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+					onChange={onUploadPicture}
+				/>
 				{normalizedPictureUrl && (
 					<img
 						alt=""
@@ -66,7 +75,7 @@ function PicturePreviewControls({ normalizedPictureUrl, picture, onSelectPicture
 				<div className="absolute inset-0 z-0 flex size-full items-center justify-center">
 					<Icon name="upload-simple" size={24} />
 				</div>
-			</button>
+			</div>
 		</div>
 	);
 }
@@ -587,7 +596,6 @@ function ColorWidthFields(props: ColorWidthFieldsProps) {
 type PictureSettingsProps = { locked: boolean };
 
 export function PictureSettings({ locked }: PictureSettingsProps) {
-	const fileInputRef = useRef<HTMLInputElement>(null);
 	const appOrigin = window.location.origin;
 
 	const [cropState, setCropState] = useState<CropState | null>(null);
@@ -614,11 +622,6 @@ export function PictureSettings({ locked }: PictureSettingsProps) {
 
 	const handleAutoSave = () => {
 		persist(form.state.values);
-	};
-
-	const onSelectPicture = () => {
-		if (!fileInputRef.current) return;
-		fileInputRef.current?.click();
 	};
 
 	const onDeletePicture = () => {
@@ -686,9 +689,6 @@ export function PictureSettings({ locked }: PictureSettingsProps) {
 					id: toastId,
 				});
 			},
-			onSettled: () => {
-				if (fileInputRef.current) fileInputRef.current.value = "";
-			},
 		});
 	};
 
@@ -727,19 +727,10 @@ export function PictureSettings({ locked }: PictureSettingsProps) {
 
 	const closeCropDialog = () => {
 		setCropState(null);
-		if (fileInputRef.current) fileInputRef.current.value = "";
 	};
 
 	return (
 		<div id="sidebar-picture" className="col-span-full flex items-center gap-3">
-			<input
-				ref={fileInputRef}
-				type="file"
-				accept="image/*"
-				aria-label={t`Upload photo`}
-				className="hidden"
-				onChange={onUploadPicture}
-			/>
 			{picture.url ? (
 				<img src={normalizedPictureUrl} alt="" className="size-10 shrink-0 rounded-md object-cover" />
 			) : (
@@ -764,9 +755,19 @@ export function PictureSettings({ locked }: PictureSettingsProps) {
 			/>
 
 			{!picture.url && (
-				<Button variant="secondary" size="sm" disabled={locked} onClick={onSelectPicture}>
-					<Trans>Add photo</Trans>
-				</Button>
+				<div className="relative shrink-0">
+					<Button type="button" variant="secondary" size="sm" disabled={locked} tabIndex={-1}>
+						<Trans>Add photo</Trans>
+					</Button>
+					<input
+						type="file"
+						accept="image/*"
+						disabled={locked}
+						aria-label={t`Upload photo`}
+						className="absolute inset-0 z-10 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+						onChange={onUploadPicture}
+					/>
+				</div>
 			)}
 			<Popover>
 				<PopoverTrigger
@@ -795,7 +796,8 @@ export function PictureSettings({ locked }: PictureSettingsProps) {
 							normalizedPictureUrl={normalizedPictureUrl}
 							picture={picture}
 							onAutoSave={handleAutoSave}
-							onSelectPicture={onSelectPicture}
+							onUploadPicture={onUploadPicture}
+							locked={locked}
 						/>
 
 						{picture.url && (
@@ -855,18 +857,18 @@ export function PictureSettings({ locked }: PictureSettingsProps) {
 					</form>
 				</PopoverContent>
 			</Popover>
+			<IconButton
+				icon={picture.hidden ? "eye-slash" : "eye"}
+				label={picture.hidden ? t`Show photo` : t`Hide photo`}
+				size="icon-sm"
+				disabled={locked}
+				onClick={() => {
+					form.setFieldValue("hidden", !picture.hidden);
+					handleAutoSave();
+				}}
+			/>
 			{picture.url && (
 				<>
-					<IconButton
-						icon={picture.hidden ? "eye-slash" : "eye"}
-						label={picture.hidden ? t`Show photo` : t`Hide photo`}
-						size="icon-sm"
-						disabled={locked}
-						onClick={() => {
-							form.setFieldValue("hidden", !picture.hidden);
-							handleAutoSave();
-						}}
-					/>
 					<IconButton icon="trash" label={t`Remove photo`} size="icon-sm" disabled={locked} onClick={onDeletePicture} />
 				</>
 			)}
