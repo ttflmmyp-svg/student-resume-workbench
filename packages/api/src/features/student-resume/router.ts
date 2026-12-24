@@ -83,17 +83,26 @@ export const studentResumeRouter = {
 			}),
 		)
 		.use(resumeMutationRateLimit)
-		.handler(({ context, input }) =>
-			resumeService.create({
+		.handler(({ context, input }) => {
+			const seen = new Set<string>();
+			for (const item of input.confirmed) {
+				const key = `${item.type}:${item.experienceId}`;
+				if (seen.has(key)) throw new ORPCError("BAD_REQUEST", { message: "同一经历的确认稿重复。" });
+				seen.add(key);
+				if (!input.context.experiences.some((entry) => entry.type === item.type && entry.id === item.experienceId)) {
+					throw new ORPCError("BAD_REQUEST", { message: "确认稿与本次选择的经历不匹配。" });
+				}
+			}
+			return resumeService.create({
 				userId: context.user.id,
 				name: input.name,
 				tags: [],
-				data: toStudentResumeData(input.profile, input.confirmed),
+				data: toStudentResumeData(input.profile, input.context.experiences, input.confirmed),
 				inTransaction: async (tx, resumeId) => {
 					await tx.insert(studentLayout).values({ resumeId, context: input.context });
 				},
-			}),
-		),
+			});
+		}),
 	layout: protectedProcedure
 		.route({ tags: ["Internal"] })
 		.input(z.object({ resumeId: z.string() }))
@@ -104,7 +113,8 @@ export const studentResumeRouter = {
 				.from(studentLayout)
 				.innerJoin(resume, eq(resume.id, studentLayout.resumeId))
 				.where(and(eq(resume.userId, context.user.id), eq(resume.id, input.resumeId)));
-			return row?.context ?? null;
+			if (!row) return null;
+			return { ...row.context, experiences: row.context.experiences.map(normalizeStudentExperience) };
 		}),
 	library: protectedProcedure
 		.route({ tags: ["Internal"] })
