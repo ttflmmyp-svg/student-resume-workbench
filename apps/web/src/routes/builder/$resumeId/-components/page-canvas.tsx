@@ -96,8 +96,13 @@ function ResumePageCanvas() {
 	const { canvasRef, fitScale, pageScale } = usePageScale(
 		format,
 		shifted ? SHEET_WIDTH : sideBySide ? ADD_PAGE_WIDTH + PAGE_GAP : 0,
-		sideBySide
-			? { pages: rendered.pageCount, gap: PAGE_GAP, pageHeight: PAGE_HEIGHT[format], chrome: CAPTION_HEIGHT }
+		sideBySide || (!isPhone && format !== "free-form")
+			? {
+					pages: sideBySide ? rendered.pageCount : 1,
+					gap: PAGE_GAP,
+					pageHeight: PAGE_HEIGHT[format],
+					chrome: CAPTION_HEIGHT,
+				}
 			: undefined,
 	);
 
@@ -295,17 +300,15 @@ function ResumePageCaption(props: ResumePageCaptionProps) {
 	}[format];
 	const page = i18n.number(pageNumber);
 	const pages = i18n.number(pageCount);
-	// The label spans the canvas (the container), so it stays centred over the page whatever the page's width.
-	const label = cn(
-		"mx-auto flex h-4 w-fit items-center justify-center gap-1.5 t-mono whitespace-nowrap text-ink-3",
-		!sideBySide && "absolute start-1/2 top-0 w-[100cqw] -translate-x-1/2 rtl:translate-x-1/2",
-	);
+	const label = "flex min-h-4 items-center justify-center gap-1.5 text-center t-mono text-ink-3";
 
 	// A continuation of an authored page that runs over: marked where it starts.
 	const spill = pageNumber > 1 && overflow?.spills.some((spill) => spill.pages.includes(pageNumber));
 
 	return (
-		<figcaption className={cn("relative mb-2.5 min-h-4", spill && "border-t-[1.5px] border-dashed border-warn")}>
+		<figcaption
+			className={cn("mb-2.5 min-h-4 [contain:inline-size]", spill && "border-t-[1.5px] border-dashed border-warn")}
+		>
 			{viewing ? null : previewTemplate ? (
 				<div className={label}>
 					<Trans>
@@ -341,13 +344,7 @@ function ResumePageCaption(props: ResumePageCaptionProps) {
 						</div>
 					)}
 					{pageNumber === 1 && (pendingOnPage > 0 || overflow) && (
-						<div
-							className={cn(
-								"flex flex-wrap items-center justify-center gap-2.5 text-center text-xs font-medium",
-								// Under the label, which is laid over the caption when the pages are stacked.
-								sideBySide ? "mt-2" : "pt-6",
-							)}
-						>
+						<div className="mt-2 flex flex-wrap items-center justify-center gap-2.5 text-center text-xs font-medium">
 							{pendingOnPage > 0 && (
 								<span className="text-accent-text">
 									<Plural

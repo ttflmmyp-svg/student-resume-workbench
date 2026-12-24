@@ -70,7 +70,7 @@ export function EditorFrame({
 	const { layout, assistantPlace } = editorLayout;
 
 	return (
-		<div className="grid h-svh grid-rows-[var(--editor-bar)_minmax(0,1fr)] overflow-hidden bg-bg">
+		<div className="grid h-svh min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[var(--editor-bar)_minmax(0,1fr)] overflow-hidden bg-bg">
 			<a
 				href="#main-content"
 				className="sr-only rounded-md bg-raised px-4 py-2 text-sm focus-visible:not-sr-only focus-visible:absolute focus-visible:inset-s-2 focus-visible:top-2 focus-visible:z-[100]"
