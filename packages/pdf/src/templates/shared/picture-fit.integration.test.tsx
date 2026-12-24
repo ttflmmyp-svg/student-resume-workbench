@@ -47,9 +47,9 @@ function markedImage(orientation: Orientation) {
 	context.fillRect(strip, height - strip, width - strip * 2, strip);
 	if (orientation === "landscape") {
 		context.fillStyle = "#ff8000";
-		context.fillRect(50, 0, 10, height);
+		context.fillRect(90, 0, 20, height);
 		context.fillStyle = "#008080";
-		context.fillRect(width - 60, 0, 10, height);
+		context.fillRect(width - 110, 0, 20, height);
 	}
 	if (orientation === "portrait") {
 		context.fillStyle = "#ff8000";
@@ -179,11 +179,11 @@ function expectedContainBounds(orientation: Orientation, frame: Bounds, borderWi
 
 describe("picture fit geometry (#2782)", () => {
 	// Every template draws the shared base picture style; Ditto is the only one that extends it.
-	it.each(["onyx", "ditto"] as const)("uses the picture aspect ratio for the frame in %s", async (template) => {
+	it.each(["onyx", "ditto"] as const)("uses a portrait frame for a saved landscape ratio in %s", async (template) => {
 		const page = await rasterPicture("landscape", "contain", template, 2);
 		const frame = requiredColorBounds(page, frameColor, "frame");
 		expect(Math.abs(frame.right - frame.left + 1 - 150)).toBeLessThanOrEqual(1);
-		expect(Math.abs(frame.bottom - frame.top + 1 - 75)).toBeLessThanOrEqual(1);
+		expect(Math.abs(frame.bottom - frame.top + 1 - 210)).toBeLessThanOrEqual(1);
 		const edges = Object.entries(marker).map(([name, color]) => requiredColorBounds(page, color, name));
 		expectSameCenter(mergedBounds(edges), frame);
 	});
