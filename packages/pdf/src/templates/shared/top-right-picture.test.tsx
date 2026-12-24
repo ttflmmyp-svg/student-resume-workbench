@@ -28,6 +28,7 @@ function fixture(template: Template, hidden: boolean) {
 	data.basics.email = "student@example.com";
 	data.picture.url = photoDataUri();
 	data.picture.hidden = hidden;
+	data.picture.aspectRatio = 1;
 	data.picture.borderWidth = 0;
 	data.picture.shadowWidth = 0;
 	data.picture.rotation = 0;
@@ -81,6 +82,22 @@ describe("top-right resume photo", () => {
 		expect(countImages(hidden)).toBe(0);
 	});
 
+	it.each(templateSchema.options)(
+		"renders a portrait placeholder in %s without an uploaded photo",
+		async (template) => {
+			const data = fixture(template, false);
+			data.picture.url = "";
+			data.picture.borderColor = "rgba(255, 0, 255, 1)";
+			data.picture.borderWidth = 2;
+			const page = await rasterTemplate(template, data);
+			const bounds = colorBounds(page);
+			expect(bounds).toBeDefined();
+			if (!bounds) return;
+			expect(Math.abs(bounds.right - (page.width - PAGE_MARGIN * PAGE_SCALE))).toBeLessThanOrEqual(3);
+			expect(Math.abs(bounds.bottom - bounds.top + 1 - (71 / (5 / 7)) * PAGE_SCALE)).toBeLessThanOrEqual(3);
+		},
+	);
+
 	it.each(templateSchema.options)("places the photo inside the top-right page margin in %s", async (template) => {
 		const page = await rasterTemplate(template);
 		const bounds = colorBounds(page);
@@ -93,28 +110,40 @@ describe("top-right resume photo", () => {
 		expect(Math.abs(bounds.bottom - bounds.top + 1 - (71 / (5 / 7)) * PAGE_SCALE)).toBeLessThanOrEqual(3);
 	});
 
-	it("keeps the Pikachu photo in the top-right corner with a left sidebar", async () => {
-		const data = fixture("pikachu", false);
-		data.metadata.layout.sidebarSide = "left";
-		data.metadata.layout.pages = [{ fullWidth: false, main: [], sidebar: ["skills"] }];
-		const page = await rasterTemplate("pikachu", data);
-		const bounds = colorBounds(page);
-		expect(bounds).toBeDefined();
-		if (!bounds) return;
-		expect(Math.abs(bounds.right - (page.width - PAGE_MARGIN * PAGE_SCALE))).toBeLessThanOrEqual(3);
-		expect(Math.abs(bounds.top - PAGE_MARGIN * PAGE_SCALE)).toBeLessThanOrEqual(3);
-	});
-
-	it("uses a portrait photo frame in College for resumes saved with a square ratio", async () => {
-		const data = fixture("college", false);
-		data.picture.aspectRatio = 1;
-		const bounds = colorBounds(await rasterTemplate("college", data));
-		expect(bounds).toBeDefined();
-		if (!bounds) return;
-		const width = bounds.right - bounds.left + 1;
-		const height = bounds.bottom - bounds.top + 1;
-		expect(Math.abs(width - 71 * PAGE_SCALE)).toBeLessThanOrEqual(3);
-		expect(Math.abs(height - (71 / (5 / 7)) * PAGE_SCALE)).toBeLessThanOrEqual(3);
-		expect(data.picture.aspectRatio).toBe(1);
+	describe.each(["left", "right"] as const)("with a %s sidebar", (sidebarSide) => {
+		it.each(templateSchema.options)("renders the portrait at the top right in %s", async (template) => {
+			const data = fixture(template, false);
+			data.metadata.layout.sidebarSide = sidebarSide;
+			data.metadata.layout.pages = [{ fullWidth: false, main: ["experience"], sidebar: ["skills"] }];
+			data.sections.experience.items.push({
+				id: "experience",
+				hidden: false,
+				company: "Sample company",
+				position: "Research assistant",
+				location: "",
+				period: "",
+				website: { url: "", label: "", inlineLink: false },
+				roles: [],
+				description: "",
+			});
+			data.sections.skills.items.push({
+				id: "skill",
+				hidden: false,
+				name: "Research",
+				icon: "",
+				iconColor: "",
+				proficiency: "Advanced",
+				level: 4,
+				keywords: ["Interviews"],
+			});
+			const page = await rasterTemplate(template, data);
+			const bounds = colorBounds(page);
+			expect(bounds).toBeDefined();
+			if (!bounds) return;
+			expect(Math.abs(bounds.right - (page.width - PAGE_MARGIN * PAGE_SCALE))).toBeLessThanOrEqual(3);
+			const expectedTop = FULL_BLEED_HEADER_TEMPLATES.has(template) ? 0 : PAGE_MARGIN * PAGE_SCALE;
+			expect(Math.abs(bounds.top - expectedTop)).toBeLessThanOrEqual(3);
+			expect(Math.abs(bounds.bottom - bounds.top + 1 - (71 / (5 / 7)) * PAGE_SCALE)).toBeLessThanOrEqual(3);
+		});
 	});
 });

@@ -48,10 +48,10 @@ export const ResumeDocument = ({ data, template, renderOptions }: ResumeDocument
 	const resumeData = useMemo(
 		() => ({
 			...data,
-			picture: template === "college" ? { ...data.picture, aspectRatio: RESUME_ID_PHOTO_ASPECT_RATIO } : data.picture,
+			picture: { ...data.picture, aspectRatio: RESUME_ID_PHOTO_ASPECT_RATIO },
 			metadata: { ...data.metadata, typography },
 		}),
-		[data, template, typography],
+		[data, typography],
 	);
 	const pageSize = getTemplatePageSize(resumeData.metadata.page.format);
 	const pageMinHeightStyle = getTemplatePageMinHeightStyle(resumeData.metadata.page.format);
