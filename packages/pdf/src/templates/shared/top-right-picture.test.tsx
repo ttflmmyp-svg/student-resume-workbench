@@ -104,4 +104,17 @@ describe("top-right resume photo", () => {
 		expect(Math.abs(bounds.right - (page.width - PAGE_MARGIN * PAGE_SCALE))).toBeLessThanOrEqual(3);
 		expect(Math.abs(bounds.top - PAGE_MARGIN * PAGE_SCALE)).toBeLessThanOrEqual(3);
 	});
+
+	it("uses a portrait photo frame in College for resumes saved with a square ratio", async () => {
+		const data = fixture("college", false);
+		data.picture.aspectRatio = 1;
+		const bounds = colorBounds(await rasterTemplate("college", data));
+		expect(bounds).toBeDefined();
+		if (!bounds) return;
+		const width = bounds.right - bounds.left + 1;
+		const height = bounds.bottom - bounds.top + 1;
+		expect(Math.abs(width - 71 * PAGE_SCALE)).toBeLessThanOrEqual(3);
+		expect(Math.abs(height - (71 / (5 / 7)) * PAGE_SCALE)).toBeLessThanOrEqual(3);
+		expect(data.picture.aspectRatio).toBe(1);
+	});
 });

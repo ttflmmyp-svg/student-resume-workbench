@@ -6,7 +6,7 @@ import { Trans } from "@lingui/react/macro";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import Cropper from "react-easy-crop";
-import { pictureSchema } from "@reactive-resume/schema/resume/data";
+import { pictureSchema, RESUME_ID_PHOTO_ASPECT_RATIO } from "@reactive-resume/schema/resume/data";
 import { Button } from "@reactive-resume/ui/components/button";
 import { ButtonGroup } from "@reactive-resume/ui/components/button-group";
 import {
@@ -114,7 +114,11 @@ function PictureFitField({ form, onAutoSave }: PictureFieldProps) {
 	);
 }
 
-function PictureGeometryFields({ form, onAutoSave }: PictureFieldProps) {
+function PictureGeometryFields({
+	form,
+	onAutoSave,
+	fixedAspectRatio,
+}: PictureFieldProps & { fixedAspectRatio: boolean }) {
 	return (
 		<>
 			<form.Field name="size">
@@ -150,80 +154,82 @@ function PictureGeometryFields({ form, onAutoSave }: PictureFieldProps) {
 				)}
 			</form.Field>
 
-			<form.Field name="aspectRatio">
-				{(field) => (
-					<FormItem hasError={field.state.meta.isTouched && field.state.meta.errors.length > 0}>
-						<FormLabel>
-							<Trans>Aspect ratio</Trans>
-						</FormLabel>
-						<div className="flex items-center gap-x-2">
-							<InputGroup>
-								<FormControl
-									render={
-										<NumberInput
-											name={field.name}
-											value={field.state.value}
-											min={0.5}
-											max={2.5}
-											step={0.1}
-											onBlur={field.handleBlur}
-											onValueChange={(value) => {
-												field.handleChange(value);
-												onAutoSave();
-											}}
-										/>
-									}
-								/>
-							</InputGroup>
+			{!fixedAspectRatio && (
+				<form.Field name="aspectRatio">
+					{(field) => (
+						<FormItem hasError={field.state.meta.isTouched && field.state.meta.errors.length > 0}>
+							<FormLabel>
+								<Trans>Aspect ratio</Trans>
+							</FormLabel>
+							<div className="flex items-center gap-x-2">
+								<InputGroup>
+									<FormControl
+										render={
+											<NumberInput
+												name={field.name}
+												value={field.state.value}
+												min={0.5}
+												max={2.5}
+												step={0.1}
+												onBlur={field.handleBlur}
+												onValueChange={(value) => {
+													field.handleChange(value);
+													onAutoSave();
+												}}
+											/>
+										}
+									/>
+								</InputGroup>
 
-							<ButtonGroup className="shrink-0">
-								<Button
-									size="icon"
-									variant="secondary"
-									title={t({
-										comment: "Preset button for setting picture aspect ratio to square",
-										message: "Square",
-									})}
-									onClick={() => {
-										field.handleChange(1);
-										onAutoSave();
-									}}
-								>
-									<div className="aspect-square min-h-3 min-w-3 border border-accent" />
-								</Button>
-								<Button
-									size="icon"
-									variant="secondary"
-									title={t({
-										comment: "Preset button for setting picture aspect ratio to landscape orientation",
-										message: "Landscape",
-									})}
-									onClick={() => {
-										field.handleChange(1.5);
-										onAutoSave();
-									}}
-								>
-									<div className="aspect-1.5/1 min-h-3 min-w-3 border border-accent" />
-								</Button>
-								<Button
-									size="icon"
-									variant="secondary"
-									title={t({
-										comment: "Preset button for setting picture aspect ratio to portrait orientation",
-										message: "Portrait",
-									})}
-									onClick={() => {
-										field.handleChange(0.5);
-										onAutoSave();
-									}}
-								>
-									<div className="aspect-1/1.5 min-h-3 min-w-3 border border-accent" />
-								</Button>
-							</ButtonGroup>
-						</div>
-					</FormItem>
-				)}
-			</form.Field>
+								<ButtonGroup className="shrink-0">
+									<Button
+										size="icon"
+										variant="secondary"
+										title={t({
+											comment: "Preset button for setting picture aspect ratio to square",
+											message: "Square",
+										})}
+										onClick={() => {
+											field.handleChange(1);
+											onAutoSave();
+										}}
+									>
+										<div className="aspect-square min-h-3 min-w-3 border border-accent" />
+									</Button>
+									<Button
+										size="icon"
+										variant="secondary"
+										title={t({
+											comment: "Preset button for setting picture aspect ratio to landscape orientation",
+											message: "Landscape",
+										})}
+										onClick={() => {
+											field.handleChange(1.5);
+											onAutoSave();
+										}}
+									>
+										<div className="aspect-1.5/1 min-h-3 min-w-3 border border-accent" />
+									</Button>
+									<Button
+										size="icon"
+										variant="secondary"
+										title={t({
+											comment: "Preset button for setting picture aspect ratio to portrait orientation",
+											message: "Portrait",
+										})}
+										onClick={() => {
+											field.handleChange(0.5);
+											onAutoSave();
+										}}
+									>
+										<div className="aspect-1/1.5 min-h-3 min-w-3 border border-accent" />
+									</Button>
+								</ButtonGroup>
+							</div>
+						</FormItem>
+					)}
+				</form.Field>
+			)}
 
 			<form.Field name="borderRadius">
 				{(field) => (
@@ -602,6 +608,7 @@ export function PictureSettings({ locked }: PictureSettingsProps) {
 
 	const resumeId = useCurrentBuilderResumeSelector((resume) => resume.id);
 	const picture = useCurrentBuilderResumeSelector((resume) => resume.data.picture);
+	const fixedAspectRatio = useCurrentBuilderResumeSelector((resume) => resume.data.metadata.template === "college");
 	const normalizedPictureUrl = normalizePictureUrl(picture.url, appOrigin);
 	const generation = getAccountGeneration();
 	const current = () => {
@@ -749,7 +756,7 @@ export function PictureSettings({ locked }: PictureSettingsProps) {
 			</p>
 			<PictureCropDialog
 				cropState={cropState}
-				aspect={Number(form.state.values.aspectRatio) || 1}
+				aspect={fixedAspectRatio ? RESUME_ID_PHOTO_ASPECT_RATIO : Number(form.state.values.aspectRatio) || 1}
 				onClose={closeCropDialog}
 				onUpload={uploadPictureFile}
 			/>
@@ -804,7 +811,7 @@ export function PictureSettings({ locked }: PictureSettingsProps) {
 							<>
 								<div className="grid grid-cols-2 gap-3">
 									<PictureFitField form={form} onAutoSave={handleAutoSave} />
-									<PictureGeometryFields form={form} onAutoSave={handleAutoSave} />
+									<PictureGeometryFields form={form} onAutoSave={handleAutoSave} fixedAspectRatio={fixedAspectRatio} />
 
 									<ColorWidthFields
 										form={form}

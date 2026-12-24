@@ -4,6 +4,7 @@ import type { Template } from "@reactive-resume/schema/templates";
 import type { Locale } from "@reactive-resume/utils/locale";
 import type { ComponentType } from "react";
 import { useMemo } from "react";
+import { RESUME_ID_PHOTO_ASPECT_RATIO } from "@reactive-resume/schema/resume/data";
 import { Document } from "#react-pdf-renderer";
 import { RenderProvider } from "./context";
 import { resolvePdfFonts, resumeContentScripts } from "./hooks/use-register-fonts";
@@ -44,7 +45,14 @@ export const ResumeDocument = ({ data, template, renderOptions }: ResumeDocument
 	// `resolvePdfFonts` widens `fontFamily` to `string | string[]` for CJK
 	// fallback (#2986); the cast carries that wider runtime value through
 	// `ResumeData` without changing the public schema.
-	const resumeData = useMemo(() => ({ ...data, metadata: { ...data.metadata, typography } }), [data, typography]);
+	const resumeData = useMemo(
+		() => ({
+			...data,
+			picture: template === "college" ? { ...data.picture, aspectRatio: RESUME_ID_PHOTO_ASPECT_RATIO } : data.picture,
+			metadata: { ...data.metadata, typography },
+		}),
+		[data, template, typography],
+	);
 	const pageSize = getTemplatePageSize(resumeData.metadata.page.format);
 	const pageMinHeightStyle = getTemplatePageMinHeightStyle(resumeData.metadata.page.format);
 	const headerResumeData = useMemo(
