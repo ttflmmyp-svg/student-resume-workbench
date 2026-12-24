@@ -102,18 +102,28 @@ export const studentProfileSchema = z.object({
 	educationPeriod: z.string().max(200),
 });
 
-export const confirmedExperienceSchema = z.object({
-	experienceId: experienceSchema.shape.id,
-	title: experienceSchema.shape.title,
-	role: experienceSchema.shape.role,
-	period: experienceSchema.shape.period,
-	bullets: refinementSchema.shape.bullets,
-});
+export const confirmedExperienceSchema = z.discriminatedUnion("type", [
+	z.object({
+		type: z.literal("project"),
+		experienceId: experienceSchema.shape.id,
+		bullets: refinementSchema.shape.bullets,
+	}),
+	z.object({
+		type: z.literal("campus"),
+		experienceId: experienceSchema.shape.id,
+		bullets: refinementSchema.shape.bullets,
+	}),
+	z.object({
+		type: z.literal("skill"),
+		experienceId: experienceSchema.shape.id,
+		refinedText: z.string().trim().min(1).max(6_000),
+	}),
+]);
 
 export const studentLayoutSchema = z.object({
 	target: z.string().max(12_000),
 	sample: z.boolean(),
-	experiences: z.array(experienceSchema).min(1).max(100),
+	experiences: z.array(studentExperienceSchema).min(1).max(100),
 });
 export type StudentLayout = z.infer<typeof studentLayoutSchema>;
 
