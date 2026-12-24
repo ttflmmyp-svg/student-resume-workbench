@@ -211,7 +211,7 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 									name: documentName.trim(),
 									context: {
 										target: draft.target,
-										experiences: chosen.filter((entry) => entry.type === "project" || entry.type === "campus"),
+										experiences: chosen,
 										sample: sampleMode,
 									},
 									profile: draft.profile,
