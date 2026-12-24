@@ -62,10 +62,8 @@ function colorBounds(page: Awaited<ReturnType<typeof rasterizePdf>>[number]) {
 	};
 }
 
-async function rasterTemplate(template: Template) {
-	const element = createElement(ResumeDocument, { data: fixture(template, false), template }) as unknown as Parameters<
-		typeof renderToBuffer
-	>[0];
+async function rasterTemplate(template: Template, data = fixture(template, false)) {
+	const element = createElement(ResumeDocument, { data, template }) as unknown as Parameters<typeof renderToBuffer>[0];
 	let bytes: Uint8Array = new Uint8Array();
 	await act(async () => {
 		bytes = new Uint8Array(await renderToBuffer(element));
@@ -93,5 +91,17 @@ describe("top-right resume photo", () => {
 		expect(Math.abs(bounds.top - expectedTop)).toBeLessThanOrEqual(3);
 		expect(Math.abs(bounds.right - bounds.left + 1 - 71 * PAGE_SCALE)).toBeLessThanOrEqual(3);
 		expect(Math.abs(bounds.bottom - bounds.top + 1 - (71 / (5 / 7)) * PAGE_SCALE)).toBeLessThanOrEqual(3);
+	});
+
+	it("keeps the Pikachu photo in the top-right corner with a left sidebar", async () => {
+		const data = fixture("pikachu", false);
+		data.metadata.layout.sidebarSide = "left";
+		data.metadata.layout.pages = [{ fullWidth: false, main: [], sidebar: ["skills"] }];
+		const page = await rasterTemplate("pikachu", data);
+		const bounds = colorBounds(page);
+		expect(bounds).toBeDefined();
+		if (!bounds) return;
+		expect(Math.abs(bounds.right - (page.width - PAGE_MARGIN * PAGE_SCALE))).toBeLessThanOrEqual(3);
+		expect(Math.abs(bounds.top - PAGE_MARGIN * PAGE_SCALE)).toBeLessThanOrEqual(3);
 	});
 });

@@ -2,9 +2,11 @@ import type { TextItem } from "pdfjs-dist/types/src/display/api";
 import { describe, expect, it, vi } from "vite-plus/test";
 import * as forme from "@formepdf/core";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { act } from "react";
+import { act, createElement } from "react";
 import { sampleResumeData } from "@reactive-resume/schema/resume/sample";
+import { ResumeDocument } from "../../document";
 import { renderResume } from "../../forme/render";
+import { type RenderedNode, pdf } from "../../forme/testing";
 
 vi.mock("../../forme/fonts", () => ({ loadFonts: async () => ({ fonts: [], warnings: [], missing: [] }) }));
 
@@ -51,6 +53,27 @@ async function render(data = fixture()) {
 }
 
 describe("College recommended template", () => {
+	it("renders other information as a peer heading without a skills section", async () => {
+		const data = fixture();
+		data.metadata.layout.pages = [{ fullWidth: true, main: ["education", "experience"], sidebar: [] }];
+		data.metadata.stylesheet = { mode: "semantic", source: { languageVersion: 1, text: "@version 1;" } };
+		data.collegeInformation = [{ id: "role", label: "学生职务", content: "社团干事" }];
+		const { document } = (await act(() => pdf(createElement(ResumeDocument, { data, template: "college" })))).container;
+		const titles = new Set(["教育背景", "实践经历", "其他信息"]);
+		const headings: { title: string; style: unknown }[] = [];
+		function collectHeadings(node: RenderedNode | null) {
+			if (!node || "value" in node) return;
+			const child = node.children[0];
+			if (node.type === "TEXT" && child && "value" in child && titles.has(child.value)) {
+				headings.push({ title: child.value, style: node.style });
+			}
+			node.children.forEach(collectHeadings);
+		}
+		collectHeadings(document);
+		expect(headings.map(({ title }) => title)).toEqual([...titles]);
+		expect(headings[2]?.style).toEqual(headings[0]?.style);
+	});
+
 	it("centers the identity and keeps entry titles, roles and dates on one line", async () => {
 		const data = fixture();
 		const pages = await render(data);

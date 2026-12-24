@@ -111,7 +111,9 @@ function CollegeInformation({
 				data-resume-node={nodeKey}
 				style={composeStyles(styles.section, resolved.style)}
 			>
-				<Heading style={composeStyles(styles.sectionHeading)}>其他信息</Heading>
+				<Heading bindSemanticNode={false} style={composeStyles(styles.sectionHeading)}>
+					其他信息
+				</Heading>
 				<View style={styles.informationList}>
 					{information.map((item) => (
 						<Text key={item.id} bindSemanticNode={false}>
