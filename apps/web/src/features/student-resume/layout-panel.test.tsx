@@ -53,7 +53,7 @@ vi.mock("@/libs/orpc/client", () => ({
 }));
 
 it("disables refinement and ordering controls while the resume is locked", () => {
-	const experience = studentResumeSample.experiences.at(0);
+	const experience = studentResumeSample.experiences.find((entry) => entry.type === "project");
 	expect(experience).toBeDefined();
 	if (!experience) return;
 
@@ -70,13 +70,22 @@ it("disables refinement and ordering controls while the resume is locked", () =>
 });
 
 it.each(["project", "legacy"] as const)("updates a %s project in its existing section", (mode) => {
-	const source = studentResumeSample.experiences[0];
+	const source = studentResumeSample.experiences.find((entry) => entry.type === "project");
 	if (!source) throw new Error("Missing sample project");
 	const project = { ...source, type: "project" as const };
-	const data =
-		mode === "legacy"
-			? toStudentResumeData(studentResumeSample.profile, [{ ...source, experienceId: source.id, bullets: [] }])
-			: toStudentResumeData(studentResumeSample.profile, [project], []);
+	const data = toStudentResumeData(studentResumeSample.profile, mode === "legacy" ? [] : [project], []);
+	if (mode === "legacy")
+		data.sections.experience.items.push({
+			id: source.id,
+			hidden: false,
+			company: source.title,
+			position: source.role,
+			period: source.period,
+			location: "",
+			website: { url: "", label: "", inlineLink: false },
+			description: "",
+			roles: [],
+		});
 	mocks.data = data;
 	mocks.locked = false;
 	mocks.refinement = { questions: [], bullets: [{ text: "更新正文", sourceQuotes: [source.source] }] };
@@ -89,7 +98,7 @@ it.each(["project", "legacy"] as const)("updates a %s project in its existing se
 });
 
 it("keeps a campus entry intact when its same-id project is removed and added back", () => {
-	const source = studentResumeSample.experiences[0];
+	const source = studentResumeSample.experiences.find((entry) => entry.type === "project");
 	if (!source) throw new Error("Missing sample project");
 	const project = { ...source, type: "project" as const };
 	const campus = { ...source, type: "campus" as const, title: "迎新活动", organization: "学生会" };
@@ -107,4 +116,19 @@ it("keeps a campus entry intact when its same-id project is removed and added ba
 	fireEvent.click(screen.getByText("确认加入简历"));
 	expect(data.sections.projects.items[0]?.description).toContain("项目正文");
 	expect(data.sections.experience.items[0]?.description).toBe("");
+});
+
+it("lists all four categories and opens refinement only for projects and campus experiences", () => {
+	const experiences = studentResumeSample.experiences;
+	mocks.data = toStudentResumeData(studentResumeSample.profile, experiences, []);
+	mocks.refinement = null;
+	render(<LayoutSelection resumeId="four" context={{ target: "", sample: true, experiences }} />);
+	expect(screen.getAllByRole("option")).toHaveLength(experiences.length);
+	fireEvent.change(screen.getByLabelText("已选经历"), { target: { value: "education:education" } });
+	expect(screen.queryByText("生成草稿")).toBeNull();
+	fireEvent.change(screen.getByLabelText("已选经历"), { target: { value: "skill:skill-excel" } });
+	expect(screen.queryByText("生成草稿")).toBeNull();
+	expect(screen.getByText("在其他信息中编辑技能内容。")).toBeTruthy();
+	fireEvent.change(screen.getByLabelText("已选经历"), { target: { value: "campus:campus-event" } });
+	expect(screen.getByText("生成草稿")).toBeTruthy();
 });

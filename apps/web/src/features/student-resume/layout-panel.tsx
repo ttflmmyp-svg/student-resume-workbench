@@ -5,10 +5,7 @@ import z from "zod";
 import {
 	confirmedDescription,
 	studentResumeSample,
-	toStudentCampusItem,
 	toStudentExperienceItem,
-	toStudentProjectItem,
-	type Experience,
 	type SourceExperience,
 	type StudentExperience,
 	type StudentLayout,
@@ -37,13 +34,11 @@ export function StudentLayoutPanel({ resumeId }: { resumeId: string }) {
 	return layout.data ? <LayoutSelection key={resumeId} resumeId={resumeId} context={layout.data} /> : null;
 }
 
-type LayoutContext = Omit<StudentLayout, "experiences"> & { experiences: (Experience | StudentExperience)[] };
-type EditableExperience = Experience | SourceExperience;
 type Section = "experience" | "projects";
-const entryKey = (entry: EditableExperience) => ("type" in entry ? entry.type : "legacy") + ":" + entry.id;
+const entryKey = (entry: StudentExperience) => entry.type + ":" + entry.id;
 
-function entrySection(entry: EditableExperience, sections: ResumeData["sections"], context: LayoutContext): Section {
-	if (!("type" in entry) || entry.type === "campus") return "experience";
+function entrySection(entry: SourceExperience, sections: ResumeData["sections"], context: StudentLayout): Section {
+	if (entry.type === "campus") return "experience";
 	if (sections.projects.items.some((item) => item.id === entry.id)) return "projects";
 	if (context.experiences.some((item) => "type" in item && item.type === "campus" && item.id === entry.id)) {
 		return "projects";
@@ -52,12 +47,12 @@ function entrySection(entry: EditableExperience, sections: ResumeData["sections"
 	return sections.experience.items.some((item) => item.id === entry.id) ? "experience" : "projects";
 }
 
-export function LayoutSelection({ resumeId, context }: { resumeId: string; context: LayoutContext }) {
+export function LayoutSelection({ resumeId, context }: { resumeId: string; context: StudentLayout }) {
 	const experiences = context.experiences.filter(
-		(entry): entry is EditableExperience => !("type" in entry) || entry.type === "project" || entry.type === "campus",
+		(entry): entry is SourceExperience => entry.type === "project" || entry.type === "campus",
 	);
 	const [activeId, setActiveId] = useState<string>();
-	const current = experiences.find((entry) => entryKey(entry) === activeId) ?? experiences[0];
+	const current = context.experiences.find((entry) => entryKey(entry) === activeId) ?? context.experiences[0];
 	const sections = useResumeData()?.sections;
 	const locked = useIsResumeLocked();
 	const update = useUpdateResumeData();
@@ -96,18 +91,31 @@ export function LayoutSelection({ resumeId, context }: { resumeId: string; conte
 					value={entryKey(current)}
 					onChange={(event) => setActiveId(event.target.value)}
 				>
-					{placed.map(({ entry, section }) => (
+					{context.experiences.map((entry) => (
 						<option key={entryKey(entry)} value={entryKey(entry)}>
-							{entry.title}
-							{confirmed.some((item) => item.section === section && item.id === entry.id) ? "（已加入）" : ""}
+							{entry.type === "education"
+								? entry.school || "教育背景"
+								: entry.type === "skill"
+									? entry.name
+									: entry.title}
+							{placed.some(
+								(row) =>
+									row.entry === entry && confirmed.some((item) => item.section === row.section && item.id === entry.id),
+							)
+								? "（已加入）"
+								: ""}
 						</option>
 					))}
 				</select>
 			</label>
-			{current && (
+			{current.type === "project" || current.type === "campus" ? (
 				<fieldset disabled={locked}>
 					<LayoutEditor key={entryKey(current)} resumeId={resumeId} experience={current} context={context} />
 				</fieldset>
+			) : (
+				<p className="text-sm text-ink-2">
+					{current.type === "education" ? "在教育背景中编辑这条记录。" : "在其他信息中编辑技能内容。"}
+				</p>
 			)}
 			{confirmed.length > 0 && (
 				<ol aria-label="简历经历顺序" className="space-y-2">
@@ -158,8 +166,8 @@ function LayoutEditor({
 	context,
 }: {
 	resumeId: string;
-	experience: EditableExperience;
-	context: LayoutContext;
+	experience: SourceExperience;
+	context: StudentLayout;
 }) {
 	const update = useUpdateResumeData();
 	const sections = useResumeData()?.sections;
@@ -167,10 +175,7 @@ function LayoutEditor({
 		(entry) => entry.id === experience.id,
 	);
 	const saved = useSessionDraft<Edit>(
-		layoutEditKey(
-			resumeId,
-			"type" in experience && experience.type === "campus" ? entryKey(experience) : experience.id,
-		),
+		layoutEditKey(resumeId, experience.type === "campus" ? entryKey(experience) : experience.id),
 		emptyEdit,
 		(value) => editSchema.safeParse(value).data,
 	);
@@ -191,35 +196,24 @@ function LayoutEditor({
 				},
 			});
 		} else {
-			const input = "role" in experience ? experience : { ...experience, role: "" };
-			refine.mutate({ experience: input, target: context.target, answers: saved.value.answers });
+			refine.mutate({ experience, target: context.target, answers: saved.value.answers });
 		}
 	}
 	function confirm() {
 		const bullets = saved.value.refinement?.bullets.filter((bullet) => bullet.text.trim());
 		if (!bullets?.length) return;
+		const next = toStudentExperienceItem(experience, { type: experience.type, experienceId: experience.id, bullets });
+		if (next.type === "skill") return;
 		update((draft) => {
 			const section = entrySection(experience, draft.sections, context);
 			const existing = draft.sections[section].items.find((item) => item.id === experience.id);
 			if (existing) {
 				existing.description =
-					section === "projects" && "type" in experience && experience.type === "project"
-						? toStudentProjectItem(experience, bullets).description
-						: confirmedDescription(bullets);
-			} else if ("type" in experience && experience.type === "project") {
-				draft.sections.projects.items.push(toStudentProjectItem(experience, bullets));
-			} else if ("type" in experience) {
-				draft.sections.experience.items.push(toStudentCampusItem(experience, bullets));
+					section === "experience" && next.type === "project" ? confirmedDescription(bullets) : next.item.description;
+			} else if (next.type === "project") {
+				draft.sections.projects.items.push(next.item);
 			} else {
-				draft.sections.experience.items.push(
-					toStudentExperienceItem({
-						experienceId: experience.id,
-						title: experience.title,
-						role: experience.role,
-						period: experience.period,
-						bullets,
-					}),
-				);
+				draft.sections.experience.items.push(next.item);
 			}
 		});
 		saved.reset();

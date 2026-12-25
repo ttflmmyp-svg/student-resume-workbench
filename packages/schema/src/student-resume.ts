@@ -102,18 +102,28 @@ export const studentProfileSchema = z.object({
 	educationPeriod: z.string().max(200),
 });
 
-export const confirmedExperienceSchema = z.object({
-	experienceId: experienceSchema.shape.id,
-	title: experienceSchema.shape.title,
-	role: experienceSchema.shape.role,
-	period: experienceSchema.shape.period,
-	bullets: refinementSchema.shape.bullets,
-});
+export const confirmedExperienceSchema = z.discriminatedUnion("type", [
+	z.object({
+		type: z.literal("project"),
+		experienceId: experienceSchema.shape.id,
+		bullets: refinementSchema.shape.bullets,
+	}),
+	z.object({
+		type: z.literal("campus"),
+		experienceId: experienceSchema.shape.id,
+		bullets: refinementSchema.shape.bullets,
+	}),
+	z.object({
+		type: z.literal("skill"),
+		experienceId: experienceSchema.shape.id,
+		refinedText: z.string().trim().min(1).max(6_000),
+	}),
+]);
 
 export const studentLayoutSchema = z.object({
 	target: z.string().max(12_000),
 	sample: z.boolean(),
-	experiences: z.array(experienceSchema).min(1).max(100),
+	experiences: z.array(studentExperienceSchema).min(1).max(100),
 });
 export type StudentLayout = z.infer<typeof studentLayoutSchema>;
 
@@ -129,10 +139,6 @@ export type ExperienceRecommendation = z.infer<typeof experienceRecommendationSc
 export type Refinement = z.infer<typeof refinementSchema>;
 export type StudentProfile = z.infer<typeof studentProfileSchema>;
 export type ConfirmedExperience = z.infer<typeof confirmedExperienceSchema>;
-
-export type StudentConfirmation =
-	| { type: "project" | "campus"; experienceId: string; bullets: Refinement["bullets"] }
-	| { type: "skill"; experienceId: string; refinedText: string };
 
 const emptyWebsite = () => ({ url: "", label: "", inlineLink: false });
 
@@ -155,7 +161,7 @@ export function toStudentProjectItem(project: ProjectExperience, bullets: Refine
 
 export function toStudentCampusItem(entry: CampusExperience, bullets: Refinement["bullets"]) {
 	const organization = entry.organization.trim();
-	return toStudentExperienceItem({
+	return toLegacyStudentExperienceItem({
 		experienceId: entry.id,
 		title: organization || entry.title,
 		role: organization ? entry.title : "",
@@ -164,16 +170,10 @@ export function toStudentCampusItem(entry: CampusExperience, bullets: Refinement
 	});
 }
 
-export function toStudentResumeData(profile: StudentProfile, confirmed: ConfirmedExperience[]): ResumeData;
 export function toStudentResumeData(
 	profile: StudentProfile,
 	selected: StudentExperience[],
-	confirmed: StudentConfirmation[],
-): ResumeData;
-export function toStudentResumeData(
-	profile: StudentProfile,
-	selected: StudentExperience[] | ConfirmedExperience[],
-	confirmed?: StudentConfirmation[],
+	confirmed: ConfirmedExperience[],
 ): ResumeData {
 	const data = structuredClone(defaultResumeData);
 	data.basics.name = profile.name.trim();
@@ -181,11 +181,9 @@ export function toStudentResumeData(
 	data.basics.phone = profile.phone.trim();
 	data.metadata.page.locale = "zh-CN";
 	data.metadata.design.colors.primary = "rgba(32, 67, 52, 1)";
-	data.metadata.layout.pages = [{ fullWidth: true, main: ["education", "experience"], sidebar: [] }];
 	data.sections.education.title = "教育背景";
 	data.sections.experience.title = "实践经历";
-	const records = confirmed ? (selected as StudentExperience[]) : [];
-	const education = records.filter((record) => record.type === "education");
+	const education = selected.filter((record) => record.type === "education");
 	const rows: NonNullable<ResumeData["collegeInformation"]> = [];
 
 	for (const entry of education) {
@@ -222,20 +220,40 @@ export function toStudentResumeData(
 		];
 	}
 
-	if (!confirmed) {
-		data.sections.experience.items = (selected as ConfirmedExperience[]).map(toStudentExperienceItem);
-		return data;
-	}
-
 	data.metadata.layout.pages = [
 		{ fullWidth: true, main: ["education", "experience", "projects", "skills"], sidebar: [] },
 	];
 	data.sections.projects.title = "项目经历";
 	data.sections.skills.title = "其他信息";
-	for (const entry of records) {
+	for (const entry of selected) {
 		if (entry.type === "education") continue;
 		const copy = confirmed.find((item) => item.type === entry.type && item.experienceId === entry.id);
-		if (entry.type === "skill") {
+		const result = toStudentExperienceItem(entry, copy);
+		switch (result.type) {
+			case "project":
+				data.sections.projects.items.push(result.item);
+				break;
+			case "campus":
+				data.sections.experience.items.push(result.item);
+				break;
+			case "skill":
+				rows.push(...result.items);
+				break;
+		}
+	}
+	data.collegeInformation = rows;
+	return data;
+}
+
+export function toStudentExperienceItem(entry: SourceExperience | SkillExperience, confirmation?: ConfirmedExperience) {
+	const copy = confirmation?.type === entry.type && confirmation.experienceId === entry.id ? confirmation : undefined;
+	switch (entry.type) {
+		case "project":
+			return { type: entry.type, item: toStudentProjectItem(entry, copy?.type === "project" ? copy.bullets : []) };
+		case "campus":
+			return { type: entry.type, item: toStudentCampusItem(entry, copy?.type === "campus" ? copy.bullets : []) };
+		case "skill": {
+			const rows: NonNullable<ResumeData["collegeInformation"]> = [];
 			const content =
 				(copy?.type === "skill" && copy.refinedText.trim()) ||
 				[entry.name.trim(), entry.level.trim()].filter(Boolean).join(" · ");
@@ -250,17 +268,18 @@ export function toStudentResumeData(
 				});
 				start = end;
 			}
-			continue;
+			return { type: entry.type, items: rows };
 		}
-		const bullets = copy && "bullets" in copy ? copy.bullets : [];
-		if (entry.type === "project") data.sections.projects.items.push(toStudentProjectItem(entry, bullets));
-		else data.sections.experience.items.push(toStudentCampusItem(entry, bullets));
 	}
-	data.collegeInformation = rows;
-	return data;
 }
 
-export function toStudentExperienceItem(entry: ConfirmedExperience) {
+function toLegacyStudentExperienceItem(entry: {
+	experienceId: string;
+	title: string;
+	role: string;
+	period: string;
+	bullets: Refinement["bullets"];
+}) {
 	return {
 		id: entry.experienceId,
 		hidden: false,
@@ -276,7 +295,7 @@ export function toStudentExperienceItem(entry: ConfirmedExperience) {
 
 export const studentResumeSample: {
 	profile: StudentProfile;
-	experiences: Experience[];
+	experiences: StudentExperience[];
 	target: string;
 	recommendations: ExperienceRecommendation[];
 	refinements: Record<string, Refinement>;
@@ -292,6 +311,7 @@ export const studentResumeSample: {
 	},
 	experiences: [
 		{
+			type: "project",
 			id: "course-research",
 			title: "新能源汽车行业课程报告",
 			role: "课程小组成员",
@@ -302,6 +322,7 @@ export const studentResumeSample: {
 			deliverable: "提供数据表和两张图，供小组撰写课程报告。",
 		},
 		{
+			type: "project",
 			id: "competition",
 			title: "校园消费调查比赛",
 			role: "数据整理成员",
@@ -312,13 +333,33 @@ export const studentResumeSample: {
 			deliverable: "把按年级汇总的透视表交给队友用于撰写结论。",
 		},
 		{
+			type: "campus",
 			id: "campus-event",
 			title: "社团迎新活动",
-			role: "现场志愿者",
+			organization: "示例社团",
 			period: "2026.09",
 			source: "社团迎新的总流程由负责人定。我负责签到和现场引导，将当天的签到表交给负责人核对。",
 			contribution: "负责签到和引导。",
 			deliverable: "向负责人交付当天签到表。",
+		},
+		{
+			type: "education",
+			id: "education",
+			school: "示例大学",
+			major: "经济学",
+			degree: "本科",
+			period: "2024.09 至今",
+			coreCourses: "宏观经济学、统计学",
+			academicScore: "GPA 3.6/4.0",
+			honors: "校一等奖学金",
+		},
+		{
+			type: "skill",
+			id: "skill-excel",
+			name: "Excel",
+			level: "熟练",
+			source: "我会用 Excel 做数据透视表，之前做课程报告用过。",
+			refinedText: "熟练使用 Excel 数据透视表处理课程报告数据。",
 		},
 	],
 	target: "行业研究助理",
