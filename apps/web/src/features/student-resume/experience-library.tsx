@@ -139,6 +139,7 @@ export function ExperienceLibrary({
 	useEffect(() => () => dictationRef.current?.cancel(), []);
 
 	function switchTab(key: SectionKey) {
+		if (key !== activeTab) setEditingId(null);
 		const isSource = key === "project" || key === "campus";
 		const currentType = draft.candidates[0]?.type;
 		if (isSource && currentType && currentType !== key) {
@@ -219,10 +220,11 @@ export function ExperienceLibrary({
 	/** Deletes an entry by id (local for sample mode, server otherwise). */
 	async function removeEntry(id: string) {
 		if (onRemove) {
-			await onRemove([id]);
+			if (!(await onRemove([id]))) return;
 		} else {
 			change({ experiences: draft.experiences.filter((entry) => entry.id !== id) });
 		}
+		if (id === editingId) setEditingId(null);
 	}
 
 	function startDictation() {
