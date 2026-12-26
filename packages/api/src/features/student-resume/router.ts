@@ -1,6 +1,6 @@
 import type { AiAction } from "@reactive-resume/schema/ai-usage";
 import { ORPCError } from "@orpc/server";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import z from "zod";
 import { db } from "@reactive-resume/db/client";
 import { resume, studentExperience, studentExperienceBatch, studentLayout } from "@reactive-resume/db/schema";
@@ -135,6 +135,32 @@ export const studentResumeRouter = {
 				.insert(studentExperience)
 				.values(input.map((data) => ({ userId: context.user.id, id: data.id, data })))
 				.onConflictDoNothing();
+		}),
+	updateExperiences: protectedProcedure
+		.route({ tags: ["Internal"] })
+		.input(z.array(studentExperienceSchema).min(1).max(100))
+		.output(z.object({ updated: z.number().int().nonnegative() }))
+		.handler(async ({ context, input }) => {
+			const updated = await db
+				.insert(studentExperience)
+				.values(input.map((data) => ({ userId: context.user.id, id: data.id, data })))
+				.onConflictDoUpdate({
+					target: [studentExperience.userId, studentExperience.id],
+					set: { data: sql`excluded.data` },
+				})
+				.returning({ id: studentExperience.id });
+			return { updated: updated.length };
+		}),
+	deleteExperiences: protectedProcedure
+		.route({ tags: ["Internal"] })
+		.input(z.object({ ids: z.array(z.string().trim().min(1).max(120)).min(1).max(100) }))
+		.output(z.object({ deleted: z.number().int().nonnegative() }))
+		.handler(async ({ context, input }) => {
+			const deleted = await db
+				.delete(studentExperience)
+				.where(and(eq(studentExperience.userId, context.user.id), inArray(studentExperience.id, input.ids)))
+				.returning({ id: studentExperience.id });
+			return { deleted: deleted.length };
 		}),
 	saveBatch: protectedProcedure
 		.route({ tags: ["Internal"] })
