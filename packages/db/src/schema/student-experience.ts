@@ -1,4 +1,4 @@
-import type { Experience, StudentLayout } from "@reactive-resume/schema/student-resume";
+import type { StudentExperience, StudentLayout } from "@reactive-resume/schema/student-resume";
 import * as pg from "drizzle-orm/pg-core";
 import { user } from "./auth";
 import { resume } from "./resume";
@@ -12,7 +12,7 @@ export const studentExperience = pg.pgTable(
 			.references(() => user.id, { onDelete: "cascade" }),
 		id: pg.text("id").notNull(),
 		batchId: pg.text("batch_id"),
-		data: pg.jsonb("data").notNull().$type<Experience>(),
+		data: pg.jsonb("data").notNull().$type<StudentExperience>(),
 		createdAt: pg.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 	},
 	(table) => [pg.primaryKey({ columns: [table.userId, table.id] })],

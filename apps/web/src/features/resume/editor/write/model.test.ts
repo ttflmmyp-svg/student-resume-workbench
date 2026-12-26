@@ -33,6 +33,12 @@ const withEntries = (data: ResumeData, ...types: ("experience" | "education" | "
 	}
 };
 
+it("shows the other information editor for a college resume with no skills entries", () => {
+	const data = resume();
+	data.collegeInformation = [{ id: "skill", label: "工作技能", content: "Excel" }];
+	expect(getOutlineRows(data).map((row) => row.id)).toEqual(["skills"]);
+});
+
 describe("createEntry", () => {
 	it.each(CUSTOM_SECTION_TYPES)("makes a %s entry the schema accepts", (type) => {
 		const entry = createEntry(type);

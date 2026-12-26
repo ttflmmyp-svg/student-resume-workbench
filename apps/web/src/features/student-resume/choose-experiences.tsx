@@ -1,7 +1,8 @@
 import type { WorkbenchDraft } from "./draft";
-import type { Experience } from "@reactive-resume/schema/student-resume";
+import type { StudentExperience } from "@reactive-resume/schema/student-resume";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Textarea } from "@reactive-resume/ui/components/textarea";
+import { entryName } from "./field-guides";
 
 type ChangeDraft = (patch: Partial<WorkbenchDraft>) => void;
 
@@ -16,7 +17,7 @@ export function ChooseExperiences({
 	change: ChangeDraft;
 	recommending: boolean;
 	onRecommend: () => void;
-	onChoose: (experience: Experience) => void;
+	onChoose: (experience: StudentExperience) => void;
 }) {
 	const reasons = new Map(draft.recommendations.map((item) => [item.experienceId, item.reason]));
 	const recommended = draft.recommendations.flatMap((item) =>
@@ -60,7 +61,7 @@ export function ChooseExperiences({
 							<div className="min-w-0 flex-1 basis-40">
 								<p className="text-sm font-medium break-words">
 									<span className="text-ink-3">{index + 1}. </span>
-									{item.title}
+									{entryName(item)}
 								</p>
 								{reasons.get(item.id) && <p className="pt-1 text-sm break-words text-ink-3">{reasons.get(item.id)}</p>}
 							</div>
@@ -69,7 +70,7 @@ export function ChooseExperiences({
 								size="sm"
 								disabled={recommending}
 								aria-pressed={draft.selectedIds.includes(item.id)}
-								aria-label={`选择：${item.title}`}
+								aria-label={`选择：${entryName(item)}`}
 								onClick={() => onChoose(item)}
 							>
 								{draft.selectedIds.includes(item.id) ? "已选择" : "选择"}

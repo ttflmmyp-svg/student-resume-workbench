@@ -25,7 +25,8 @@ export async function authorizeAiRequest(
 	const studentResumeAction =
 		operation === "studentResume.recommend" ||
 		operation === "studentResume.refine" ||
-		operation === "studentResume.splitExperiences";
+		operation === "studentResume.splitExperiences" ||
+		operation === "studentResume.refineSkill";
 	if (
 		!scheduled &&
 		!test &&
@@ -143,7 +144,9 @@ export async function authorizeAiRequest(
 								? t`Shares the target role, the selected experience with its source text, personal contribution and deliverable, plus your optional answers. Your profile and contact details are excluded. Review every draft against its cited source before accepting.`
 								: operation === "studentResume.splitExperiences"
 									? t`Shares only the text you are splitting. Your profile, contact details and other experiences are excluded. The AI returns editable experience candidates.`
-									: null;
+									: operation === "studentResume.refineSkill"
+										? t`Shares the target role, the selected skill record and your answers. Your profile and contact details are excluded.`
+										: null;
 		const data =
 			reviewData ??
 			(webOnly

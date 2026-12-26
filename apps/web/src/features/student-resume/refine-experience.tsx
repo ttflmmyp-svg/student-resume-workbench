@@ -14,7 +14,7 @@ export function RefineExperience({
 }: {
 	draft: Pick<WorkbenchDraft, "answers" | "refinement">;
 	change: (patch: Partial<Pick<WorkbenchDraft, "answers" | "refinement">>) => void;
-	experience: Experience;
+	experience: Pick<Experience, "title" | "source">;
 	refining: boolean;
 	onRefine: () => void;
 	onConfirm: () => void;

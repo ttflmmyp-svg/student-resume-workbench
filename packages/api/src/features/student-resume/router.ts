@@ -11,8 +11,11 @@ import {
 	toStudentResumeData,
 	experienceBatchSchema,
 	experienceRecommendationSchema,
-	experienceSchema,
+	normalizeStudentExperience,
 	refinementSchema,
+	skillExperienceSchema,
+	sourceExperienceSchema,
+	studentExperienceSchema,
 } from "@reactive-resume/schema/student-resume";
 import { protectedProcedure } from "../../context";
 import { aiRequestRateLimit, resumeMutationRateLimit } from "../../middleware/rate-limit";
@@ -23,7 +26,7 @@ import { generateJson } from "../ai/generate-json";
 import { getModel } from "../ai/service";
 import { createAiUsage } from "../ai/usage";
 import { resumeService } from "../resume/service";
-import { recommendPrompt } from "./recommend-prompt";
+import { recommendPrompt, refineSkillPrompt, refineSkillResponseSchema } from "./recommend-prompt";
 import { refinePrompt } from "./refine-prompt";
 import { splitPrompt, splitExperiencesResponseSchema } from "./split-prompt";
 
@@ -80,17 +83,26 @@ export const studentResumeRouter = {
 			}),
 		)
 		.use(resumeMutationRateLimit)
-		.handler(({ context, input }) =>
-			resumeService.create({
+		.handler(({ context, input }) => {
+			const seen = new Set<string>();
+			for (const item of input.confirmed) {
+				const key = `${item.type}:${item.experienceId}`;
+				if (seen.has(key)) throw new ORPCError("BAD_REQUEST", { message: "同一经历的确认稿重复。" });
+				seen.add(key);
+				if (!input.context.experiences.some((entry) => entry.type === item.type && entry.id === item.experienceId)) {
+					throw new ORPCError("BAD_REQUEST", { message: "确认稿与本次选择的经历不匹配。" });
+				}
+			}
+			return resumeService.create({
 				userId: context.user.id,
 				name: input.name,
 				tags: [],
-				data: toStudentResumeData(input.profile, input.confirmed),
+				data: toStudentResumeData(input.profile, input.context.experiences, input.confirmed),
 				inTransaction: async (tx, resumeId) => {
 					await tx.insert(studentLayout).values({ resumeId, context: input.context });
 				},
-			}),
-		),
+			});
+		}),
 	layout: protectedProcedure
 		.route({ tags: ["Internal"] })
 		.input(z.object({ resumeId: z.string() }))
@@ -101,22 +113,23 @@ export const studentResumeRouter = {
 				.from(studentLayout)
 				.innerJoin(resume, eq(resume.id, studentLayout.resumeId))
 				.where(and(eq(resume.userId, context.user.id), eq(resume.id, input.resumeId)));
-			return row?.context ?? null;
+			if (!row) return null;
+			return { ...row.context, experiences: row.context.experiences.map(normalizeStudentExperience) };
 		}),
 	library: protectedProcedure
 		.route({ tags: ["Internal"] })
-		.output(z.array(experienceSchema))
+		.output(z.array(studentExperienceSchema))
 		.handler(async ({ context }) => {
 			const rows = await db
 				.select({ data: studentExperience.data })
 				.from(studentExperience)
 				.where(eq(studentExperience.userId, context.user.id))
 				.orderBy(asc(studentExperience.createdAt), asc(studentExperience.id));
-			return rows.map((row) => row.data);
+			return rows.map((row) => normalizeStudentExperience(row.data));
 		}),
 	addExperiences: protectedProcedure
 		.route({ tags: ["Internal"] })
-		.input(z.array(experienceSchema).min(1).max(100))
+		.input(z.array(studentExperienceSchema).min(1).max(100))
 		.handler(async ({ context, input }) => {
 			await db
 				.insert(studentExperience)
@@ -125,7 +138,7 @@ export const studentResumeRouter = {
 		}),
 	saveBatch: protectedProcedure
 		.route({ tags: ["Internal"] })
-		.input(z.object({ batch: experienceBatchSchema, experiences: z.array(experienceSchema).min(1).max(100) }))
+		.input(z.object({ batch: experienceBatchSchema, experiences: z.array(studentExperienceSchema).min(1).max(100) }))
 		.output(z.object({ saved: z.number().int().nonnegative() }))
 		.handler(async ({ context, input }) => {
 			await db
@@ -146,7 +159,7 @@ export const studentResumeRouter = {
 		.input(
 			z.object({
 				target: targetSchema.min(1),
-				experiences: z.array(experienceSchema).min(1).max(30),
+				experiences: z.array(sourceExperienceSchema).min(1).max(30),
 			}),
 		)
 		.use(aiRequestRateLimit)
@@ -167,7 +180,7 @@ export const studentResumeRouter = {
 		}),
 	refine: protectedProcedure
 		.route({ tags: ["Internal"] })
-		.input(z.object({ target: targetSchema, experience: experienceSchema, answers: z.string().max(6_000) }))
+		.input(z.object({ target: targetSchema, experience: sourceExperienceSchema, answers: z.string().max(6_000) }))
 		.use(aiRequestRateLimit)
 		.output(refinementSchema)
 		.handler(async ({ context, input, signal }) => {
@@ -187,9 +200,28 @@ export const studentResumeRouter = {
 			}
 			return { questions: response.questions, bullets };
 		}),
+	refineSkill: protectedProcedure
+		.route({ tags: ["Internal"] })
+		.input(z.object({ target: targetSchema, experience: skillExperienceSchema, answers: z.string().max(6_000) }))
+		.use(aiRequestRateLimit)
+		.output(refineSkillResponseSchema)
+		.handler(async ({ context, input, signal }) => {
+			const response = await generateForStudent(
+				context.user.id,
+				"improve",
+				refineSkillPrompt,
+				input,
+				refineSkillResponseSchema,
+				signal,
+			);
+			if (!response.refinedText.trim()) {
+				throw new ORPCError("BAD_GATEWAY", { message: "模型没有提供可用的技能文案。补充原话后重试。" });
+			}
+			return { refinedText: response.refinedText };
+		}),
 	splitExperiences: protectedProcedure
 		.route({ tags: ["Internal"] })
-		.input(z.object({ text: z.string().trim().min(1).max(6_000) }))
+		.input(z.object({ text: z.string().trim().min(1).max(6_000), type: z.enum(["project", "campus"]) }))
 		.use(aiRequestRateLimit)
 		.output(splitExperiencesResponseSchema)
 		.handler(async ({ context, input, signal }) => {
@@ -201,7 +233,9 @@ export const studentResumeRouter = {
 				splitExperiencesResponseSchema,
 				signal,
 			);
-			const experiences = response.experiences.filter((item) => input.text.includes(item.source));
+			const experiences = response.experiences.filter(
+				(item) => item.type === input.type && input.text.includes(item.source),
+			);
 			if (!experiences.length) {
 				throw new ORPCError("BAD_GATEWAY", { message: "模型没有提供可核对的拆分。调整文字后重试，或改用本地拆分。" });
 			}

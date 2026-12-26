@@ -1,7 +1,11 @@
 // @vitest-environment happy-dom
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vite-plus/test";
-import { studentResumeSample } from "@reactive-resume/schema/student-resume";
+import {
+	studentResumeSample,
+	type ProjectExperience,
+	type SourceExperience,
+} from "@reactive-resume/schema/student-resume";
 import { ChooseExperiences } from "./choose-experiences";
 import { emptyDraft, sampleDraft } from "./draft";
 import { ExperienceLibrary } from "./experience-library";
@@ -11,24 +15,34 @@ it("passes the shared sample from entry to selection and requires explicit confi
 	const change = vi.fn();
 	const choose = vi.fn();
 	const confirm = vi.fn();
-	const { rerender } = render(
-		<ExperienceLibrary draft={sampleDraft} change={change} sample onContinue={vi.fn()} />,
-	);
+	const { rerender } = render(<ExperienceLibrary draft={sampleDraft} change={change} sample onContinue={vi.fn()} />);
 	fireEvent.click(screen.getByText("载入三段样例"));
 	expect(change).toHaveBeenCalledWith(expect.objectContaining({ experiences: studentResumeSample.experiences }));
-	const draft = { ...sampleDraft, ...change.mock.calls[0]![0], recommendations: studentResumeSample.recommendations };
+	const draft = { ...sampleDraft, ...change.mock.calls[0]?.[0], recommendations: studentResumeSample.recommendations };
 	rerender(
 		<ChooseExperiences draft={draft} change={change} recommending={false} onChoose={choose} onRecommend={vi.fn()} />,
 	);
-	const entry = studentResumeSample.experiences[0]!;
+	const entry = studentResumeSample.experiences.find(
+		(entry): entry is SourceExperience => entry.type === "project" || entry.type === "campus",
+	);
+	if (!entry) throw new Error("sample has no source experience");
 	fireEvent.click(screen.getByLabelText("选择：" + entry.title));
 	expect(choose).toHaveBeenCalledWith(entry);
-	const refinement = studentResumeSample.refinements[entry.id]!;
+	const refinement = studentResumeSample.refinements[entry.id];
+	if (!refinement) throw new Error("sample has no refinement for " + entry.id);
 	rerender(
-		<RefineExperience experience={entry} draft={{ answers: "", refinement }} change={change}
-			refining={false} onRefine={vi.fn()} onConfirm={confirm} />,
+		<RefineExperience
+			experience={entry}
+			draft={{ answers: "", refinement }}
+			change={change}
+			refining={false}
+			onRefine={vi.fn()}
+			onConfirm={confirm}
+		/>,
 	);
-	expect(screen.getByDisplayValue(refinement.bullets[0]!.text)).toBeInTheDocument();
+	const firstBullet = refinement.bullets[0];
+	if (!firstBullet) throw new Error("refinement has no bullets");
+	expect(screen.getByDisplayValue(firstBullet.text)).toBeInTheDocument();
 	expect(confirm).not.toHaveBeenCalled();
 	fireEvent.click(screen.getByText("确认加入简历"));
 	expect(confirm).toHaveBeenCalledOnce();
@@ -37,16 +51,29 @@ it("passes the shared sample from entry to selection and requires explicit confi
 it("keeps the same batch item id when a personal save fails and is retried", async () => {
 	const change = vi.fn();
 	const save = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
-	const draft = { ...emptyDraft, addingExperience: true, experienceInput: studentResumeSample.experiences[0]! };
+	const project = studentResumeSample.experiences.find((entry): entry is ProjectExperience => entry.type === "project");
+	if (!project) throw new Error("sample has no project experience");
+	const experienceInput = {
+		title: project.title,
+		role: project.role,
+		period: project.period,
+		source: project.source,
+		contribution: project.contribution,
+		deliverable: project.deliverable,
+	};
+	const draft = { ...emptyDraft, addingExperience: true, experienceInput };
 	const { container } = render(
 		<ExperienceLibrary draft={draft} change={change} sample={false} onSave={save} onContinue={vi.fn()} />,
 	);
-	const form = container.querySelector("form")!;
+	const form = container.querySelector("form");
+	if (!form) throw new Error("no form found");
 	fireEvent.submit(form);
 	await waitFor(() => expect(save).toHaveBeenCalledOnce());
 	expect(change).not.toHaveBeenCalled();
 	fireEvent.submit(form);
 	await waitFor(() => expect(change).toHaveBeenCalledOnce());
-	expect(save.mock.calls[0]![0]).toEqual([expect.objectContaining({ source: draft.experienceInput.source, id: expect.any(String) })]);
+	expect(save.mock.calls[0]?.[0]).toEqual([
+		expect.objectContaining({ source: draft.experienceInput.source, id: expect.any(String) }),
+	]);
 	expect(save.mock.calls[1]).toEqual(save.mock.calls[0]);
 });
