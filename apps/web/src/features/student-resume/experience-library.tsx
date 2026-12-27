@@ -102,6 +102,8 @@ export function ExperienceLibrary({
 	onContinue,
 	onSave,
 	onSaveBatch,
+	onUpdate,
+	onRemove,
 	saving,
 }: {
 	draft: WorkbenchDraft;
@@ -110,9 +112,12 @@ export function ExperienceLibrary({
 	onContinue: () => void;
 	onSave?: ((experiences: StudentExperience[]) => Promise<boolean>) | undefined;
 	onSaveBatch?: ((batch: ExperienceBatch, experiences: StudentExperience[]) => Promise<number | null>) | undefined;
+	onUpdate?: ((experiences: StudentExperience[]) => Promise<boolean>) | undefined;
+	onRemove?: ((ids: string[]) => Promise<boolean>) | undefined;
 	saving?: boolean;
 }) {
 	const [activeTab, setActiveTab] = useState<SectionKey>("project");
+	const [editingId, setEditingId] = useState<string | null>(null);
 
 	const pendingId = useRef<string | null>(null);
 	const [mergeSelection, setMergeSelection] = useState<string[]>([]);
@@ -134,6 +139,7 @@ export function ExperienceLibrary({
 	useEffect(() => () => dictationRef.current?.cancel(), []);
 
 	function switchTab(key: SectionKey) {
+		if (key !== activeTab) setEditingId(null);
 		const isSource = key === "project" || key === "campus";
 		const currentType = draft.candidates[0]?.type;
 		if (isSource && currentType && currentType !== key) {
@@ -153,6 +159,72 @@ export function ExperienceLibrary({
 			recommendations: [],
 		});
 		return true;
+	}
+
+	/** Saves an entry as an update when editing, otherwise as a new entry. */
+	async function saveOrUpdate(entry: StudentExperience, reset: Partial<WorkbenchDraft>) {
+		if (editingId) {
+			if (onUpdate && !(await onUpdate([entry]))) return false;
+			pendingId.current = null;
+			setEditingId(null);
+			change({ ...reset, recommendations: [] });
+			return true;
+		}
+		return saveEntry(entry, reset);
+	}
+
+	/** Loads an existing entry into the matching tab's form for editing. */
+	function startEdit(experience: StudentExperience) {
+		setActiveTab(experience.type);
+		setEditingId(experience.id);
+		if (experience.type === "education") {
+			change({
+				educationInput: {
+					school: experience.school,
+					major: experience.major,
+					degree: experience.degree,
+					period: experience.period,
+					coreCourses: experience.coreCourses,
+					academicScore: experience.academicScore,
+					honors: experience.honors,
+				},
+			});
+		} else if (experience.type === "project") {
+			change({
+				experienceInput: {
+					title: experience.title,
+					role: experience.role,
+					period: experience.period,
+					source: experience.source,
+					contribution: experience.contribution,
+					deliverable: experience.deliverable,
+				},
+			});
+		} else if (experience.type === "campus") {
+			change({
+				campusInput: {
+					title: experience.title,
+					organization: experience.organization,
+					period: experience.period,
+					source: experience.source,
+					contribution: experience.contribution,
+					deliverable: experience.deliverable,
+				},
+			});
+		} else {
+			change({ skillInput: { name: experience.name, level: experience.level, source: experience.source } });
+			setSkillRefinedText(experience.refinedText);
+		}
+	}
+
+	/** Deletes an entry by id (local for sample mode, server otherwise). */
+	async function removeEntry(id: string) {
+		if (onRemove) {
+			if (!(await onRemove([id]))) return;
+		} else {
+			change({ experiences: draft.experiences.filter((entry) => entry.id !== id) });
+		}
+		if (id === editingId) setEditingId(null);
 	}
 
 	function startDictation() {
@@ -201,11 +273,11 @@ export function ExperienceLibrary({
 		const entry: ProjectExperience = {
 			...input,
 			type: "project",
-			id: (pendingId.current ??= crypto.randomUUID()),
+			id: editingId ?? (pendingId.current ??= crypto.randomUUID()),
 			title: input.title.trim(),
 			source: input.source.trim(),
 		};
-		await saveEntry(entry, {
+		await saveOrUpdate(entry, {
 			experienceInput: { title: "", role: "", period: "", source: "", contribution: "", deliverable: "" },
 		});
 	}
@@ -217,11 +289,11 @@ export function ExperienceLibrary({
 		const entry: CampusExperience = {
 			...input,
 			type: "campus",
-			id: (pendingId.current ??= crypto.randomUUID()),
+			id: editingId ?? (pendingId.current ??= crypto.randomUUID()),
 			title: input.title.trim(),
 			source: input.source.trim(),
 		};
-		await saveEntry(entry, {
+		await saveOrUpdate(entry, {
 			campusInput: { title: "", organization: "", period: "", source: "", contribution: "", deliverable: "" },
 		});
 	}
@@ -233,10 +305,10 @@ export function ExperienceLibrary({
 		const entry: EducationExperience = {
 			...input,
 			type: "education",
-			id: (pendingId.current ??= crypto.randomUUID()),
+			id: editingId ?? (pendingId.current ??= crypto.randomUUID()),
 			school: input.school.trim(),
 		};
-		await saveEntry(entry, {
+		await saveOrUpdate(entry, {
 			educationInput: { school: "", major: "", degree: "", period: "", coreCourses: "", academicScore: "", honors: "" },
 		});
 	}
@@ -247,12 +319,12 @@ export function ExperienceLibrary({
 		const entry: SkillExperience = {
 			...input,
 			type: "skill",
-			id: (pendingId.current ??= crypto.randomUUID()),
+			id: editingId ?? (pendingId.current ??= crypto.randomUUID()),
 			name: input.name.trim(),
 			source: input.source.trim(),
 			refinedText: skillRefinedText.trim(),
 		};
-		await saveEntry(entry, { skillInput: { name: "", level: "", source: "" } });
+		await saveOrUpdate(entry, { skillInput: { name: "", level: "", source: "" } });
 		setSkillRefinedText("");
 	}
 
@@ -703,8 +775,32 @@ export function ExperienceLibrary({
 							return (
 								<li key={experience.id} className="py-3">
 									<details>
-										<summary className="cursor-pointer text-sm font-medium break-words">
-											{entryName(experience)}
+										<summary className="flex cursor-pointer items-center justify-between gap-2 text-sm font-medium break-words">
+											<span>{entryName(experience)}</span>
+											<div className="flex shrink-0 gap-2">
+												<Button
+													variant="secondary"
+													size="sm"
+													onClick={(event) => {
+														event.preventDefault();
+														event.stopPropagation();
+														startEdit(experience);
+													}}
+												>
+													编辑
+												</Button>
+												<Button
+													variant="danger-text"
+													size="sm"
+													onClick={(event) => {
+														event.preventDefault();
+														event.stopPropagation();
+														void removeEntry(experience.id);
+													}}
+												>
+													删除
+												</Button>
+											</div>
 										</summary>
 										<dl className="mt-2 space-y-1 text-sm">
 											{fieldsFor(experience.type)

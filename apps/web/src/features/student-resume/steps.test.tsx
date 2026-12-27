@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vite-plus/test";
+import { useState } from "react";
 import {
 	studentResumeSample,
 	type ProjectExperience,
 	type SourceExperience,
 } from "@reactive-resume/schema/student-resume";
 import { ChooseExperiences } from "./choose-experiences";
-import { emptyDraft, sampleDraft } from "./draft";
+import { emptyDraft, sampleDraft, type WorkbenchDraft } from "./draft";
 import { ExperienceLibrary } from "./experience-library";
 import { RefineExperience } from "./refine-experience";
 
@@ -76,4 +77,41 @@ it("keeps the same batch item id when a personal save fails and is retried", asy
 		expect.objectContaining({ source: draft.experienceInput.source, id: expect.any(String) }),
 	]);
 	expect(save.mock.calls[1]).toEqual(save.mock.calls[0]);
+});
+
+it.each(["切换类型", "删除当前经历"])("编辑项目时%s后保存不会覆盖原 ID", async (action) => {
+	const project = studentResumeSample.experiences.find((entry): entry is ProjectExperience => entry.type === "project");
+	if (!project) throw new Error("sample has no project experience");
+	const update = vi.fn().mockResolvedValue(true);
+	const save = vi.fn().mockResolvedValue(true);
+	const remove = vi.fn().mockResolvedValue(true);
+	const initialDraft: WorkbenchDraft = { ...emptyDraft, experiences: [project] };
+	function Library() {
+		const [draft, setDraft] = useState(initialDraft);
+		return (
+			<ExperienceLibrary
+				draft={draft}
+				change={(patch) => setDraft((current) => ({ ...current, ...patch }))}
+				sample={false}
+				onContinue={vi.fn()}
+				onSave={save}
+				onUpdate={update}
+				onRemove={remove}
+			/>
+		);
+	}
+	render(<Library />);
+	fireEvent.click(screen.getByText("编辑"));
+	expect(screen.getByLabelText("经历原话")).toHaveValue(project.source);
+	if (action === "切换类型") {
+		fireEvent.click(screen.getByText("教育背景"));
+		fireEvent.change(screen.getByLabelText("学校"), { target: { value: "示例大学" } });
+	} else {
+		fireEvent.click(screen.getByText("删除"));
+		await waitFor(() => expect(remove).toHaveBeenCalledWith([project.id]));
+	}
+	fireEvent.click(screen.getByText("保存到经历库"));
+	await waitFor(() => expect(save).toHaveBeenCalledOnce());
+	expect(save.mock.calls[0]?.[0][0].id).not.toBe(project.id);
+	expect(update).not.toHaveBeenCalled();
 });

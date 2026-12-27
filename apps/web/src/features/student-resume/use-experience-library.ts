@@ -9,6 +9,8 @@ export function useExperienceLibrary(sampleMode: boolean, localExperiences: Stud
 	const library = useQuery({ ...orpc.studentResume.library.queryOptions(), enabled: !sampleMode });
 	const saveEntries = useMutation(orpc.studentResume.addExperiences.mutationOptions());
 	const saveBatch = useMutation(orpc.studentResume.saveBatch.mutationOptions());
+	const updateEntries = useMutation(orpc.studentResume.updateExperiences.mutationOptions());
+	const deleteEntries = useMutation(orpc.studentResume.deleteExperiences.mutationOptions());
 	const entries = new Map((library.data ?? []).map((entry) => [entry.id, entry]));
 	const unsynced = localExperiences.filter((entry) => !entries.has(entry.id));
 	const experiences = sampleMode ? localExperiences : [...entries.values(), ...unsynced];
@@ -38,12 +40,38 @@ export function useExperienceLibrary(sampleMode: boolean, localExperiences: Stud
 		}
 	}
 
+	/** Updates existing entries by id; returns true on success. */
+	async function update(items: StudentExperience[]) {
+		try {
+			await updateEntries.mutateAsync(items);
+			await queryClient.invalidateQueries({ queryKey: orpc.studentResume.library.key() });
+			return true;
+		} catch (error) {
+			toast.add({ type: "error", description: getReadableErrorMessage(error, "经历未能更新，请重试。") });
+			return false;
+		}
+	}
+
+	/** Hard-deletes entries by id; returns true on success. */
+	async function remove(ids: string[]) {
+		try {
+			await deleteEntries.mutateAsync({ ids });
+			await queryClient.invalidateQueries({ queryKey: orpc.studentResume.library.key() });
+			return true;
+		} catch (error) {
+			toast.add({ type: "error", description: getReadableErrorMessage(error, "经历未能删除，请重试。") });
+			return false;
+		}
+	}
+
 	return {
 		library,
 		experiences,
 		unsynced,
 		persist,
 		persistBatch,
-		saving: saveEntries.isPending || saveBatch.isPending,
+		update,
+		remove,
+		saving: saveEntries.isPending || saveBatch.isPending || updateEntries.isPending || deleteEntries.isPending,
 	};
 }
