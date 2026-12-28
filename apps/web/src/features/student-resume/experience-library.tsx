@@ -122,10 +122,8 @@ export function ExperienceLibrary({
 	const pendingId = useRef<string | null>(null);
 	const [mergeSelection, setMergeSelection] = useState<string[]>([]);
 	const [splitting, setSplitting] = useState(false);
-	const [refiningSkill, setRefiningSkill] = useState(false);
 	const [dictating, setDictating] = useState(false);
 	const [dictationText, setDictationText] = useState("");
-	const [skillRefinedText, setSkillRefinedText] = useState("");
 	const dictationRef = useRef<{ stop: () => void; cancel: () => void } | null>(null);
 	// Latest draft.experienceText, so dictation appends to what's on screen right now.
 	const experienceTextRef = useRef(draft.experienceText);
@@ -212,8 +210,7 @@ export function ExperienceLibrary({
 				},
 			});
 		} else {
-			change({ skillInput: { name: experience.name, level: experience.level, source: experience.source } });
-			setSkillRefinedText(experience.refinedText);
+			change({ skillInput: { name: experience.name, level: experience.level, source: "" } });
 		}
 	}
 
@@ -315,47 +312,16 @@ export function ExperienceLibrary({
 
 	async function saveSkill() {
 		const input = draft.skillInput;
-		if (!input.name.trim() || !input.source.trim()) return;
+		if (!input.name.trim()) return;
 		const entry: SkillExperience = {
 			...input,
 			type: "skill",
 			id: editingId ?? (pendingId.current ??= crypto.randomUUID()),
 			name: input.name.trim(),
-			source: input.source.trim(),
-			refinedText: skillRefinedText.trim(),
+			source: "",
+			refinedText: "",
 		};
 		await saveOrUpdate(entry, { skillInput: { name: "", level: "", source: "" } });
-		setSkillRefinedText("");
-	}
-
-	async function refineSkill() {
-		const input = draft.skillInput;
-		if (!input.name.trim() || !input.source.trim()) return;
-		setRefiningSkill(true);
-		try {
-			const entry: SkillExperience = {
-				...input,
-				type: "skill",
-				id: crypto.randomUUID(),
-				name: input.name.trim(),
-				source: input.source.trim(),
-				refinedText: "",
-			};
-			const result = await client.studentResume.refineSkill({
-				target: draft.target.trim(),
-				experience: entry,
-				answers: "",
-			});
-			setSkillRefinedText(result.refinedText);
-		} catch (error) {
-			if (error instanceof ORPCError || isNetworkError(error)) {
-				toast.add({ type: "error", description: "技能精修失败，可以重试或直接保存原话。" });
-			} else {
-				throw error;
-			}
-		} finally {
-			setRefiningSkill(false);
-		}
 	}
 
 	function loadSamples() {
@@ -547,32 +513,11 @@ export function ExperienceLibrary({
 					<EntryFields
 						fields={fieldsFor("skill")}
 						values={draft.skillInput}
-						onChange={(key, value) => {
-							change({ skillInput: { ...draft.skillInput, [key]: value } });
-							if (key === "source" || key === "name") setSkillRefinedText("");
-						}}
+						onChange={(key, value) => change({ skillInput: { ...draft.skillInput, [key]: value } })}
 					/>
-					<div className="flex flex-wrap gap-2">
-						<Button
-							variant="secondary"
-							loading={refiningSkill}
-							disabled={!draft.skillInput.name.trim() || !draft.skillInput.source.trim()}
-							onClick={() => void refineSkill()}
-						>
-							生成精修文案
-						</Button>
-						<Button
-							disabled={saving || !draft.skillInput.name.trim() || !draft.skillInput.source.trim()}
-							onClick={() => void saveSkill()}
-						>
-							保存到经历库
-						</Button>
-					</div>
-					{skillRefinedText && (
-						<p className="rounded-md border border-line-2 p-3 text-sm break-words whitespace-pre-wrap text-ink">
-							{skillRefinedText}
-						</p>
-					)}
+					<Button disabled={saving || !draft.skillInput.name.trim()} onClick={() => void saveSkill()}>
+						保存到经历库
+					</Button>
 				</div>
 			)}
 
