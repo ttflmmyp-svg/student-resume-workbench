@@ -66,9 +66,24 @@ function OutlineView({ locked, resumeId }: { locked: boolean; resumeId: string }
 
 	return (
 		<PanelBody>
-			<PanelHeader fit={!locked} title={<Trans>Sections</Trans>} actions={!locked && <AddSectionMenu />} />
+			<PanelHeader fit={!locked} title={<Trans>Fill in your resume</Trans>} actions={!locked && <AddSectionMenu />} />
 			{locked && <LockedNote className="mt-3" />}
-			<StudentLayoutPanel resumeId={resumeId} />
+			{!locked && (
+				<ol className="mt-3 grid list-decimal gap-x-6 gap-y-1 rounded-md bg-sunken py-2 ps-8 pe-3 t-small text-ink-2 sm:grid-cols-2">
+					<li>
+						<Trans>Fill in your contact details</Trans>
+					</li>
+					<li>
+						<Trans>Add your experience</Trans>
+					</li>
+					<li>
+						<Trans>Check the job match</Trans>
+					</li>
+					<li>
+						<Trans>Download the PDF</Trans>
+					</li>
+				</ol>
+			)}
 			<ImportedNote />
 
 			<Outline locked={locked} />
@@ -78,6 +93,7 @@ function OutlineView({ locked, resumeId }: { locked: boolean; resumeId: string }
 					onImport={rows.length === 0 ? () => openDialog("document.new", undefined) : undefined}
 				/>
 			)}
+			<StudentLayoutPanel resumeId={resumeId} />
 
 			{!locked && (
 				<Link
