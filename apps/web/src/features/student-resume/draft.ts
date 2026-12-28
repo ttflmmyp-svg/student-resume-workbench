@@ -52,7 +52,7 @@ export const editableRefinementSchema = refinementSchema
 	.extend({
 		bullets: z.array(candidateBulletSchema).max(4),
 		candidates: z
-			.array(z.object({ bullets: z.array(candidateBulletSchema).min(1).max(4) }))
+			.array(z.object({ bullets: z.array(candidateBulletSchema).min(1).max(3) }))
 			.max(3)
 			.optional(),
 		selectedIndex: z.number().int().nonnegative().optional(),
