@@ -58,15 +58,24 @@ export const skillExperienceSchema = z.object({
 	refinedText: z.string().max(6_000),
 });
 
+// 兴趣特长：结构化直填，无原话、不拆分/推荐/精修。
+export const interestExperienceSchema = z.object({
+	type: z.literal("interest"),
+	id: z.string().trim().min(1).max(120),
+	name: z.string().trim().min(1).max(160),
+	description: z.string().max(1_500),
+});
+
 // 项目/校园：有原话，可拆分/推荐/精修。
 export const sourceExperienceSchema = z.discriminatedUnion("type", [projectExperienceSchema, campusExperienceSchema]);
 
-// 4 类判别联合。
+// 5 类判别联合。
 export const studentExperienceSchema = z.discriminatedUnion("type", [
 	projectExperienceSchema,
 	campusExperienceSchema,
 	educationExperienceSchema,
 	skillExperienceSchema,
+	interestExperienceSchema,
 ]);
 
 /** 旧经历没有 `type`，字段与 project 一致，读库时补成 project 保证兼容。 */
@@ -133,6 +142,7 @@ export type ProjectExperience = z.infer<typeof projectExperienceSchema>;
 export type CampusExperience = z.infer<typeof campusExperienceSchema>;
 export type EducationExperience = z.infer<typeof educationExperienceSchema>;
 export type SkillExperience = z.infer<typeof skillExperienceSchema>;
+export type InterestExperience = z.infer<typeof interestExperienceSchema>;
 export type SourceExperience = z.infer<typeof sourceExperienceSchema>;
 export type StudentExperience = z.infer<typeof studentExperienceSchema>;
 export type ExperienceRecommendation = z.infer<typeof experienceRecommendationSchema>;

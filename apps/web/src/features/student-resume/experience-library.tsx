@@ -1,5 +1,5 @@
 import type { WorkbenchDraft } from "./draft";
-import type { Experience, ExperienceBatch } from "@reactive-resume/schema/student-resume";
+import type { Experience, ExperienceBatch, InterestExperience } from "@reactive-resume/schema/student-resume";
 import { ORPCError } from "@orpc/client";
 import { useEffect, useRef, useState } from "react";
 import { studentResumeSample } from "@reactive-resume/schema/student-resume";
@@ -21,6 +21,21 @@ const experienceFields = [
 	["contribution", "你做了什么"],
 	["deliverable", "交付物或用途"],
 ] as const;
+
+// 录入提示关键词 chips：点一下高亮对应字段，帮学生回忆细节（纯前端引导，不存数据）。
+const fieldHints = {
+	title: ["课程报告", "比赛", "社团活动", "实习", "兼职"],
+	role: ["组长", "成员", "负责人", "协助"],
+	period: ["大一", "大二", "上学期", "假期"],
+	contribution: ["做了什么", "用了什么方法", "数据", "成果"],
+	deliverable: ["报告", "数据表", "方案", "交给谁"],
+	source: ["当时做了什么", "交付给谁"],
+};
+
+const interestHints = {
+	name: ["自媒体", "摄影", "运动", "自学技能", "创业", "副业"],
+	description: ["做了什么", "到什么程度", "成果"],
+};
 
 const emptyCandidate = () =>
 	({
@@ -125,6 +140,12 @@ export function ExperienceLibrary({
 	const [dictating, setDictating] = useState(false);
 	const [dictationText, setDictationText] = useState("");
 	const dictationRef = useRef<{ stop: () => void; cancel: () => void } | null>(null);
+	const [addingInterest, setAddingInterest] = useState(false);
+	const [interestName, setInterestName] = useState("");
+	const [interestDescription, setInterestDescription] = useState("");
+	const [savingInterest, setSavingInterest] = useState(false);
+	const [highlightedField, setHighlightedField] = useState<string | null>(null);
+	const highlightTimer = useRef<number | null>(null);
 	// Latest draft.experienceText, so dictation appends to what's on screen right now.
 	const experienceTextRef = useRef(draft.experienceText);
 
@@ -173,6 +194,52 @@ export function ExperienceLibrary({
 
 	function stopDictation() {
 		dictationRef.current?.stop();
+	}
+
+	function highlightField(key: string) {
+		setHighlightedField(key);
+		if (highlightTimer.current) window.clearTimeout(highlightTimer.current);
+		highlightTimer.current = window.setTimeout(() => setHighlightedField(null), 1_500);
+	}
+
+	function renderChips(hints: string[], fieldKey: string) {
+		return (
+			<div className="flex flex-wrap gap-1">
+				{hints.map((hint) => (
+					<button
+						key={hint}
+						type="button"
+						className="rounded-full border border-line px-2 py-0.5 text-xs text-ink-3 hover:bg-sunken"
+						onClick={() => highlightField(fieldKey)}
+					>
+						{hint}
+					</button>
+				))}
+			</div>
+		);
+	}
+
+	async function saveInterest(event: React.FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		const name = interestName.trim();
+		if (!name) return;
+		setSavingInterest(true);
+		try {
+			const interest: InterestExperience = {
+				type: "interest",
+				id: crypto.randomUUID(),
+				name,
+				description: interestDescription.trim(),
+			};
+			await client.studentResume.addExperiences([interest]);
+			toast.add({ type: "success", description: "已保存兴趣特长到经历库。" });
+			setInterestName("");
+			setInterestDescription("");
+		} catch {
+			toast.add({ type: "error", description: "兴趣特长保存失败，请重试。" });
+		} finally {
+			setSavingInterest(false);
+		}
 	}
 
 	async function addExperience(event: React.FormEvent<HTMLFormElement>) {
@@ -322,6 +389,11 @@ export function ExperienceLibrary({
 				<Button variant="secondary" onClick={() => change({ addingExperience: !draft.addingExperience })}>
 					{draft.addingExperience ? "收起录入" : "添加经历"}
 				</Button>
+				{!sample && (
+					<Button variant="secondary" onClick={() => setAddingInterest(!addingInterest)}>
+						{addingInterest ? "收起兴趣特长" : "记录兴趣特长"}
+					</Button>
+				)}
 				{sample && !hasAllSamples && (
 					<Button variant="secondary" onClick={loadSamples}>
 						载入三段样例
@@ -461,45 +533,97 @@ export function ExperienceLibrary({
 					)}
 				</section>
 			)}
+			{!sample && addingInterest && (
+				<form className="space-y-3 rounded-lg bg-sunken p-4" onSubmit={saveInterest}>
+					<p className="text-sm text-ink-3">
+						记录不依附学校组织或项目的个人兴趣、特长与经历，如自媒体、摄影、运动、自学技能、个人创业或副业等。
+					</p>
+					<div className="grid gap-3">
+						<div
+							className={`grid gap-1.5 ${highlightedField === "interest-name" ? "rounded-md ring-2 ring-accent-soft" : ""}`}
+						>
+							<label htmlFor="interest-name" className="grid gap-1.5 text-sm font-medium">
+								兴趣 / 特长名称
+								<Input
+									id="interest-name"
+									maxLength={160}
+									value={interestName}
+									placeholder="如：摄影、自媒体账号运营"
+									onChange={(event) => setInterestName(event.target.value)}
+								/>
+							</label>
+							{renderChips(interestHints.name, "interest-name")}
+						</div>
+						<div
+							className={`grid gap-1.5 ${highlightedField === "interest-description" ? "rounded-md ring-2 ring-accent-soft" : ""}`}
+						>
+							<label htmlFor="interest-description" className="grid gap-1.5 text-sm font-medium">
+								说明
+								<Textarea
+									id="interest-description"
+									rows={3}
+									maxLength={1_500}
+									value={interestDescription}
+									placeholder="做了什么、到什么程度、有什么成果。"
+									onChange={(event) => setInterestDescription(event.target.value)}
+								/>
+							</label>
+							{renderChips(interestHints.description, "interest-description")}
+						</div>
+					</div>
+					<Button type="submit" disabled={savingInterest || !interestName.trim()}>
+						保存到经历库
+					</Button>
+				</form>
+			)}
 			{draft.addingExperience && (
 				<form inert={saving} className="space-y-3 rounded-lg bg-sunken p-4" onSubmit={addExperience}>
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 						{experienceFields.map(([key, label]) => {
 							const long = key === "contribution" || key === "deliverable";
 							return (
-								<label key={key} className="grid min-w-0 gap-1.5 text-sm font-medium">
-									{label}
-									{long ? (
-										<Textarea
-											rows={3}
-											maxLength={1_500}
-											value={input[key]}
-											onChange={(event) => change({ experienceInput: { ...input, [key]: event.target.value } })}
-										/>
-									) : (
-										<Input
-											required={key === "title"}
-											maxLength={key === "title" ? 160 : 120}
-											value={input[key]}
-											onChange={(event) => change({ experienceInput: { ...input, [key]: event.target.value } })}
-										/>
-									)}
-								</label>
+								<div
+									key={key}
+									className={`grid min-w-0 gap-1.5 ${highlightedField === key ? "rounded-md ring-2 ring-accent-soft" : ""}`}
+								>
+									<label className="grid gap-1.5 text-sm font-medium">
+										{label}
+										{long ? (
+											<Textarea
+												rows={3}
+												maxLength={1_500}
+												value={input[key]}
+												onChange={(event) => change({ experienceInput: { ...input, [key]: event.target.value } })}
+											/>
+										) : (
+											<Input
+												required={key === "title"}
+												maxLength={key === "title" ? 160 : 120}
+												value={input[key]}
+												onChange={(event) => change({ experienceInput: { ...input, [key]: event.target.value } })}
+											/>
+										)}
+									</label>
+									{renderChips(fieldHints[key], key)}
+								</div>
 							);
 						})}
 					</div>
-					<label htmlFor="experience-source" className="grid gap-1.5 text-sm font-medium">
-						经历原话
-						<Textarea
-							id="experience-source"
-							required
-							rows={4}
-							maxLength={6_000}
-							value={input.source}
-							placeholder="你当时做了什么、交付给谁？可以先记下自己的说法。"
-							onChange={(event) => change({ experienceInput: { ...input, source: event.target.value } })}
-						/>
-					</label>
+					<div className={`grid gap-1.5 ${highlightedField === "source" ? "rounded-md ring-2 ring-accent-soft" : ""}`}>
+						<label htmlFor="experience-source" className="grid gap-1.5 text-sm font-medium">
+							经历原话
+							<Textarea
+								id="experience-source"
+								required
+								rows={4}
+								maxLength={6_000}
+								value={input.source}
+								placeholder="你当时做了什么、交付给谁？可以先记下自己的说法。"
+								onChange={(event) => change({ experienceInput: { ...input, source: event.target.value } })}
+							/>
+						</label>
+						{renderChips(fieldHints.source, "source")}
+					</div>
 					<Button type="submit" disabled={saving || !input.title.trim() || !input.source.trim()}>
 						保存到经历库
 					</Button>
