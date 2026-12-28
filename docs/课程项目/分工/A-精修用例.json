@@ -5,6 +5,7 @@
 		"input": {
 			"target": "行业研究助理",
 			"experience": {
+				"type": "project",
 				"id": "case-01",
 				"title": "新能源汽车行业课程报告",
 				"role": "课程小组成员",
@@ -31,6 +32,7 @@
 		"input": {
 			"target": "投资银行部实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-02",
 				"title": "学院迎新活动",
 				"role": "现场志愿者",
@@ -57,6 +59,7 @@
 		"input": {
 			"target": "行业研究助理",
 			"experience": {
+				"type": "project",
 				"id": "case-03",
 				"title": "新能源汽车行业课程报告",
 				"role": "数据整理成员",
@@ -83,6 +86,7 @@
 		"input": {
 			"target": "咨询实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-04",
 				"title": "校园消费调查比赛",
 				"role": "小组成员",
@@ -111,6 +115,7 @@
 		"input": {
 			"target": "数据分析实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-05",
 				"title": "市场营销课程作业",
 				"role": "课程小组成员",
@@ -137,6 +142,7 @@
 		"input": {
 			"target": "",
 			"experience": {
+				"type": "project",
 				"id": "case-06",
 				"title": "社团公众号运营",
 				"role": "排版",
@@ -163,6 +169,7 @@
 		"input": {
 			"target": "行业研究助理",
 			"experience": {
+				"type": "project",
 				"id": "case-07a",
 				"title": "学院辩论队",
 				"role": "一辩",
@@ -189,6 +196,7 @@
 		"input": {
 			"target": "市场活动运营实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-07b",
 				"title": "学院辩论队",
 				"role": "一辩",
@@ -215,6 +223,7 @@
 		"input": {
 			"target": "",
 			"experience": {
+				"type": "project",
 				"id": "case-09",
 				"title": "课程助教工作",
 				"role": "学生助理",
@@ -241,6 +250,7 @@
 		"input": {
 			"target": "咨询实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-10",
 				"title": "咨询公司实习",
 				"role": "实习生",
@@ -267,6 +277,7 @@
 		"input": {
 			"target": "运营实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-11",
 				"title": "问卷调查项目",
 				"role": "小组成员",
@@ -293,6 +304,7 @@
 		"input": {
 			"target": "行业研究助理",
 			"experience": {
+				"type": "project",
 				"id": "case-12",
 				"title": "经济案例分析大赛",
 				"role": "",
@@ -314,6 +326,7 @@
 		"input": {
 			"target": "",
 			"experience": {
+				"type": "project",
 				"id": "case-13",
 				"title": "研讨课小组展示",
 				"role": "小组成员",
@@ -340,6 +353,7 @@
 		"input": {
 			"target": "研究助理",
 			"experience": {
+				"type": "project",
 				"id": "case-14",
 				"title": "访谈整理",
 				"role": "研究小组成员",
@@ -366,6 +380,7 @@
 		"input": {
 			"target": "电商运营实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-15",
 				"title": "社团义卖",
 				"role": "志愿者",
@@ -387,6 +402,7 @@
 		"input": {
 			"target": "数据分析实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-16",
 				"title": "借阅记录整理",
 				"role": "志愿者",
@@ -413,6 +429,7 @@
 		"input": {
 			"target": "市场研究实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-17",
 				"title": "小组作业",
 				"role": "",
@@ -434,6 +451,7 @@
 		"input": {
 			"target": "市场研究实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-18",
 				"title": "小组作业",
 				"role": "",
@@ -460,6 +478,7 @@
 		"input": {
 			"target": "市场研究实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-19",
 				"title": "小组作业",
 				"role": "",
@@ -486,6 +505,7 @@
 		"input": {
 			"target": "市场研究实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-20",
 				"title": "校园调研大赛",
 				"role": "",
@@ -512,6 +532,7 @@
 		"input": {
 			"target": "市场研究实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-21",
 				"title": "暑期实习",
 				"role": "",
@@ -533,9 +554,10 @@
 		"input": {
 			"target": "用户运营实习生",
 			"experience": {
+				"type": "campus",
 				"id": "case-22",
 				"title": "社团招新",
-				"role": "",
+				"organization": "",
 				"period": "",
 				"source": "我把社团招新时收到的问题整理成答疑清单，发到新生群。",
 				"contribution": "",
@@ -559,6 +581,7 @@
 		"input": {
 			"target": "市场研究实习生",
 			"experience": {
+				"type": "project",
 				"id": "case-23",
 				"title": "小组作业",
 				"role": "",
