@@ -23985,3 +23985,83 @@ msgstr "缩小"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "祖鲁语"
+
+#: src/features/resume/editor/write/write-panel.tsx
+msgid "Fill in your resume"
+msgstr "填写简历内容"
+
+#: src/features/resume/editor/write/write-panel.tsx
+msgid "Fill in your contact details"
+msgstr "填写基本信息"
+
+#: src/features/resume/editor/write/write-panel.tsx
+msgid "Review or edit your prefilled personal details"
+msgstr "核对或修改已带入的基本信息"
+
+#: src/features/resume/editor/write/write-panel.tsx
+msgid "Add your experience"
+msgstr "补充经历"
+
+#: src/features/resume/editor/write/write-panel.tsx
+msgid "Check the job match"
+msgstr "检查职位匹配"
+
+#: src/features/resume/editor/write/write-panel.tsx
+msgid "Download the PDF"
+msgstr "下载 PDF"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Introduce yourself and the role you are seeking."
+msgstr "简要介绍自己和求职方向。"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Link to your professional profiles or portfolio."
+msgstr "添加职业主页或作品集链接。"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Describe your roles, contributions and results."
+msgstr "说明你的职责、贡献和成果。"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List your schools, degrees and dates."
+msgstr "填写学校、学历和就读时间。"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Show what you built and what you contributed."
+msgstr "说明项目成果和你的贡献。"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List the tools and skills relevant to the role."
+msgstr "填写与目标岗位相关的工具和技能。"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List the languages you know and your proficiency."
+msgstr "填写掌握的语言及熟练程度。"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Include interests you would like to share."
+msgstr "填写愿意展示的兴趣爱好。"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List honors you have received."
+msgstr "填写获得的奖项或荣誉。"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List credentials and their issuing organizations."
+msgstr "填写证书及颁发机构。"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List articles, papers or other published work."
+msgstr "填写已发表的文章、论文或其他作品。"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Describe your volunteer work and contributions."
+msgstr "说明志愿服务内容和你的贡献。"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List people who can speak about your work."
+msgstr "填写可以证明你工作表现的推荐人。"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Explain your interest in the role and what you can contribute."
+msgstr "说明你对岗位的兴趣和能带来的贡献。"

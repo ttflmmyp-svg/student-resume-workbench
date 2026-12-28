@@ -79,6 +79,25 @@ it("keeps the same batch item id when a personal save fails and is retried", asy
 	expect(save.mock.calls[1]).toEqual(save.mock.calls[0]);
 });
 
+it("focuses the relevant input without changing the draft when a recall hint is clicked", () => {
+	const change = vi.fn();
+	render(<ExperienceLibrary draft={emptyDraft} change={change} sample={false} onContinue={vi.fn()} />);
+	for (const [tab, hint, field] of [
+		["项目经历", "课程报告", "项目名"],
+		["项目经历", "当时做了什么", "经历原话"],
+		["校园经历", "迎新", "职务/活动名"],
+		["教育背景", "专业课", "核心课程"],
+		["技能", "办公软件", "技能名"],
+		["兴趣特长", "摄影", "兴趣特长名称"],
+		["兴趣特长", "到什么程度", "补充说明"],
+	] as const) {
+		fireEvent.click(screen.getByRole("button", { name: tab }));
+		fireEvent.click(screen.getByRole("button", { name: hint }));
+		expect(screen.getByLabelText(field)).toHaveFocus();
+	}
+	expect(change).not.toHaveBeenCalled();
+});
+
 it.each(["切换类型", "删除当前经历"])("编辑项目时%s后保存不会覆盖原 ID", async (action) => {
 	const project = studentResumeSample.experiences.find((entry): entry is ProjectExperience => entry.type === "project");
 	if (!project) throw new Error("sample has no project experience");

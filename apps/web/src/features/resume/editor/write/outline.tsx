@@ -103,6 +103,25 @@ function countLabel(type: CustomSectionType, count: number) {
 	}
 }
 
+function sectionHelp(type: CustomSectionType) {
+	return {
+		summary: t`Introduce yourself and the role you are seeking.`,
+		profiles: t`Link to your professional profiles or portfolio.`,
+		experience: t`Describe your roles, contributions and results.`,
+		education: t`List your schools, degrees and dates.`,
+		projects: t`Show what you built and what you contributed.`,
+		skills: t`List the tools and skills relevant to the role.`,
+		languages: t`List the languages you know and your proficiency.`,
+		interests: t`Include interests you would like to share.`,
+		awards: t`List honors you have received.`,
+		certifications: t`List credentials and their issuing organizations.`,
+		publications: t`List articles, papers or other published work.`,
+		volunteer: t`Describe your volunteer work and contributions.`,
+		references: t`List people who can speak about your work.`,
+		"cover-letter": t`Explain your interest in the role and what you can contribute.`,
+	}[type];
+}
+
 /** Entries are named while there are few of them; past that, counted. */
 const NAMED_ENTRIES = 3;
 
@@ -375,7 +394,12 @@ function BasicsRow({ locked }: { locked: boolean }) {
 			interactive
 			leading={locked ? undefined : <Grip />}
 			title={getSectionTitle("basics")}
-			subtitle={line || <Trans>Your name and how to reach you</Trans>}
+			subtitle={
+				<>
+					<Trans>Your name and how to reach you</Trans>
+					{line && <span className="block">{line}</span>}
+				</>
+			}
 			subtitleContent
 			caret
 		>
@@ -496,7 +520,12 @@ function SectionRowBody({ section, locked, hidden, dragGroup, position, onMove }
 				)
 			}
 			title={title}
-			subtitle={line}
+			subtitle={
+				<>
+					{sectionHelp(section.type)}
+					<span className="block">{line}</span>
+				</>
+			}
 			subtitleContent
 			value={
 				proposed > 0 || toCheck > 0 ? (

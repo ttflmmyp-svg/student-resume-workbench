@@ -11,7 +11,6 @@ import { templateLayouts } from "@reactive-resume/schema/templates";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { cn } from "@reactive-resume/utils/style";
-import { CustomStylesSectionBuilder } from "../-sidebar/right/sections/custom-styles";
 import { ColorSectionForm } from "../-sidebar/right/sections/design";
 import { LayoutSectionBuilder } from "../-sidebar/right/sections/layout";
 import { PageSectionBuilder } from "../-sidebar/right/sections/page";
@@ -25,7 +24,7 @@ import { useIsResumeLocked, useResumeData, useUpdateResumeData } from "@/feature
 import { undoToast } from "@/features/resume/builder/undo-toast";
 import { PanelBody, PanelHeader } from "@/features/resume/editor/chrome/panel";
 import { EntriesGroup } from "@/features/resume/editor/design/entries-group";
-import { DesignHeading, Help, Lede } from "@/features/resume/editor/design/fields";
+import { Help, Lede } from "@/features/resume/editor/design/fields";
 import { ACCENTS, matchDensity, matchMargins, rgbaToHex } from "@/features/resume/editor/design/presets";
 import { ColorGroup } from "@/features/resume/editor/design/style-groups";
 import { TemplateGroup } from "@/features/resume/editor/design/template-group";
@@ -40,7 +39,6 @@ const ICONS: Record<DesignCategory, IconName> = {
 	typography: "text-aa",
 	color: "palette",
 	page: "file",
-	css: "code",
 };
 
 export function DesignPanel() {
@@ -121,7 +119,6 @@ export function DesignPanel() {
 				? t`${accent ? i18n._(accent.label) : t`Custom`} accent · near-black text on white`
 				: t`${accent ? i18n._(accent.label) : t`Custom`} accent · ${rgbaToHex(metadata.design.colors.text) ?? metadata.design.colors.text} text`,
 		page: `${metadata.page.format === "a4" ? "A4" : metadata.page.format === "letter" ? t`Letter` : t`Free-form`} · ${marginLabel} · ${densityLabel}\n${locale?.textValue ?? metadata.page.locale} · ${t`dates as ${dateLabel}`}`,
-		css: metadata.stylesheet?.source.text.trim() ? t`Custom rules` : t`No custom rules`,
 	};
 	return (
 		<PanelBody
@@ -209,7 +206,6 @@ export function DesignPanel() {
 					</div>
 				)}
 				{category === "page" && <PageSectionBuilder />}
-				{category === "css" && <CustomCss />}
 			</fieldset>
 		</PanelBody>
 	);
@@ -236,89 +232,6 @@ function ResetDesign({ studentLayout }: { studentLayout: boolean }) {
 					CSS stay.
 				</Trans>
 			</p>
-		</div>
-	);
-}
-
-function CustomCss() {
-	const data = useResumeData();
-	const update = useUpdateResumeData();
-	const text = data?.metadata.stylesheet?.source.text ?? "";
-	const targets = [
-		["header", t`Your name and contact details`],
-		['section[type="skills"]', t`Every section of one kind`],
-		["section-heading", t`Section titles`],
-		["item", t`One entry`],
-		["item-header", t`An entry's top row`],
-		['field[name="position"]', t`One named field`],
-		["list-item", t`A bullet`],
-		["--resume-primary-color", t`Your accent, read-only`],
-	];
-	// ponytail: counts opening braces, so a brace inside a comment or string counts too; only the sentence uses it.
-	const rules = text.match(/\{/g)?.length ?? 0;
-	return (
-		<div className="flex grow flex-col">
-			<Lede>
-				<Trans>
-					For details the other categories don't cover. Rules apply to the page, the PDF and your public page.
-				</Trans>
-			</Lede>
-			<CustomStylesSectionBuilder />
-			<DesignHeading
-				action={
-					<a
-						className="t-ui font-medium text-accent-text hover:underline"
-						href="https://docs.rxresu.me/applying-custom-styles"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						<Trans>Full guide</Trans>
-						<span className="sr-only">
-							{" "}
-							(<Trans>opens in new tab</Trans>)
-						</span>
-					</a>
-				}
-			>
-				<Trans>What you can target</Trans>
-			</DesignHeading>
-			<dl className="grid grid-cols-[auto_1fr] items-center gap-x-3.5">
-				{targets.map(([selector, label]) => (
-					<div key={selector} className="contents">
-						<dt className="font-mono text-xs/[26px] font-medium text-ink">
-							<bdi dir="ltr">{selector}</bdi>
-						</dt>
-						<dd className="text-[13px]/[26px] text-ink-3">{label}</dd>
-					</div>
-				))}
-			</dl>
-			<div className="mt-auto border-t border-line pt-2.5 pb-4">
-				<Button
-					variant="ghost"
-					className="-ms-3.5"
-					disabled={!text}
-					onClick={() => {
-						update(
-							(draft) => {
-								draft.metadata.stylesheet = { mode: "semantic", source: { languageVersion: 1, text: "" } };
-							},
-							{ newStep: true },
-						);
-						undoToast(t`Custom CSS cleared`);
-					}}
-				>
-					<Icon name="eraser" />
-					<Trans>Clear custom CSS</Trans>
-				</Button>
-				<Help>
-					{plural(rules, {
-						2: "Removes both rules; Undo brings them back, and History keeps every saved version. Reset design never touches your CSS.",
-						one: "Removes the rule; Undo brings it back, and History keeps every saved version. Reset design never touches your CSS.",
-						other:
-							"Removes all # rules; Undo brings them back, and History keeps every saved version. Reset design never touches your CSS.",
-					})}
-				</Help>
-			</div>
 		</div>
 	);
 }
