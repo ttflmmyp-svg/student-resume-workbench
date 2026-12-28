@@ -64,11 +64,6 @@ export const sectionGuides: SectionGuide[] = [
 		fields: [
 			{ key: "name", label: "技能名", placeholder: "如「Excel」「Python」" },
 			{ key: "level", label: "熟练度", placeholder: "熟练 / 掌握 / 入门" },
-			{
-				key: "source",
-				label: "原话",
-				placeholder: "口述会什么、到什么程度、在哪用过，示例：「我会用 Excel 做数据透视表，之前做课程报告用过」",
-			},
 		],
 	},
 ];
