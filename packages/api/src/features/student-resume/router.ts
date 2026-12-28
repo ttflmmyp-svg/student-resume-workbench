@@ -116,6 +116,26 @@ export const studentResumeRouter = {
 			if (!row) return null;
 			return { ...row.context, experiences: row.context.experiences.map(normalizeStudentExperience) };
 		}),
+	addToLayout: protectedProcedure
+		.route({ tags: ["Internal"] })
+		.input(z.object({ resumeId: z.string(), experience: studentExperienceSchema }))
+		.output(studentLayoutSchema.nullable())
+		.handler(async ({ context, input }) => {
+			const [row] = await db
+				.select({ context: studentLayout.context })
+				.from(studentLayout)
+				.innerJoin(resume, eq(resume.id, studentLayout.resumeId))
+				.where(and(eq(resume.userId, context.user.id), eq(resume.id, input.resumeId)));
+			if (!row) return null;
+			const experiences = row.context.experiences.map(normalizeStudentExperience);
+			const key = `${input.experience.type}:${input.experience.id}`;
+			if (!experiences.some((entry) => `${entry.type}:${entry.id}` === key)) {
+				experiences.push(normalizeStudentExperience(input.experience));
+			}
+			const next = { ...row.context, experiences };
+			await db.update(studentLayout).set({ context: next }).where(eq(studentLayout.resumeId, input.resumeId));
+			return next;
+		}),
 	library: protectedProcedure
 		.route({ tags: ["Internal"] })
 		.output(z.array(studentExperienceSchema))
