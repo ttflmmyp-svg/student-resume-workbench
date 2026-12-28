@@ -6,7 +6,7 @@
 
 import type { StudentExperience } from "@reactive-resume/schema/student-resume";
 
-export type SectionKey = "education" | "project" | "campus" | "skill";
+export type SectionKey = StudentExperience["type"];
 
 export type FieldGuide = {
 	key: string;
@@ -66,14 +66,21 @@ export const sectionGuides: SectionGuide[] = [
 			{ key: "level", label: "熟练度", placeholder: "熟练 / 掌握 / 入门" },
 		],
 	},
+	{
+		key: "interest",
+		label: "兴趣特长",
+		fields: [
+			{ key: "name", label: "兴趣特长名称", placeholder: "如摄影、自媒体运营或创业" },
+			{ key: "description", label: "补充说明", placeholder: "用逗号分隔关键词，如人像摄影、后期制作" },
+		],
+	},
 ];
 
-/** The headline of an entry: education uses school, skill uses name, projects/campus use title. */
 export function entryName(entry: StudentExperience): string {
-	return entry.type === "education" ? entry.school : entry.type === "skill" ? entry.name : entry.title;
+	return entry.type === "education" ? entry.school : "name" in entry ? entry.name : entry.title;
 }
 
-/** Read a string field off a 4-category entry without narrowing its discriminated union. */
+/** Read a string field without narrowing the discriminated union. */
 export function fieldValue(entry: unknown, key: string): string {
 	if (!entry || typeof entry !== "object") return "";
 	const value = (entry as Record<string, unknown>)[key];

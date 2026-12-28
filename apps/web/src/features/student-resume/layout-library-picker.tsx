@@ -8,17 +8,20 @@ import { orpc } from "@/libs/orpc/client";
 
 type LibraryPickerProps = {
 	selected: readonly StudentExperience[];
+	disabled?: boolean;
 	onSelect: (entry: StudentExperience) => void;
 };
 
-export function LayoutLibraryPicker({ selected, onSelect }: LibraryPickerProps) {
+export function LayoutLibraryPicker({ selected, onSelect, disabled }: LibraryPickerProps) {
 	const [open, setOpen] = useState(false);
 	const library = useQuery({ ...orpc.studentResume.library.queryOptions(), enabled: open });
 	const selectedKeys = new Set(selected.map((entry) => entry.type + ":" + entry.id));
 
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogTrigger render={<Button variant="secondary" size="sm" />}>从经历库添加</DialogTrigger>
+			<DialogTrigger disabled={disabled} render={<Button variant="secondary" size="sm" />}>
+				从经历库添加
+			</DialogTrigger>
 			<DialogContent closeLabel="关闭经历库">
 				<DialogTitle>从经历库添加</DialogTitle>
 				{library.isPending ? (

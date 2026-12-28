@@ -1,20 +1,31 @@
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { deriveCollegeInformation } from "@reactive-resume/resume/college-information";
 import {
 	confirmedDescription,
 	studentResumeSample,
 	toStudentExperienceItem,
+	toStudentInterestItem,
+	toStudentResumeData,
 	type SourceExperience,
 	type StudentExperience,
 	type StudentLayout,
 } from "@reactive-resume/schema/student-resume";
 import { Button } from "@reactive-resume/ui/components/button";
 import { toast } from "@reactive-resume/ui/components/toast";
-import { layoutEditKey, refinementEditSchema, selectedBullets, type RefinementEdit } from "./draft";
+import { emptyDraft, layoutEditKey, refinementEditSchema, selectedBullets, type RefinementEdit } from "./draft";
+import { entryName } from "./field-guides";
+import { LayoutLibraryPicker } from "./layout-library-picker";
 import { RefineExperience } from "./refine-experience";
 import { useSessionDraft } from "@/features/career/hooks";
-import { useIsResumeLocked, useResumeData, useUpdateResumeData } from "@/features/resume/builder/draft";
+import {
+	savePendingChanges,
+	useIsResumeLocked,
+	useResumeData,
+	useResumeStore,
+	useUpdateResumeData,
+} from "@/features/resume/builder/draft";
 import { getReadableErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
 
@@ -44,6 +55,37 @@ function entrySection(entry: SourceExperience, sections: ResumeData["sections"],
 	return sections.experience.items.some((item) => item.id === entry.id) ? "experience" : "projects";
 }
 
+function insertExperience(draft: ResumeData, entry: StudentExperience, context: StudentLayout) {
+	const { sections } = draft;
+	if (entry.type === "interest") {
+		const section = sections.interests;
+		if (!section.items.some((item) => item.id === entry.id)) section.items.push(toStudentInterestItem(entry));
+		section.title ||= "兴趣特长";
+		section.hidden = false;
+		const pages = draft.metadata.layout.pages;
+		if (!pages.some((page) => page.main.includes("interests") || page.sidebar.includes("interests"))) {
+			pages.at(-1)?.main.push("interests");
+		}
+		return;
+	}
+	if (entry.type === "education" || entry.type === "skill") {
+		const mapped = toStudentResumeData(emptyDraft.profile, [entry], []);
+		if (entry.type === "education" && !sections.education.items.some((item) => item.id === entry.id)) {
+			// Profile-based education may already contain edits made in the builder.
+			sections.education.items.push(...mapped.sections.education.items);
+		}
+		const rows = deriveCollegeInformation(draft);
+		const additions = mapped.collegeInformation?.filter((row) => !rows.some((item) => item.id === row.id)) ?? [];
+		if (additions.length) draft.collegeInformation = [...rows, ...additions];
+		return;
+	}
+	const section = entrySection(entry, sections, context);
+	if (sections[section].items.some((item) => item.id === entry.id)) return;
+	const mapped = toStudentExperienceItem(entry);
+	if (mapped.type === "project") sections.projects.items.push(mapped.item);
+	if (mapped.type === "campus") sections.experience.items.push(mapped.item);
+}
+
 export function LayoutSelection({ resumeId, context }: { resumeId: string; context: StudentLayout }) {
 	const experiences = context.experiences.filter(
 		(entry): entry is SourceExperience => entry.type === "project" || entry.type === "campus",
@@ -53,7 +95,31 @@ export function LayoutSelection({ resumeId, context }: { resumeId: string; conte
 	const sections = useResumeData()?.sections;
 	const locked = useIsResumeLocked();
 	const update = useUpdateResumeData();
+	const queryClient = useQueryClient();
+	const add = useMutation(orpc.studentResume.addToLayout.mutationOptions());
+	const [adding, setAdding] = useState(false);
 	if (!sections || !current) return null;
+	async function addExperience(experience: StudentExperience) {
+		if (locked || adding || context.experiences.some((item) => entryKey(item) === entryKey(experience))) return;
+		setAdding(true);
+		try {
+			update((draft) => insertExperience(draft, experience, context), { newStep: true });
+			const saved = await savePendingChanges(resumeId);
+			const resume = useResumeStore.getState().resume;
+			if (!saved || resume?.id !== resumeId || resume.isLocked) {
+				toast.add({ type: "error", description: "请先保存或解锁简历，再重试添加。" });
+				return;
+			}
+			const next = await add.mutateAsync({ resumeId, experience });
+			if (!next) throw new Error("简历的已选经历不可用。");
+			queryClient.setQueryData(orpc.studentResume.layout.queryKey({ input: { resumeId } }), next);
+			setActiveId(entryKey(experience));
+		} catch {
+			toast.add({ type: "error", description: "已选经历未能更新，请从经历库重新选择这条记录。" });
+		} finally {
+			setAdding(false);
+		}
+	}
 	const placed = experiences.map((entry) => ({ entry, section: entrySection(entry, sections, context) }));
 	const confirmed = (["experience", "projects"] as const).flatMap((section) =>
 		sections[section].items
@@ -81,37 +147,47 @@ export function LayoutSelection({ resumeId, context }: { resumeId: string; conte
 			{context.target && (
 				<p className="text-sm break-words whitespace-pre-wrap text-ink-2">目标岗位 · {context.target}</p>
 			)}
-			<label className="grid gap-1 text-sm font-medium">
-				已选经历
-				<select
-					className="bg-canvas rounded-md border border-line p-2"
-					value={entryKey(current)}
-					onChange={(event) => setActiveId(event.target.value)}
-				>
-					{context.experiences.map((entry) => (
-						<option key={entryKey(entry)} value={entryKey(entry)}>
-							{entry.type === "education"
-								? entry.school || "教育背景"
-								: entry.type === "skill"
-									? entry.name
-									: entry.title}
-							{placed.some(
-								(row) =>
-									row.entry === entry && confirmed.some((item) => item.section === row.section && item.id === entry.id),
-							)
-								? "（已加入）"
-								: ""}
-						</option>
-					))}
-				</select>
-			</label>
+			<div className="flex flex-wrap items-end gap-2">
+				<label className="grid min-w-0 flex-1 gap-1 text-sm font-medium">
+					已选经历
+					<select
+						className="bg-canvas rounded-md border border-line p-2"
+						value={entryKey(current)}
+						onChange={(event) => setActiveId(event.target.value)}
+					>
+						{context.experiences.map((entry) => (
+							<option key={entryKey(entry)} value={entryKey(entry)}>
+								{entryName(entry) || "教育背景"}
+								{placed.some(
+									(row) =>
+										row.entry === entry &&
+										confirmed.some((item) => item.section === row.section && item.id === entry.id),
+								)
+									? "（已加入）"
+									: ""}
+							</option>
+						))}
+					</select>
+				</label>
+				{!context.sample && !locked && (
+					<LayoutLibraryPicker
+						selected={context.experiences}
+						disabled={adding || context.experiences.length >= 100}
+						onSelect={addExperience}
+					/>
+				)}
+			</div>
 			{current.type === "project" || current.type === "campus" ? (
 				<fieldset disabled={locked}>
 					<LayoutEditor key={entryKey(current)} resumeId={resumeId} experience={current} context={context} />
 				</fieldset>
 			) : (
 				<p className="text-sm text-ink-2">
-					{current.type === "education" ? "在教育背景中编辑这条记录。" : "在其他信息中编辑技能内容。"}
+					{current.type === "education"
+						? "在教育背景中编辑这条记录。"
+						: current.type === "interest"
+							? "在兴趣特长中编辑这条记录。"
+							: "在其他信息中编辑技能内容。"}
 				</p>
 			)}
 			{confirmed.length > 0 && (

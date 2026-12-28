@@ -209,6 +209,8 @@ export function ExperienceLibrary({
 					deliverable: experience.deliverable,
 				},
 			});
+		} else if (experience.type === "interest") {
+			change({ interestInput: { name: experience.name, description: experience.description } });
 		} else {
 			change({ skillInput: { name: experience.name, level: experience.level, source: "" } });
 		}
@@ -508,6 +510,36 @@ export function ExperienceLibrary({
 				</form>
 			)}
 
+			{!sample && activeTab === "interest" && (
+				<form
+					inert={saving}
+					className="space-y-3 rounded-lg bg-sunken p-4"
+					onSubmit={(event) => {
+						event.preventDefault();
+						const name = draft.interestInput.name.trim();
+						if (!name) return;
+						void saveOrUpdate(
+							{
+								type: "interest",
+								id: editingId ?? (pendingId.current ??= crypto.randomUUID()),
+								name,
+								description: draft.interestInput.description.trim(),
+							},
+							{ interestInput: { name: "", description: "" } },
+						);
+					}}
+				>
+					<EntryFields
+						fields={fieldsFor("interest")}
+						values={draft.interestInput}
+						onChange={(key, value) => change({ interestInput: { ...draft.interestInput, [key]: value } })}
+					/>
+					<Button type="submit" disabled={saving || !draft.interestInput.name.trim()}>
+						保存到经历库
+					</Button>
+				</form>
+			)}
+
 			{!sample && activeTab === "skill" && (
 				<div className="space-y-4 rounded-lg bg-sunken p-4">
 					<EntryFields
@@ -797,6 +829,7 @@ function EntryFields({
 		<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 			{fields.map((field) => {
 				const long =
+					field.key === "description" ||
 					field.key === "contribution" ||
 					field.key === "deliverable" ||
 					field.key === "coreCourses" ||

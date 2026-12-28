@@ -6,6 +6,7 @@ import {
 	confirmedExperienceSchema,
 	educationExperienceSchema,
 	experienceRecommendationSchema,
+	interestExperienceSchema,
 	projectExperienceSchema,
 	refinementSchema,
 	skillExperienceSchema,
@@ -116,6 +117,10 @@ const draftSchema = z.object({
 	campusInput: campusInputSchema.default(emptyCampusInput),
 	educationInput: educationInputSchema.default(emptyEducationInput),
 	skillInput: skillInputSchema.default(emptySkillInput),
+	interestInput: interestExperienceSchema
+		.omit({ type: true, id: true })
+		.extend({ name: z.string().max(160) })
+		.default({ name: "", description: "" }),
 	experienceText: z.string().max(6_000).default(""),
 	batchId: z.string().max(120).default(""),
 	candidates: z.array(candidateSchema).max(100).default([]),
@@ -160,6 +165,7 @@ export const emptyDraft: WorkbenchDraft = {
 	campusInput: emptyCampusInput,
 	educationInput: emptyEducationInput,
 	skillInput: emptySkillInput,
+	interestInput: { name: "", description: "" },
 	experienceText: "",
 	batchId: "",
 	candidates: [],
