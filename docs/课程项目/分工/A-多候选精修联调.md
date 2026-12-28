@@ -1,14 +1,12 @@
-# A-2 / A-3 · 经历精修联调提案
+# A-2 / A-3 · 经历精修联调
 
-**当前状态**　A 已准备多候选提示词、输入输出校验、引文核对和单元测试。下文是给 B、C、D 的联调提案。现网单稿接口仍然有效，以下 JSON 是人工示例。
+**接入状态**　A 分支的 `studentResume.refine` 已接入多候选和二轮改写。下面的 JSON 使用虚构经历，供 B、D 联调。真实模型和页面复测另行记录。
 
-## B 和 D 需要确认的三件事
+## 接口约定
 
-| 决定       | A 的建议                                                                                                    | 原因                                                                                                     |
-| ---------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 多候选返回 | 在原有 `questions`、`bullets` 之外增加 `candidates: [{ bullets }]`。顶层 `bullets` 由服务端取第一组有效稿。 | 单稿页面仍然可用。按钮切换的是整组，不能把所有版本拼进正文。                                             |
-| 第二轮请求 | 保留同一条经历、目标岗位和全部有效的事实补充。在请求中增加可选的 `revision`。                               | 原方案把修改要求追加到 `answers`，这样“帮我写成提升 30%”也可能通过逐字引文检查。分开传就能限定证据来源。 |
-| 写入和暂存 | 只写用户选定且核对过的一组。旧草稿没有候选时仍读 `bullets`。                                                | `draft.ts` 的现有校验会丢弃新字段，B、D 需要一起确认保存方式。                                           |
+- 首轮共用 `questions`，每个 `candidates[i].bullets` 是一组完整稿。服务端把第一组有效稿放入顶层 `bullets`，兼容单稿客户端。
+- 二轮只把事实与更正放进 `answers`。表达要求与选中稿的纯文本单独放进 `revision`，二者都不能作为引文来源。
+- 精修只返回建议，不改动简历。由 B 在草稿中保存候选和选中项，用户核对并确认后只写一组。D 的共享类型需兼容没有 `candidates` 的旧稿。
 
 ## 首轮请求与响应
 
@@ -63,7 +61,7 @@
 }
 ```
 
-- 正常给 2 至 3 组，每组 1 至 3 条。校验与去重后允许只剩 1 组，界面可隐藏切换器。没有候选时，显示共用追问，禁用“采用”，仍可补充事实。
+- 正常给 2 至 3 组，每组 1 至 3 条。校验与去重后允许只剩 1 组，界面可隐藏切换器。只有追问时禁用“确认加入简历”，保留补充事实与手写入口。
 - 只有团队成果时，可返回 `{"questions":["你在小组里亲手做了哪部分？"],"bullets":[],"candidates":[]}`。两种内容都没有时沿用原有错误处理，保留用户输入。
 - 旧响应没有 `candidates` 时，把非空 `bullets` 视作一组。不要把顶层 `bullets` 重复添加到新候选列表。展示时可用“写法 1 / 写法 2”。
 - 选择第二组后，用户可编辑，点确认时只把当前组的 `bullets` 传给既有确认流程。引用和修改要求都留在编辑侧，正文与 PDF 只显示选定文案。切换经历时清空上条经历的修改要求。
@@ -86,28 +84,13 @@
 - 每个条目的 `sourceQuotes` 有 1 至 5 段。每段分别是 `experience.source` 或 `answers` 中的连续原话，不能跨字段拼接。岗位、摘要、修改要求、上轮文案都不能单独作证。一个条目中只要有一段引文对不上，就丢弃该条，保留其他有效条目。
 - 阿拉伯数字加百分号的指标需在原始资料和本条引文中都能找到相同数值。连续引文和百分比检查无法证明个人归属或因果，仍需学生逐条确认。
 
-## D 确认后的接入点
+## 路由与共享类型
 
-A 的 [多候选校验](../../../packages/api/src/features/student-resume/refine-candidates.ts) 复用现有共享字段。建议先只扩展 `refine` 的请求和返回，避免影响旧草稿、公共样例、技能、推荐与确认结构。[提示词](../../../packages/api/src/features/student-resume/refine-prompt.ts) 中的 `refinePrompt` 供旧接口使用，`refineCandidatesPrompt` 配合下列适配方案使用。不要只替换旧提示词，否则旧解析器会拒绝缺少顶层 `bullets` 的返回。
+[精修路由](../../../packages/api/src/features/student-resume/router.ts) 保留原有登录、限流、发送授权和模型连接检查。每轮用 [多候选提示词](../../../packages/api/src/features/student-resume/refine-prompt.ts) 发起一次生成。旧提示词仅供单稿对照。
 
-```ts
-// router.ts 的 refine 内，保留 protectedProcedure、aiRequestRateLimit、发送确认和原有错误提示。
-// .input(refineInputSchema)
-// .output(refineOutputSchema)
-const response = await generateForStudent(
-  context.user.id,
-  "improve",
-  refineCandidatesPrompt,
-  input,
-  candidateResponseSchema,
-  signal,
-);
-const result = verifyCandidates(input, response);
-if (!result) {
-  throw new ORPCError("BAD_GATEWAY", { message: "模型没有提供可核对的文案。补充经历原话后重试。" });
-}
-return result;
-```
+[路由校验](../../../packages/api/src/features/student-resume/refine-candidates.ts) 复用共享的条目和追问格式。模型只提供 `questions` 和 `candidates`，服务端过滤无效条目、移除空稿和重复稿，再生成兼容字段。请求格式错误返回 `BAD_REQUEST`。模型结构不合法，或过滤后既无有效稿也无追问，返回 `BAD_GATEWAY`。
+
+供 D 对齐的约束为 `candidates?: Array<{ bullets: Bullet[] }>`。旧数据允许缺字段，当前路由始终返回数组，长度 0 至 3，每组 1 至 3 条。旧顶层 `bullets` 和请求中的 `previousBullets` 上限仍为 4 条。草稿选中项留在客户端。
 
 ## C 的生活经历与回忆问题
 
@@ -122,7 +105,7 @@ return result;
 
 ## 联调验收
 
-1. 运行 `pnpm --filter @reactive-resume/api exec vp test run src/features/student-resume/refine-candidates.test.ts`，检查空稿、引文、去重、二次改写和选稿写入。
+1. 运行 `pnpm --filter @reactive-resume/api exec vp test run src/features/student-resume/refine-candidates.test.ts src/features/student-resume/refine-router.test.ts`，检查授权、空稿、引文、去重、二次改写和选稿写入。
 2. 个人模式用上面的首轮数据生成，切到第二组，输入“更简洁”，确认只保留当前稿。刷新后检查正文不重复，无引文、追问或编辑要求。
 3. 用“我们组得了二等奖”测试只追问。补充“我按年级整理了问卷”，检查团队奖项没有变成个人荣誉。
 4. 再试“帮我写成增长 30%”，核对无依据的数字没有出现。切换校园经历，确认没有带入前一段的修改要求。
