@@ -82,7 +82,7 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 					try {
 						sessionStorage.setItem(
 							sessionDraftKey(session?.user.id, layoutEditKey(resumeId, previousId)),
-							JSON.stringify({ answers: local.answers, refinement: local.refinement }),
+							JSON.stringify({ answers: local.answers, refinement: local.refinement, revision: local.revision }),
 						);
 					} catch {
 						copied = false;
@@ -99,6 +99,7 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 						confirmed: [],
 						answers: "",
 						refinement: null,
+						revision: "",
 						documentName: undefined,
 					});
 			},

@@ -1,8 +1,25 @@
 import { describe, expect, it } from "vite-plus/test";
 import { studentResumeSample, toStudentCampusItem } from "@reactive-resume/schema/student-resume";
-import { emptyDraft, layoutEditKey, parseWorkbenchDraft, upsertStudentExperienceItem } from "./draft";
+import {
+	editableRefinementSchema,
+	emptyDraft,
+	layoutEditKey,
+	parseWorkbenchDraft,
+	upsertStudentExperienceItem,
+} from "./draft";
 
 describe("student workbench drafts", () => {
+	it("limits each candidate to one to three bullets while preserving four-bullet single drafts", () => {
+		const bullet = { text: "整理问卷", sourceQuotes: ["我整理了问卷"] };
+		const legacy = { questions: [], bullets: [bullet, bullet, bullet, bullet] };
+		expect(editableRefinementSchema.parse(legacy)).toEqual(legacy);
+		for (const count of [0, 1, 3, 4]) {
+			const group = { bullets: legacy.bullets.slice(0, count) };
+			const result = editableRefinementSchema.safeParse({ ...group, questions: [], candidates: [group] });
+			expect(result.success).toBe(count === 1 || count === 3);
+		}
+	});
+
 	it("reads pre-selection drafts without dropping an open refinement", () => {
 		const saved = parseWorkbenchDraft({
 			...emptyDraft,

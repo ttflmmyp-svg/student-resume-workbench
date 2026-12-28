@@ -32,7 +32,7 @@ import { Switch } from "@reactive-resume/ui/components/switch";
 import { Tabs, TabsCount, TabsList, TabsTrigger } from "@reactive-resume/ui/components/tabs";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { cn } from "@reactive-resume/utils/style";
-import { CategoryStrip } from "@/components/calm/category-strip";
+import { CategoryStrip, type DesignCategory } from "@/components/calm/category-strip";
 import { Crumb, CrumbLink } from "@/components/calm/crumb";
 import {
 	DataTable,
@@ -223,9 +223,7 @@ function KitPage() {
 	const [mode, setMode] = useState("write");
 	const [font, setFont] = useState<string | null>("Figtree");
 	const [selected, setSelected] = useState(2);
-	const [category, setCategory] = useState<"template" | "layout" | "entries" | "typography" | "color" | "page" | "css">(
-		"typography",
-	);
+	const [category, setCategory] = useState<DesignCategory>("typography");
 
 	return (
 		<div className="flow-root bg-sunken">
