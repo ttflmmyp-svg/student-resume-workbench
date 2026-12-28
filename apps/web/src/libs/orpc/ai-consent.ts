@@ -164,7 +164,7 @@ export async function authorizeAiRequest(
 						: operation === "studentResume.recommend"
 							? t`Shares the target role and all experiences in this library, including source text, personal contributions and deliverables. Your profile and contact details are excluded. The AI returns editable suggestions.`
 							: operation === "studentResume.refine"
-								? t`Shares the target role, the selected experience with its source text, personal contribution and deliverable, plus your optional answers. Your profile and contact details are excluded. Review every draft against its cited source before accepting.`
+								? t`Shares the target role, the selected experience with its source text, personal contribution and deliverable, plus your optional answers. A rewrite also shares your revision request and the draft you selected. Your profile and contact details are excluded. Review every draft against its cited source before accepting.`
 								: operation === "studentResume.splitExperiences"
 									? t`Shares only the text you are splitting. Your profile, contact details and other experiences are excluded. The AI returns editable experience candidates.`
 									: operation === "studentResume.refineSkill"
