@@ -1,7 +1,6 @@
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import z from "zod";
 import {
 	confirmedDescription,
 	studentResumeSample,
@@ -12,16 +11,14 @@ import {
 } from "@reactive-resume/schema/student-resume";
 import { Button } from "@reactive-resume/ui/components/button";
 import { toast } from "@reactive-resume/ui/components/toast";
-import { editableRefinementSchema, layoutEditKey } from "./draft";
+import { layoutEditKey, refinementEditSchema, selectedBullets, type RefinementEdit } from "./draft";
 import { RefineExperience } from "./refine-experience";
 import { useSessionDraft } from "@/features/career/hooks";
 import { useIsResumeLocked, useResumeData, useUpdateResumeData } from "@/features/resume/builder/draft";
 import { getReadableErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
 
-const editSchema = z.object({ answers: z.string(), refinement: editableRefinementSchema.nullable() });
-type Edit = z.infer<typeof editSchema>;
-const emptyEdit: Edit = { answers: "", refinement: null };
+const emptyEdit: RefinementEdit = { answers: "", refinement: null };
 
 export function StudentLayoutPanel({ resumeId }: { resumeId: string }) {
 	const layout = useQuery(orpc.studentResume.layout.queryOptions({ input: { resumeId } }));
@@ -174,20 +171,20 @@ function LayoutEditor({
 	const existing = sections?.[entrySection(experience, sections, context)].items.find(
 		(entry) => entry.id === experience.id,
 	);
-	const saved = useSessionDraft<Edit>(
+	const saved = useSessionDraft<RefinementEdit>(
 		layoutEditKey(resumeId, experience.type === "campus" ? entryKey(experience) : experience.id),
 		emptyEdit,
-		(value) => editSchema.safeParse(value).data,
+		(value) => refinementEditSchema.safeParse(value).data,
 	);
-	const change = (patch: Partial<Edit>) => saved.setValue((value) => ({ ...value, ...patch }));
+	const change = (patch: Partial<RefinementEdit>) => saved.setValue((value) => ({ ...value, ...patch }));
 	const refine = useMutation(
 		orpc.studentResume.refine.mutationOptions({
-			onSuccess: (refinement) => change({ refinement }),
+			onSuccess: (refinement) => change({ refinement, revision: "" }),
 			onError: (error) =>
 				toast.add({ type: "error", description: getReadableErrorMessage(error, "精修失败，可以重试或手写草稿。") }),
 		}),
 	);
-	function requestRefinement() {
+	function requestRefinement(instruction?: string) {
 		if (context.sample) {
 			change({
 				refinement: studentResumeSample.refinements[experience.id] ?? {
@@ -196,11 +193,21 @@ function LayoutEditor({
 				},
 			});
 		} else {
-			refine.mutate({ experience, target: context.target, answers: saved.value.answers });
+			const input = { experience, target: context.target, answers: saved.value.answers };
+			if (!instruction || !saved.value.refinement) {
+				refine.mutate(input);
+				return;
+			}
+			const previousBullets = selectedBullets(saved.value.refinement)
+				.map((bullet) => bullet.text.trim())
+				.filter(Boolean);
+			const revisedInput = { ...input, revision: { instruction, previousBullets } };
+			refine.mutate(revisedInput);
 		}
 	}
 	function confirm() {
-		const bullets = saved.value.refinement?.bullets.filter((bullet) => bullet.text.trim());
+		const bullets =
+			saved.value.refinement && selectedBullets(saved.value.refinement).filter((bullet) => bullet.text.trim());
 		if (!bullets?.length) return;
 		const next = toStudentExperienceItem(experience, { type: experience.type, experienceId: experience.id, bullets });
 		if (next.type === "skill") return;
@@ -253,6 +260,7 @@ function LayoutEditor({
 				experience={experience}
 				refining={refine.isPending}
 				onRefine={requestRefinement}
+				onRevise={!context.sample && saved.value.refinement?.candidates?.length ? requestRefinement : undefined}
 				onConfirm={confirm}
 			/>
 		</>

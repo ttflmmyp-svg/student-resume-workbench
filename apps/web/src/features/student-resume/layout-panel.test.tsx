@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vite-plus/test";
 import { studentResumeSample, toStudentResumeData } from "@reactive-resume/schema/student-resume";
+import { refinementEditSchema, type RefinementEdit } from "./draft";
 import { LayoutSelection } from "./layout-panel";
 
 const mocks = vi.hoisted(() => ({
@@ -12,17 +13,20 @@ const mocks = vi.hoisted(() => ({
 	reset: vi.fn(),
 	locked: true,
 	data: undefined as ReturnType<typeof toStudentResumeData> | undefined,
-	refinement: null as null | { questions: string[]; bullets: { text: string; sourceQuotes: string[] }[] },
+	refinement: null as RefinementEdit["refinement"],
+	mutate: vi.fn(),
+	answers: "",
+	revision: "",
 }));
 
 vi.mock("@tanstack/react-query", () => ({
-	useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+	useMutation: () => ({ mutate: mocks.mutate, isPending: false }),
 	useQuery: vi.fn(),
 }));
 
 vi.mock("@/features/career/hooks", () => ({
 	useSessionDraft: () => ({
-		value: { answers: "", refinement: mocks.refinement },
+		value: { answers: mocks.answers, refinement: mocks.refinement, revision: mocks.revision },
 		setValue: mocks.setValue,
 		reset: mocks.reset,
 	}),
@@ -131,4 +135,40 @@ it("lists all four categories and opens refinement only for projects and campus 
 	expect(screen.getByText("在其他信息中编辑技能内容。")).toBeTruthy();
 	fireEvent.change(screen.getByLabelText("已选经历"), { target: { value: "campus:campus-event" } });
 	expect(screen.getByText("生成草稿")).toBeTruthy();
+});
+
+it("restores the chosen group, revises only its text and writes only that group", () => {
+	const project = studentResumeSample.experiences.find((entry) => entry.type === "project");
+	if (!project) throw new Error("Missing sample project");
+	const context = { target: "市场研究", sample: false, experiences: [project] };
+	const data = toStudentResumeData(studentResumeSample.profile, [project], []);
+	mocks.data = data;
+	mocks.locked = false;
+	mocks.update.mockImplementation((edit) => edit(data));
+	const first = [{ text: "第一组", sourceQuotes: [project.source] }];
+	const second = [{ text: "第二组", sourceQuotes: [project.source] }];
+	mocks.refinement = { questions: [], bullets: first, candidates: [{ bullets: first }, { bullets: second }] };
+	mocks.answers = "补充事实";
+	mocks.revision = "更简洁";
+	const panel = <LayoutSelection resumeId="revision" context={context} />;
+	const view = render(panel);
+	fireEvent.click(screen.getByText("候选稿 2"));
+	const applyChange = mocks.setValue.mock.lastCall?.[0];
+	const restored = refinementEditSchema.parse(JSON.parse(JSON.stringify(applyChange(mocks))));
+	expect(restored.refinement?.selectedIndex).toBe(1);
+	mocks.refinement = restored.refinement;
+	view.unmount();
+	render(<LayoutSelection resumeId="revision" context={context} />);
+	expect(screen.getByLabelText("候选文案")).toHaveValue("第二组");
+	fireEvent.click(screen.getByText("按我的要求再改一次"));
+	expect(mocks.mutate).toHaveBeenLastCalledWith({
+		experience: project,
+		target: context.target,
+		answers: mocks.answers,
+		revision: { instruction: "更简洁", previousBullets: ["第二组"] },
+	});
+	fireEvent.click(screen.getByText("确认加入简历"));
+	expect(data.sections.projects.items).toHaveLength(1);
+	expect(data.sections.projects.items[0]?.description).toContain("第二组");
+	expect(data.sections.projects.items[0]?.description).not.toContain("第一组");
 });

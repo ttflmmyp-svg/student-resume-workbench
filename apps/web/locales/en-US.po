@@ -23995,6 +23995,10 @@ msgid "Fill in your contact details"
 msgstr "Fill in your contact details"
 
 #: src/features/resume/editor/write/write-panel.tsx
+msgid "Review or edit your prefilled personal details"
+msgstr "Review or edit your prefilled personal details"
+
+#: src/features/resume/editor/write/write-panel.tsx
 msgid "Add your experience"
 msgstr "Add your experience"
 

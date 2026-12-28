@@ -47,6 +47,7 @@ export function WritePanel() {
 
 /** The whole resume as rows: Basics, then each section with a line saying what it holds. */
 function OutlineView({ locked, resumeId }: { locked: boolean; resumeId: string }) {
+	const { studentLayout } = getRouteApi("/builder/$resumeId").useLoaderData();
 	const added = useEditorStore((state) => state.addedSections);
 	// Phones and tablets show the page as its own view, edited by touch.
 	const breakpoint = useBreakpoint();
@@ -71,7 +72,11 @@ function OutlineView({ locked, resumeId }: { locked: boolean; resumeId: string }
 			{!locked && (
 				<ol className="mt-3 grid list-decimal gap-x-6 gap-y-1 rounded-md bg-sunken py-2 ps-8 pe-3 t-small text-ink-2 sm:grid-cols-2">
 					<li>
-						<Trans>Fill in your contact details</Trans>
+						{studentLayout ? (
+							<Trans>Review or edit your prefilled personal details</Trans>
+						) : (
+							<Trans>Fill in your contact details</Trans>
+						)}
 					</li>
 					<li>
 						<Trans>Add your experience</Trans>

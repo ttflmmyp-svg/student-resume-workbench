@@ -48,9 +48,28 @@ const candidateBulletSchema = refinementSchema.shape.bullets.element.extend({
 	text: z.string().max(800),
 });
 
-export const editableRefinementSchema = refinementSchema.extend({
-	bullets: z.array(candidateBulletSchema).max(4),
+export const editableRefinementSchema = refinementSchema
+	.extend({
+		bullets: z.array(candidateBulletSchema).max(4),
+		candidates: z
+			.array(z.object({ bullets: z.array(candidateBulletSchema).min(1).max(4) }))
+			.max(3)
+			.optional(),
+		selectedIndex: z.number().int().nonnegative().optional(),
+	})
+	.refine(({ candidates, selectedIndex }) => selectedIndex === undefined || selectedIndex < (candidates?.length ?? 0));
+
+export const refinementEditSchema = z.object({
+	answers: z.string(),
+	refinement: editableRefinementSchema.nullable(),
+	revision: z.string().max(500).optional(),
 });
+
+export type RefinementEdit = z.infer<typeof refinementEditSchema>;
+
+export function selectedBullets(refinement: NonNullable<RefinementEdit["refinement"]>) {
+	return refinement.candidates?.[refinement.selectedIndex ?? 0]?.bullets ?? refinement.bullets;
+}
 
 export const emptyExperienceInput = {
 	title: "",
@@ -106,8 +125,7 @@ const draftSchema = z.object({
 	recommendations: z.array(experienceRecommendationSchema),
 	selectedIds: z.array(z.string()).default([]),
 	selectedExperienceId: z.string().nullable(),
-	answers: z.string(),
-	refinement: editableRefinementSchema.nullable(),
+	...refinementEditSchema.shape,
 	confirmed: z.array(confirmedExperienceSchema),
 });
 
@@ -130,6 +148,7 @@ export const newResumeDraft = {
 	selectedExperienceId: null,
 	answers: "",
 	refinement: null,
+	revision: "",
 	confirmed: [],
 } satisfies Partial<WorkbenchDraft>;
 
