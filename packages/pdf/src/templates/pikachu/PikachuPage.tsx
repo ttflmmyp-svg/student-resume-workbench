@@ -17,7 +17,7 @@ import {
 import { TemplateProvider } from "../shared/context";
 import { filterSections } from "../shared/filtering";
 import { getTemplateMetrics } from "../shared/metrics";
-import { hasTemplatePicture } from "../shared/picture";
+import { getTemplatePictureHeight, hasTemplatePicture } from "../shared/picture";
 import {
 	Heading,
 	SemanticContactListView,
@@ -51,11 +51,13 @@ type PikachuStyles = Omit<TemplateStyleSlots, "page"> & {
 type PikachuTemplate = {
 	colors: TemplateColorRoles;
 	styles: PikachuStyles;
+	sidebarOnRight: boolean;
 };
 
 type PikachuHeaderProps = {
 	styles: PikachuStyles;
 	colors: TemplateColorRoles;
+	showPicture: boolean;
 };
 
 const pikachuFeatures = {
@@ -67,10 +69,10 @@ export const PikachuPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pa
 	const pageNodeKey = semanticNodeKeys.page(pageNumber);
 	const { style: semanticPageStyle, size: semanticPageSize, ...semanticPageProps } = useResolvedNode(pageNodeKey);
 	const { metadata, picture } = data;
-	const { colors, styles } = usePikachuTemplate();
+	const { colors, styles, sidebarOnRight } = usePikachuTemplate();
 	const metrics = getTemplateMetrics(metadata.page);
 	const showSidebar = !page.fullWidth;
-	const hasPicture = hasTemplatePicture(picture);
+	const pictureInSidebar = showHeader && hasTemplatePicture(picture) && showSidebar && sidebarOnRight;
 	const mainSections = useRenderedSectionIds(pageNodeKey, filterSections(page.main, data));
 	const sidebarSections = useRenderedSectionIds(pageNodeKey, filterSections(page.sidebar, data));
 
@@ -87,12 +89,10 @@ export const PikachuPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pa
 							style={composeStyles(styles.sidebarColumn, {
 								width: `${metadata.layout.sidebarWidth}%`,
 								rowGap: metrics.sectionGap,
+								...(pictureInSidebar ? { paddingTop: getTemplatePictureHeight(picture) + metrics.headerGap } : {}),
 							})}
 						>
-							{showHeader && showSidebar && hasPicture && (
-								<SemanticHeaderPicture src={picture.url} style={styles.picture} />
-							)}
-
+							{pictureInSidebar && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
 							<SemanticRegionView
 								region="sidebar"
 								style={composeStyles(styles.sidebarContent, { rowGap: metrics.sectionGap })}
@@ -107,10 +107,7 @@ export const PikachuPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pa
 					<SemanticRegionView region="main" style={composeStyles(styles.mainColumn, { rowGap: metrics.sectionGap })}>
 						{showHeader && (
 							<View style={styles.headerRow}>
-								{showHeader && !showSidebar && hasPicture && (
-									<SemanticHeaderPicture src={picture.url} style={styles.picture} />
-								)}
-								<Header styles={styles} colors={colors} />
+								<Header styles={styles} colors={colors} showPicture={!pictureInSidebar} />
 							</View>
 						)}
 
@@ -126,12 +123,13 @@ export const PikachuPage = ({ page, pageSize, pageMinHeightStyle, showHeader, pa
 	);
 };
 
-const Header = ({ styles, colors }: PikachuHeaderProps) => {
-	const { basics } = useRender();
+const Header = ({ styles, colors, showPicture }: PikachuHeaderProps) => {
+	const { basics, picture } = useRender();
 	const hasContacts = hasContactDetails(basics);
 
 	return (
-		<SemanticHeaderView style={styles.header}>
+		<SemanticHeaderView style={styles.header} reservePictureSpace={showPicture}>
+			{showPicture && hasTemplatePicture(picture) && <SemanticHeaderPicture src={picture.url} style={styles.picture} />}
 			<SemanticTemplatePartView
 				partKeys={["header-divider"]}
 				style={composeStyles(
@@ -225,6 +223,7 @@ const usePikachuTemplate = (): PikachuTemplate => {
 			},
 			sidebarColumn: {
 				flexShrink: 0,
+				position: "relative",
 			},
 			sidebarContent: {
 				overflow: "hidden",
@@ -287,6 +286,7 @@ const usePikachuTemplate = (): PikachuTemplate => {
 
 		return {
 			colors,
+			sidebarOnRight: r.columns === "row-reverse",
 			styles: {
 				...baseStyles,
 				text: (context) => ({ ...base.text, color: foregroundFor(context) }),

@@ -175,6 +175,12 @@ export function summarizeSection(
 ): { names: string[]; printed: number; hidden: number; text: string } {
 	if (section.kind === "summary")
 		return { names: [], printed: 0, hidden: 0, text: stripHtml(data.summary.content).replace(/\s+/g, " ").trim() };
+	if (section.id === "skills" && data.metadata.template === "college" && data.collegeInformation) {
+		const names = data.collegeInformation
+			.filter((item) => item.label.trim() && item.content.trim())
+			.map((item) => item.label);
+		return { names, printed: names.length, hidden: 0, text: "" };
+	}
 	const entries = getEntries(data, section);
 	const printed = entries.filter((entry) => !entry.hidden && !isDraftEntry(section.type, entry));
 	return {
@@ -218,6 +224,7 @@ export function isSectionInUse(data: Data, id: string, recentlyAdded: ReadonlySe
 	if (!section) return false;
 	if (section.kind === "summary") return Boolean(stripHtml(data.summary.content).trim());
 	if (section.kind === "custom") return true;
+	if (id === "skills" && data.metadata.template === "college" && data.collegeInformation?.length) return true;
 	return getEntries(data, section).length > 0;
 }
 

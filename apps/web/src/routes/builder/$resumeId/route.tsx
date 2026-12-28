@@ -7,6 +7,7 @@ import z from "zod";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { EditorPending } from "./-components/editor-pending";
 import { EditorShell } from "./-components/editor-shell";
+import { DESIGN_CATEGORIES } from "@/components/calm/category-strip";
 import { useBuilderResumeUpdateSubscription, useResumeCleanup, useResumeStore } from "@/features/resume/builder/draft";
 import { EDITOR_MODES } from "@/features/resume/editor/store";
 import { orpc } from "@/libs/orpc/client";
@@ -15,10 +16,7 @@ import { getPageTitle, createNoindexFollowMeta } from "@/libs/seo";
 const searchSchema = z.object({
 	// Write is the default and stays out of the URL.
 	mode: z.enum(EDITOR_MODES).optional().catch(undefined),
-	designCategory: z
-		.enum(["template", "layout", "entries", "typography", "color", "page", "css"])
-		.optional()
-		.catch(undefined),
+	designCategory: z.enum(DESIGN_CATEGORIES).optional().catch(undefined),
 	checkTab: z.enum(["issues", "match", "writing"]).optional().catch(undefined),
 	// Opens History on this version, read-only; Applications' "Open" on what was sent links here.
 	version: z.string().optional().catch(undefined),
@@ -60,9 +58,13 @@ export const Route = createFileRoute("/builder/$resumeId")({
 			});
 
 		if (!resume) return null;
-		const layout = await context.queryClient.ensureQueryData(orpc.studentResume.layout.queryOptions({
-			input: { resumeId: params.resumeId },
-		})).catch(() => null);
+		const layout = await context.queryClient
+			.ensureQueryData(
+				orpc.studentResume.layout.queryOptions({
+					input: { resumeId: params.resumeId },
+				}),
+			)
+			.catch(() => null);
 		return { name: resume.name, studentLayout: Boolean(layout) };
 	},
 	head: ({ loaderData }) => ({

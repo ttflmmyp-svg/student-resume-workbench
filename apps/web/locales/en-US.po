@@ -23985,3 +23985,83 @@ msgstr "Zoom out"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+#: src/features/resume/editor/write/write-panel.tsx
+msgid "Fill in your resume"
+msgstr "Fill in your resume"
+
+#: src/features/resume/editor/write/write-panel.tsx
+msgid "Fill in your contact details"
+msgstr "Fill in your contact details"
+
+#: src/features/resume/editor/write/write-panel.tsx
+msgid "Review or edit your prefilled personal details"
+msgstr "Review or edit your prefilled personal details"
+
+#: src/features/resume/editor/write/write-panel.tsx
+msgid "Add your experience"
+msgstr "Add your experience"
+
+#: src/features/resume/editor/write/write-panel.tsx
+msgid "Check the job match"
+msgstr "Check the job match"
+
+#: src/features/resume/editor/write/write-panel.tsx
+msgid "Download the PDF"
+msgstr "Download the PDF"
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Introduce yourself and the role you are seeking."
+msgstr "Introduce yourself and the role you are seeking."
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Link to your professional profiles or portfolio."
+msgstr "Link to your professional profiles or portfolio."
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Describe your roles, contributions and results."
+msgstr "Describe your roles, contributions and results."
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List your schools, degrees and dates."
+msgstr "List your schools, degrees and dates."
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Show what you built and what you contributed."
+msgstr "Show what you built and what you contributed."
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List the tools and skills relevant to the role."
+msgstr "List the tools and skills relevant to the role."
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List the languages you know and your proficiency."
+msgstr "List the languages you know and your proficiency."
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Include interests you would like to share."
+msgstr "Include interests you would like to share."
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List honors you have received."
+msgstr "List honors you have received."
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List credentials and their issuing organizations."
+msgstr "List credentials and their issuing organizations."
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List articles, papers or other published work."
+msgstr "List articles, papers or other published work."
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Describe your volunteer work and contributions."
+msgstr "Describe your volunteer work and contributions."
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "List people who can speak about your work."
+msgstr "List people who can speak about your work."
+
+#: src/features/resume/editor/write/outline.tsx
+msgid "Explain your interest in the role and what you can contribute."
+msgstr "Explain your interest in the role and what you can contribute."

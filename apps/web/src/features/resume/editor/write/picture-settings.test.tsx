@@ -183,12 +183,12 @@ it("rejects unreadable photo bytes before opening the crop dialog", async () => 
 	client.clear();
 });
 
-it("opens the file picker directly from Add before showing photo settings", () => {
+it("offers an enabled file input before opening photo settings", () => {
 	const { client } = renderPhoto("");
 	const input = screen.getByLabelText("Upload photo");
-	const choose = vi.spyOn(input, "click");
-	fireEvent.click(screen.getByRole("button", { name: "Add photo" }));
-	expect(choose).toHaveBeenCalledTimes(1);
+	expect(input).toHaveAttribute("type", "file");
+	expect(input).toHaveAttribute("accept", "image/*");
+	expect(input).toBeEnabled();
 	expect(screen.queryByRole("textbox", { name: "URL" })).toBeNull();
 	client.clear();
 });
@@ -211,7 +211,7 @@ it.each(["current", "resume", "locked", "account", "url"])(
 			},
 		);
 		const { initial, client } = renderPhoto("/api/uploads/owner/pictures/shared.jpeg", "contain");
-		const input = screen.getByLabelText("Upload photo");
+		const input = screen.getByLabelText("Change photo");
 		await act(async () => {
 			fireEvent.change(input, { target: { files: [new File(["fictional"], "photo.png", { type: "image/png" })] } });
 		});

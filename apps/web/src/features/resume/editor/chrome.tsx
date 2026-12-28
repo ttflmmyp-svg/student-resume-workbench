@@ -84,7 +84,7 @@ function pageUnderPointer(canvas: HTMLElement, clientX: number, clientY: number)
 export function usePageScale(
 	format: keyof typeof PAGE_WIDTH,
 	covered = 0,
-	/** Pages side by side: fit divides what's left of the width between them, and keeps one whole page in view. */
+	/** Fit one full page vertically and divide the available width when pages sit side by side. */
 	across?: { pages: number; gap: number; pageHeight: number; chrome: number },
 ) {
 	const zoom = useEditorStore((state) => state.zoom);
@@ -93,11 +93,11 @@ export function usePageScale(
 	const gutter = isPhone ? CANVAS_GUTTER.narrow : CANVAS_GUTTER.wide;
 	const pages = across?.pages ?? 1;
 	const widthFit = (canvasWidth - gutter - covered - (across?.gap ?? 0) * (pages - 1)) / (PAGE_WIDTH[format] * pages);
-	// Side by side, a page is seen whole: the canvas's height counts too, in steps of 10%.
-	const heightFit = across ? (canvasHeight - across.chrome) / across.pageHeight : Number.POSITIVE_INFINITY;
+	const heightFit = across && canvasHeight > 0 ? (canvasHeight - across.chrome) / across.pageHeight : Infinity;
 	const fit = Math.min(FIT_MAX, widthFit, heightFit);
-	const fitScale = canvasWidth > 0 ? (across ? Math.max(ZOOM_MIN, Math.floor(fit * 10) / 10) : fit) : 1;
-	const pageScale = zoom === "fit" ? Math.max(0.25, fitScale) : zoom;
+	// Keep the existing ten percent increments in the side-by-side view.
+	const fitScale = canvasWidth > 0 ? Math.max(0.25, pages > 1 ? Math.floor(fit * 10) / 10 : fit) : 1;
+	const pageScale = zoom === "fit" ? fitScale : zoom;
 
 	// The wheel handler outlives renders: keep the current fit scale where it can read it.
 	const fitScaleRef = useRef(fitScale);

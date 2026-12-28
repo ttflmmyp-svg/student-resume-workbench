@@ -1,4 +1,4 @@
-import type { Experience } from "@reactive-resume/schema/student-resume";
+import type { SourceExperience } from "@reactive-resume/schema/student-resume";
 
 const sentenceEnd = /[。！？；\n]+/;
 const lead =
@@ -12,24 +12,32 @@ function guessTitle(sentence: string): string {
 }
 
 /**
- * Split a piece of spoken long-form text into sentence-level candidate experiences.
+ * Split a piece of spoken long-form text into sentence-level candidate experiences of one type.
  *
- * One sentence becomes one candidate whose `source` keeps the original wording; every
- * other field starts blank so the student fills the gaps. The student can then merge,
- * split, edit or delete candidates before saving.
+ * One sentence becomes one candidate whose `source` keeps the original wording; every other field
+ * starts blank so the student fills the gaps. Projects carry `role`, campus activities carry
+ * `organization`; the caller passes which kind it is. The student can then merge, split, edit or
+ * delete candidates before saving.
  */
-export function splitExperiences(text: string): Experience[] {
+export function splitExperiences(text: string, type: "project" | "campus"): SourceExperience[] {
 	return text
 		.split(sentenceEnd)
 		.map((part) => part.trim())
 		.filter(Boolean)
-		.map((source) => ({
-			id: crypto.randomUUID(),
-			title: (guessTitle(source) || source).slice(0, 160),
-			role: "",
-			period: "",
-			source,
-			contribution: "",
-			deliverable: "",
-		}));
+		.map((source): SourceExperience => {
+			const common = {
+				id: crypto.randomUUID(),
+				title: (guessTitle(source) || source).slice(0, 160),
+				period: "",
+				source,
+				contribution: "",
+				deliverable: "",
+			};
+			if (type === "project") {
+				const project: SourceExperience = { ...common, type: "project", role: "" };
+				return project;
+			}
+			const campus: SourceExperience = { ...common, type: "campus", organization: "" };
+			return campus;
+		});
 }

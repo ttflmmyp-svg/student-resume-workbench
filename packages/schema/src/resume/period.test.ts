@@ -6,6 +6,9 @@ const NOW = new Date("2024-06-15T00:00:00Z");
 describe("parsePeriod", () => {
 	it.each([
 		["2020-2022", { start: { year: 2020 }, end: { year: 2022 }, ongoing: false }],
+		["2026年2月", { start: { year: 2026, month: 2 }, ongoing: false }],
+		["2026 年 2 月", { start: { year: 2026, month: 2 }, ongoing: false }],
+		["2026年", { start: { year: 2026 }, ongoing: false }],
 		["03/2020-06/2021", { start: { year: 2020, month: 3 }, end: { year: 2021, month: 6 }, ongoing: false }],
 		["Jan 2020 until now", { start: { year: 2020, month: 1 }, ongoing: true }],
 		["Fall 2019 - Spring 2021", { start: { year: 2019, month: 9 }, end: { year: 2021, month: 3 }, ongoing: false }],

@@ -150,20 +150,87 @@ export type Refinement = z.infer<typeof refinementSchema>;
 export type StudentProfile = z.infer<typeof studentProfileSchema>;
 export type ConfirmedExperience = z.infer<typeof confirmedExperienceSchema>;
 
-/** Convert only user-confirmed student resume content into the existing Reactive Resume document shape. */
-export function toStudentResumeData(profile: StudentProfile, confirmed: ConfirmedExperience[]): ResumeData {
+const emptyWebsite = () => ({ url: "", label: "", inlineLink: false });
+
+export function confirmedDescription(bullets: Refinement["bullets"]) {
+	const lines = bullets.filter(({ text }) => text.trim()).map(({ text }) => `<li>${escapeHtml(text.trim())}</li>`);
+	return lines.length ? `<ul>${lines.join("")}</ul>` : "";
+}
+
+export function toStudentProjectItem(project: ProjectExperience, bullets: Refinement["bullets"]) {
+	const role = project.role.trim();
+	return {
+		id: project.id,
+		hidden: false,
+		name: project.title,
+		period: project.period,
+		website: emptyWebsite(),
+		description: (role ? `<p>项目分工：${escapeHtml(role)}</p>` : "") + confirmedDescription(bullets),
+	};
+}
+
+export function toStudentCampusItem(entry: CampusExperience, bullets: Refinement["bullets"]) {
+	const organization = entry.organization.trim();
+	return toLegacyStudentExperienceItem({
+		experienceId: entry.id,
+		title: organization || entry.title,
+		role: organization ? entry.title : "",
+		period: entry.period,
+		bullets,
+	});
+}
+
+export function toStudentInterestItem(entry: InterestExperience) {
+	return {
+		id: entry.id,
+		hidden: false,
+		icon: "",
+		iconColor: "",
+		name: entry.name.trim(),
+		keywords: entry.description.trim()
+			? entry.description
+					.trim()
+					.split(/[,，、;；]/)
+					.map((item) => item.trim())
+					.filter(Boolean)
+			: [],
+	};
+}
+
+export function toStudentResumeData(
+	profile: StudentProfile,
+	selected: StudentExperience[],
+	confirmed: ConfirmedExperience[],
+): ResumeData {
 	const data = structuredClone(defaultResumeData);
 	data.basics.name = profile.name.trim();
 	data.basics.email = profile.email.trim();
 	data.basics.phone = profile.phone.trim();
 	data.metadata.page.locale = "zh-CN";
 	data.metadata.design.colors.primary = "rgba(32, 67, 52, 1)";
-	data.metadata.layout.pages = [{ fullWidth: true, main: ["education", "experience"], sidebar: [] }];
 	data.sections.education.title = "教育背景";
 	data.sections.experience.title = "实践经历";
-	const website = { url: "", label: "", inlineLink: false };
+	const education = selected.filter((record) => record.type === "education");
+	const rows: NonNullable<ResumeData["collegeInformation"]> = [];
 
-	if (profile.school.trim()) {
+	for (const entry of education) {
+		const courses = entry.coreCourses.trim();
+		data.sections.education.items.push({
+			id: entry.id,
+			hidden: false,
+			school: entry.school.trim(),
+			area: entry.major.trim(),
+			degree: entry.degree.trim(),
+			period: entry.period.trim(),
+			location: "",
+			grade: entry.academicScore.trim(),
+			description: courses ? `<p>核心课程：${escapeHtml(courses)}</p>` : "",
+			website: emptyWebsite(),
+		});
+		if (entry.honors.trim()) rows.push({ id: `honors:${entry.id}`, label: "荣誉奖项", content: entry.honors.trim() });
+	}
+
+	if (!education.length && profile.school.trim()) {
 		data.sections.education.items = [
 			{
 				id: "student-education",
@@ -175,16 +242,78 @@ export function toStudentResumeData(profile: StudentProfile, confirmed: Confirme
 				location: "",
 				grade: "",
 				description: "",
-				website,
+				website: emptyWebsite(),
 			},
 		];
 	}
 
-	data.sections.experience.items = confirmed.map(toStudentExperienceItem);
+	const main = ["education", "experience", "projects", "skills"];
+	if (selected.some((record) => record.type === "interest")) {
+		main.push("interests");
+		data.sections.interests.title = "兴趣特长";
+	}
+	data.metadata.layout.pages = [{ fullWidth: true, main, sidebar: [] }];
+	data.sections.projects.title = "项目经历";
+	data.sections.skills.title = "其他信息";
+	for (const entry of selected) {
+		if (entry.type === "education" || entry.type === "interest") continue;
+		const copy = confirmed.find((item) => item.type === entry.type && item.experienceId === entry.id);
+		const result = toStudentExperienceItem(entry, copy);
+		switch (result.type) {
+			case "project":
+				data.sections.projects.items.push(result.item);
+				break;
+			case "campus":
+				data.sections.experience.items.push(result.item);
+				break;
+			case "skill":
+				rows.push(...result.items);
+				break;
+		}
+	}
+	for (const entry of selected) {
+		if (entry.type !== "interest") continue;
+		data.sections.interests.items.push(toStudentInterestItem(entry));
+	}
+	data.collegeInformation = rows;
 	return data;
 }
 
-export function toStudentExperienceItem(entry: ConfirmedExperience) {
+export function toStudentExperienceItem(entry: SourceExperience | SkillExperience, confirmation?: ConfirmedExperience) {
+	const copy = confirmation?.type === entry.type && confirmation.experienceId === entry.id ? confirmation : undefined;
+	switch (entry.type) {
+		case "project":
+			return { type: entry.type, item: toStudentProjectItem(entry, copy?.type === "project" ? copy.bullets : []) };
+		case "campus":
+			return { type: entry.type, item: toStudentCampusItem(entry, copy?.type === "campus" ? copy.bullets : []) };
+		case "skill": {
+			const rows: NonNullable<ResumeData["collegeInformation"]> = [];
+			const content =
+				(copy?.type === "skill" && copy.refinedText.trim()) ||
+				[entry.name.trim(), entry.level.trim()].filter(Boolean).join(" · ");
+			// Keep long confirmations within the editable row limit without losing text.
+			for (let start = 0; start < content.length;) {
+				let end = Math.min(start + 2000, content.length);
+				if (end < content.length && /[\uD800-\uDBFF]/.test(content[end - 1] ?? "")) end--;
+				rows.push({
+					id: `skill:${entry.id}:${start}`,
+					label: start ? "工作技能（续）" : "工作技能",
+					content: content.slice(start, end),
+				});
+				start = end;
+			}
+			return { type: entry.type, items: rows };
+		}
+	}
+}
+
+function toLegacyStudentExperienceItem(entry: {
+	experienceId: string;
+	title: string;
+	role: string;
+	period: string;
+	bullets: Refinement["bullets"];
+}) {
 	return {
 		id: entry.experienceId,
 		hidden: false,
@@ -193,7 +322,7 @@ export function toStudentExperienceItem(entry: ConfirmedExperience) {
 		period: entry.period,
 		location: "",
 		website: { url: "", label: "", inlineLink: false },
-		description: `<ul>${entry.bullets.map((bullet) => `<li>${escapeHtml(bullet.text)}</li>`).join("")}</ul>`,
+		description: confirmedDescription(entry.bullets),
 		roles: [],
 	};
 }

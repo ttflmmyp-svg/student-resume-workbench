@@ -4,8 +4,7 @@ import { t } from "@lingui/core/macro";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { cn } from "@reactive-resume/utils/style";
 
-/** Always the same seven, in this order. Every design setting lives in one of them. */
-export const DESIGN_CATEGORIES = ["template", "layout", "entries", "typography", "color", "page", "css"] as const;
+export const DESIGN_CATEGORIES = ["template", "layout", "entries", "typography", "color", "page"] as const;
 
 export type DesignCategory = (typeof DESIGN_CATEGORIES)[number];
 
@@ -16,7 +15,6 @@ const ICONS: Record<DesignCategory, IconName> = {
 	typography: "text-aa",
 	color: "palette",
 	page: "file",
-	css: "code",
 };
 
 export const getDesignCategoryLabel = (category: DesignCategory) =>
@@ -27,7 +25,6 @@ export const getDesignCategoryLabel = (category: DesignCategory) =>
 		typography: t`Typography`,
 		color: t`Color`,
 		page: t`Page`,
-		css: t`Custom CSS`,
 	})[category];
 
 type CategoryStripProps = Omit<ComponentProps<"nav">, "children" | "onSelect"> & {
@@ -38,7 +35,7 @@ type CategoryStripProps = Omit<ComponentProps<"nav">, "children" | "onSelect"> &
 };
 
 /**
- * Calm category strip (`.dcat`): seven 28px icon links beside the crumb of an open Design category, for moving between
+ * The icon links beside the crumb of an open Design category, for moving between
  * categories without going back to the list. It switches categories only; it never holds actions.
  */
 export function CategoryStrip({ current, onSelect, renderItem, className, ...props }: CategoryStripProps) {

@@ -18,6 +18,7 @@ import { Switch } from "@reactive-resume/ui/components/switch";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { formatList } from "@reactive-resume/utils/locale";
 import { addEntryTo } from "./actions";
+import { CollegeInformationView } from "./college-information-view";
 import { EntryRow, moveEntry } from "./entry-row";
 import { TextField } from "./fields";
 import {
@@ -64,6 +65,7 @@ type SectionViewProps = { sectionId: string; locked: boolean };
 export function SectionView({ sectionId, locked }: SectionViewProps) {
 	// Select the type (a string) rather than a new section object, so the view renders only when it changes.
 	const type = useCurrentBuilderResumeSelector((resume) => getSectionType(resume.data, sectionId) ?? null);
+	const template = useCurrentBuilderResumeSelector((resume) => resume.data.metadata.template);
 	const section = useMemo<WriteSection | null>(
 		() => (type ? { id: sectionId, kind: getSectionKind(sectionId), type } : null),
 		[sectionId, type],
@@ -72,6 +74,7 @@ export function SectionView({ sectionId, locked }: SectionViewProps) {
 	useEffect(() => {
 		if (!type) openOutline();
 	}, [type]);
+	if (template === "college" && sectionId === "skills") return <CollegeInformationView locked={locked} />;
 	if (!section) return null;
 
 	return <SectionBody section={section} locked={locked} />;

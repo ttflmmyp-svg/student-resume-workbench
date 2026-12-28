@@ -54,13 +54,13 @@ describe("editing a printed date", () => {
 			</I18nProvider>,
 		);
 
-	it("edits a date whose printed form can't be read back, then shows it printed again", () => {
+	it("edits a localized numeric date in its printed form", () => {
 		mount("ja-JP");
 		const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Date" });
 		expect(input.value).toBe("2022年3月");
 
 		fireEvent.focus(input);
-		expect(input.value).toBe("2022-03");
+		expect(input.value).toBe("2022年3月");
 
 		fireEvent.change(input, { target: { value: "2023-03" } });
 		expect(screen.queryByText(/isn't saved/)).toBeNull();
@@ -76,6 +76,18 @@ describe("editing a printed date", () => {
 		fireEvent.focus(input);
 
 		expect(input.value).toBe("Mar 2022");
+	});
+
+	it("accepts a Chinese year and month exactly as displayed", () => {
+		mount("zh-CN");
+		const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Date" });
+		fireEvent.focus(input);
+		expect(input.value).toBe("2022年3月");
+
+		fireEvent.change(input, { target: { value: "2026年2月" } });
+		expect(screen.queryByText(/isn't saved/)).toBeNull();
+		fireEvent.blur(input);
+		expect(input.value).toBe("2026年2月");
 	});
 });
 

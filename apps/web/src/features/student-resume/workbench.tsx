@@ -9,6 +9,7 @@ import { Input } from "@reactive-resume/ui/components/input";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { ChooseExperiences } from "./choose-experiences";
 import { ExperienceLibrary } from "./experience-library";
+import { ProfileForm } from "./profile-form";
 import { useExperienceLibrary } from "./use-experience-library";
 import { Page, PageBody, RootHeader } from "@/components/calm/page";
 import { sessionDraftKey, useSessionDraft } from "@/features/career/hooks";
@@ -27,7 +28,7 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 		parseWorkbenchDraft,
 	);
 	const local = saved.value;
-	const { library, experiences, unsynced, persist, persistBatch, saving } = useExperienceLibrary(
+	const { library, experiences, unsynced, persist, persistBatch, update, remove, saving } = useExperienceLibrary(
 		sampleMode,
 		local.experiences,
 	);
@@ -64,7 +65,9 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 			}
 			return;
 		}
-		recommend.mutate({ target: draft.target.trim(), experiences: draft.experiences });
+		// Recommend only reads project/campus experiences that carry original wording; education and skill are excluded.
+		const sourceExperiences = draft.experiences.filter((entry) => entry.type === "project" || entry.type === "campus");
+		recommend.mutate({ target: draft.target.trim(), experiences: sourceExperiences });
 	}
 
 	const documentName =
@@ -79,7 +82,7 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 					try {
 						sessionStorage.setItem(
 							sessionDraftKey(session?.user.id, layoutEditKey(resumeId, previousId)),
-							JSON.stringify({ answers: local.answers, refinement: local.refinement }),
+							JSON.stringify({ answers: local.answers, refinement: local.refinement, revision: local.revision }),
 						);
 					} catch {
 						copied = false;
@@ -96,6 +99,7 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 						confirmed: [],
 						answers: "",
 						refinement: null,
+						revision: "",
 						documentName: undefined,
 					});
 			},
@@ -124,6 +128,8 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 				saving={saving}
 				onSave={sampleMode ? undefined : persist}
 				onSaveBatch={sampleMode ? undefined : persistBatch}
+				onUpdate={sampleMode ? undefined : update}
+				onRemove={sampleMode ? undefined : remove}
 				onContinue={() => {
 					change({ step: "target" });
 					if (libraryOnly) void navigate({ to: "/dashboard/documents", search: { new: "experiences" } });
@@ -178,6 +184,10 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 						<Button variant="secondary" onClick={() => change({ step: "library" })}>
 							回到经历库
 						</Button>
+						<ProfileForm
+							profile={draft.profile}
+							onChange={(patch) => change({ profile: { ...draft.profile, ...patch } })}
+						/>
 						<ChooseExperiences
 							draft={draft}
 							change={change}
@@ -207,7 +217,11 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 							onClick={() =>
 								createLayout.mutate({
 									name: documentName.trim(),
-									context: { target: draft.target, experiences: chosen, sample: sampleMode },
+									context: {
+										target: draft.target,
+										experiences: chosen,
+										sample: sampleMode,
+									},
 									profile: draft.profile,
 									confirmed: draft.confirmed.filter((item) => selectedIds.includes(item.experienceId)),
 								})
