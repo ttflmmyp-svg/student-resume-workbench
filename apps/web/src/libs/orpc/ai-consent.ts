@@ -9,6 +9,29 @@ import { confirmOperation } from "@/hooks/use-confirm";
 type ConsentApi = Pick<typeof client, "aiProviders" | "agent" | "webAccess" | "ai" | "auth">;
 let dialogs: Promise<unknown> = Promise.resolve();
 
+const CONSENT_PREFIX = "ai-consent:";
+
+/** The user's "allow once" is remembered per account, operation and destination, so the same send doesn't ask again. */
+function consentKey(accountId: string, operation: string, destination: string): string {
+	return `${CONSENT_PREFIX}${accountId}:${operation}:${destination}`;
+}
+
+function readConsent(key: string): boolean {
+	try {
+		return localStorage.getItem(key) === "1";
+	} catch {
+		return false;
+	}
+}
+
+function rememberConsent(key: string) {
+	try {
+		localStorage.setItem(key, "1");
+	} catch {
+		// Storage unavailable: the next send simply asks again.
+	}
+}
+
 /** Every upload, send and generation names its destination before any provider receives data. */
 export async function authorizeAiRequest(
 	path: readonly string[],
@@ -212,38 +235,46 @@ export async function authorizeAiRequest(
 			? `${provider.label} · ${disclosedModel} · ${provider.baseURL ?? provider.provider}`
 			: t`No AI provider is used for this operation.`;
 		const notice = `${data}\n\n${webNotice} ${nativeSearchNotice} ${scheduled ? t`This allows recurring processing until you turn the schedule off.` : ""} ${t`Provider retention follows its own policy. Your provider may charge for this request.`}`;
-		const allowed = await confirmOperation(
-			rebind && provider
-				? t`Use ${provider.label} for this conversation?`
-				: provider
-					? t`Share data with ${provider.label}?`
-					: t`Use web access?`,
-			{
-				description: rebind
-					? createElement(
-							"div",
-							{ className: "grid gap-3" },
-							createElement(
-								"code",
-								{
-									className: "block rounded-md bg-sunken p-3 font-mono text-xs break-all whitespace-pre-wrap",
-									dir: "ltr",
-								},
-								destinationLabel,
-							),
-							createElement("p", { className: "whitespace-pre-line" }, notice),
-						)
-					: `${destinationLabel}\n\n${notice}`,
-				confirmText: rebind
-					? t`Use this destination`
-					: scheduled
-						? t`Allow scheduled sharing`
-						: t`Allow this operation`,
-				cancelText: rebind ? (currentLabel ? t`Keep ${currentLabel}` : t`Keep current connection`) : t`Don't share`,
-				...(signal ? { signal } : {}),
-			},
-		);
-		signal?.throwIfAborted();
+		const consentId = consentKey(accountId, operation, destination);
+		// The allow is remembered per account, operation and destination, so the same send doesn't ask again. Rebind
+		// picks a conversation's destination each time, and scheduled sharing is a fresh recurring commitment, so both
+		// always ask.
+		let allowed = !rebind && !scheduled && readConsent(consentId);
+		if (!allowed) {
+			allowed = await confirmOperation(
+				rebind && provider
+					? t`Use ${provider.label} for this conversation?`
+					: provider
+						? t`Share data with ${provider.label}?`
+						: t`Use web access?`,
+				{
+					description: rebind
+						? createElement(
+								"div",
+								{ className: "grid gap-3" },
+								createElement(
+									"code",
+									{
+										className: "block rounded-md bg-sunken p-3 font-mono text-xs break-all whitespace-pre-wrap",
+										dir: "ltr",
+									},
+									destinationLabel,
+								),
+								createElement("p", { className: "whitespace-pre-line" }, notice),
+							)
+						: `${destinationLabel}\n\n${notice}`,
+					confirmText: rebind
+						? t`Use this destination`
+						: scheduled
+							? t`Allow scheduled sharing`
+							: t`Allow this operation`,
+					cancelText: rebind ? (currentLabel ? t`Keep ${currentLabel}` : t`Keep current connection`) : t`Don't share`,
+					...(signal ? { signal } : {}),
+				},
+			);
+			signal?.throwIfAborted();
+			if (allowed) rememberConsent(consentId);
+		}
 		if (!allowed) throw new DOMException(t`Data sharing canceled. Nothing was sent to the AI provider.`, "AbortError");
 		const current = webOnly ? null : await resolve(provider?.id);
 		if (provider ? !current || aiDestination(current, voice) !== destination : current)
