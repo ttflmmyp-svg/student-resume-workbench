@@ -9,6 +9,7 @@ import { Input } from "@reactive-resume/ui/components/input";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { ChooseExperiences } from "./choose-experiences";
 import { ExperienceLibrary } from "./experience-library";
+import { ProfileForm } from "./profile-form";
 import { useExperienceLibrary } from "./use-experience-library";
 import { Page, PageBody, RootHeader } from "@/components/calm/page";
 import { sessionDraftKey, useSessionDraft } from "@/features/career/hooks";
@@ -183,6 +184,10 @@ export function StudentResumeWorkbench({ libraryOnly = false }: { libraryOnly?: 
 						<Button variant="secondary" onClick={() => change({ step: "library" })}>
 							回到经历库
 						</Button>
+						<ProfileForm
+							profile={draft.profile}
+							onChange={(patch) => change({ profile: { ...draft.profile, ...patch } })}
+						/>
 						<ChooseExperiences
 							draft={draft}
 							change={change}

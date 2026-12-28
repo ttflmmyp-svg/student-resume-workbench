@@ -29,6 +29,8 @@ export function Tailor() {
 	const { i18n } = useLingui();
 	const matched = useLanding((state) => state.keywordCount);
 	const tailor = t`Tailor`;
+	// CJK glyphs read as solid squares: the stitch cuts the word in half, so CJK fades in whole instead.
+	const cjkTailor = /\p{Script=Han}/u.test(tailor);
 	const stages = [
 		{ label: t`Saved`, dot: "bg-stage-saved" },
 		{ label: t`Applied`, dot: "bg-stage-applied" },
@@ -56,19 +58,28 @@ export function Tailor() {
 					id="tailor-title"
 					className="absolute start-(--gutter) top-[10vh] text-[14vw] leading-[.86] font-normal whitespace-nowrap text-ink min-[900px]:top-[11vh] min-[900px]:text-[clamp(64px,8vw,150px)]"
 				>
-					<span className="font-anybody block [transform:translateX(calc(var(--dir)*(1-var(--sw))*-3vw))] font-light tracking-[-.03em] [clip-path:inset(-25%_-5%_50%_-5%)]">
-						{tailor}
-						<span className="text-accent">.</span>
-					</span>
-					<span
-						aria-hidden="true"
-						data-text={tailor}
-						className="font-anybody absolute start-0 top-0 block [transform:translateX(calc(var(--dir)*(1-var(--sw))*3vw))] font-light tracking-[-.03em] [clip-path:inset(50%_-5%_-25%_-5%)] before:content-[attr(data-text)] after:text-accent after:content-['.']"
-					/>
-					<span
-						aria-hidden="true"
-						className="absolute -inset-x-[1%] top-[calc(50%-1px)] h-0.5 bg-[repeating-linear-gradient(90deg,var(--accent)_0_10px,transparent_10px_17px)] [clip-path:inset(0_calc((1-var(--sw))*100%)_0_0)] rtl:[clip-path:inset(0_0_0_calc((1-var(--sw))*100%))]"
-					/>
+					{cjkTailor ? (
+						<span className="font-anybody block font-light tracking-[-.03em] opacity-[var(--sw)] [transform:translateY(calc((1-var(--sw))*0.3em))]">
+							{tailor}
+							<span className="text-accent">.</span>
+						</span>
+					) : (
+						<>
+							<span className="font-anybody block [transform:translateX(calc(var(--dir)*(1-var(--sw))*-3vw))] font-light tracking-[-.03em] [clip-path:inset(-25%_-5%_50%_-5%)]">
+								{tailor}
+								<span className="text-accent">.</span>
+							</span>
+							<span
+								aria-hidden="true"
+								data-text={tailor}
+								className="font-anybody absolute start-0 top-0 block [transform:translateX(calc(var(--dir)*(1-var(--sw))*3vw))] font-light tracking-[-.03em] [clip-path:inset(50%_-5%_-25%_-5%)] before:content-[attr(data-text)] after:text-accent after:content-['.']"
+							/>
+							<span
+								aria-hidden="true"
+								className="absolute -inset-x-[1%] top-[calc(50%-1px)] h-0.5 bg-[repeating-linear-gradient(90deg,var(--accent)_0_10px,transparent_10px_17px)] [clip-path:inset(0_calc((1-var(--sw))*100%)_0_0)] rtl:[clip-path:inset(0_0_0_calc((1-var(--sw))*100%))]"
+							/>
+						</>
+					)}
 				</h2>
 
 				<SceneCaption
