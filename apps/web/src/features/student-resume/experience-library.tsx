@@ -9,7 +9,7 @@ import type {
 	StudentExperience,
 } from "@reactive-resume/schema/student-resume";
 import { ORPCError } from "@orpc/client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { studentResumeSample } from "@reactive-resume/schema/student-resume";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Input } from "@reactive-resume/ui/components/input";
@@ -726,6 +726,7 @@ export function ExperienceLibrary({
 								}
 							/>
 						</label>
+						<FieldHints fieldId="experience-source" hints={["当时做了什么", "交付给谁"]} />
 						<Button
 							type="submit"
 							disabled={
@@ -815,6 +816,24 @@ export function ExperienceLibrary({
 	);
 }
 
+function FieldHints({ fieldId, hints }: { fieldId: string; hints: string[] }) {
+	return (
+		<div className="flex flex-wrap gap-1">
+			{hints.map((hint) => (
+				<button
+					key={hint}
+					type="button"
+					aria-controls={fieldId}
+					className="rounded-full border border-line px-2 py-0.5 text-xs text-ink-2 hover:bg-sunken"
+					onClick={() => document.getElementById(fieldId)?.focus()}
+				>
+					{hint}
+				</button>
+			))}
+		</div>
+	);
+}
+
 /** Renders one entry's editable fields from the shared field guides. */
 function EntryFields({
 	fields,
@@ -825,9 +844,11 @@ function EntryFields({
 	values: Record<string, string>;
 	onChange: (key: string, value: string) => void;
 }) {
+	const prefix = useId();
 	return (
 		<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 			{fields.map((field) => {
+				const fieldId = `${prefix}-${field.key}`;
 				const long =
 					field.key === "description" ||
 					field.key === "contribution" ||
@@ -835,10 +856,13 @@ function EntryFields({
 					field.key === "coreCourses" ||
 					field.key === "honors";
 				return (
-					<label key={field.key} className="grid min-w-0 gap-1.5 text-sm font-medium">
-						{field.label}
+					<div key={field.key} className="grid min-w-0 content-start gap-1.5">
+						<label htmlFor={fieldId} className="text-sm font-medium">
+							{field.label}
+						</label>
 						{long ? (
 							<Textarea
+								id={fieldId}
 								rows={3}
 								maxLength={1_500}
 								value={values[field.key] ?? ""}
@@ -847,13 +871,15 @@ function EntryFields({
 							/>
 						) : (
 							<Input
+								id={fieldId}
 								maxLength={field.key === "title" || field.key === "school" || field.key === "name" ? 160 : 120}
 								value={values[field.key] ?? ""}
 								placeholder={field.placeholder}
 								onChange={(event) => onChange(field.key, event.target.value)}
 							/>
 						)}
-					</label>
+						{field.hints && <FieldHints fieldId={fieldId} hints={field.hints} />}
+					</div>
 				);
 			})}
 		</div>
