@@ -170,6 +170,19 @@ export function toStudentCampusItem(entry: CampusExperience, bullets: Refinement
 	});
 }
 
+export function toStudentInterestItem(entry: InterestExperience) {
+	return {
+		id: entry.id,
+		hidden: false,
+		icon: "",
+		iconColor: "",
+		name: entry.name.trim(),
+		keywords: entry.description.trim()
+			? entry.description.trim().split(/[,，、;；]/).map((item) => item.trim()).filter(Boolean)
+			: [],
+	};
+}
+
 export function toStudentResumeData(
 	profile: StudentProfile,
 	selected: StudentExperience[],
@@ -220,13 +233,16 @@ export function toStudentResumeData(
 		];
 	}
 
-	data.metadata.layout.pages = [
-		{ fullWidth: true, main: ["education", "experience", "projects", "skills"], sidebar: [] },
-	];
+	const main = ["education", "experience", "projects", "skills"];
+	if (selected.some((record) => record.type === "interest")) {
+		main.push("interests");
+		data.sections.interests.title = "兴趣特长";
+	}
+	data.metadata.layout.pages = [{ fullWidth: true, main, sidebar: [] }];
 	data.sections.projects.title = "项目经历";
 	data.sections.skills.title = "其他信息";
 	for (const entry of selected) {
-		if (entry.type === "education") continue;
+		if (entry.type === "education" || entry.type === "interest") continue;
 		const copy = confirmed.find((item) => item.type === entry.type && item.experienceId === entry.id);
 		const result = toStudentExperienceItem(entry, copy);
 		switch (result.type) {
@@ -240,6 +256,10 @@ export function toStudentResumeData(
 				rows.push(...result.items);
 				break;
 		}
+	}
+	for (const entry of selected) {
+		if (entry.type !== "interest") continue;
+		data.sections.interests.items.push(toStudentInterestItem(entry));
 	}
 	data.collegeInformation = rows;
 	return data;
