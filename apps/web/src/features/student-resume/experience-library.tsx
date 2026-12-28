@@ -72,27 +72,11 @@ function MicIcon() {
 	);
 }
 
-/** 麦克风加一杠（停止态），表示「正在听写、点击停止」。 */
-function MicOffIcon() {
-	return (
-		<svg
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth={2}
-			strokeLinecap="round"
-			strokeLinejoin="round"
-			className="size-4"
-			aria-hidden="true"
-		>
-			<line x1="2" x2="22" y1="2" y2="22" />
-			<path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2" />
-			<path d="M5 10v2a7 7 0 0 0 12 5" />
-			<path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" />
-			<path d="M9 9v3a3 3 0 0 0 5.12 2.12" />
-			<line x1="12" x2="12" y1="19" y2="22" />
-		</svg>
-	);
+/** 把秒数格式化成 mm:ss，用于录音条实时计时。 */
+function formatTime(totalSeconds: number) {
+	const minutes = Math.floor(totalSeconds / 60);
+	const seconds = totalSeconds % 60;
+	return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
 export function ExperienceLibrary({
@@ -125,6 +109,7 @@ export function ExperienceLibrary({
 	const [dictating, setDictating] = useState(false);
 	const [dictationText, setDictationText] = useState("");
 	const dictationRef = useRef<{ stop: () => void; cancel: () => void } | null>(null);
+	const [dictationSeconds, setDictationSeconds] = useState(0);
 	// Latest draft.experienceText, so dictation appends to what's on screen right now.
 	const experienceTextRef = useRef(draft.experienceText);
 
@@ -135,6 +120,13 @@ export function ExperienceLibrary({
 
 	// Leaving the page mid-dictation cancels the session; typed text is never touched.
 	useEffect(() => () => dictationRef.current?.cancel(), []);
+
+	// 录音条计时：听写期间每秒 +1；归零在 startDictation 里做，结束/离开时 clearInterval。
+	useEffect(() => {
+		if (!dictating) return;
+		const timer = window.setInterval(() => setDictationSeconds((seconds) => seconds + 1), 1_000);
+		return () => window.clearInterval(timer);
+	}, [dictating]);
 
 	function switchTab(key: SectionKey) {
 		if (key !== activeTab) setEditingId(null);
@@ -230,6 +222,7 @@ export function ExperienceLibrary({
 		if (dictating || !canDictate()) return;
 		setDictating(true);
 		setDictationText("");
+		setDictationSeconds(0);
 		try {
 			dictationRef.current = dictate({
 				lang: "zh-CN",
@@ -263,6 +256,13 @@ export function ExperienceLibrary({
 
 	function stopDictation() {
 		dictationRef.current?.stop();
+	}
+
+	function cancelDictation() {
+		dictationRef.current?.cancel();
+		setDictating(false);
+		setDictationText("");
+		dictationRef.current = null;
 	}
 
 	async function saveProject(event: React.FormEvent<HTMLFormElement>) {
@@ -572,17 +572,43 @@ export function ExperienceLibrary({
 									className="pe-12"
 								/>
 							</label>
-							{canDictate() && (
+							{canDictate() && !dictating && (
 								<Button
 									variant="ghost"
 									size="icon"
-									aria-label={dictating ? "停止听写" : "开始听写"}
-									title={dictating ? "停止听写" : "开始听写"}
-									onClick={dictating ? stopDictation : startDictation}
+									aria-label="开始听写"
+									title="开始听写"
+									onClick={startDictation}
 									className="absolute right-2 bottom-2"
 								>
-									{dictating ? <MicOffIcon /> : <MicIcon />}
+									<MicIcon />
 								</Button>
+							)}
+							{dictating && (
+								<div className="absolute right-2 bottom-2 flex items-center gap-2 rounded-full bg-sunken py-1.5 ps-3 pe-1.5 shadow-sm">
+									<MicIcon />
+									<span className="min-w-11 text-center text-sm text-ink-2 tabular-nums">
+										{formatTime(dictationSeconds)}
+									</span>
+									<button
+										type="button"
+										aria-label="取消听写"
+										title="取消听写"
+										onClick={cancelDictation}
+										className="grid size-6 place-items-center rounded-full text-ink-3 transition-colors hover:bg-raised hover:text-ink"
+									>
+										×
+									</button>
+									<button
+										type="button"
+										aria-label="完成听写"
+										title="完成听写"
+										onClick={stopDictation}
+										className="grid size-6 place-items-center rounded-full text-accent-text transition-colors hover:bg-raised"
+									>
+										✓
+									</button>
+								</div>
 							)}
 						</div>
 						{canDictate() && (
