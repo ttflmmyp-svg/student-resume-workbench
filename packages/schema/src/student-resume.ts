@@ -54,7 +54,7 @@ export const skillExperienceSchema = z.object({
 	id: z.string().trim().min(1).max(120),
 	name: z.string().trim().min(1).max(160),
 	level: z.string().max(120),
-	source: z.string().trim().min(1).max(6_000),
+	source: z.string().max(6_000),
 	refinedText: z.string().max(6_000),
 });
 
