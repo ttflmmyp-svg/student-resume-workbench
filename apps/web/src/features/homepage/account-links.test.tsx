@@ -51,11 +51,10 @@ it("offers returning visitors direct sign-in beside header and closing registrat
 
 it("takes signed-in visitors from every main CTA directly to their dashboard", async () => {
 	render(await fixture(true));
-	const links = screen.getAllByRole("link", { name: "Go to dashboard" });
+	const links = screen.getAllByRole("link", { name: "Build your resume" });
 	expect(links).toHaveLength(3);
 	for (const link of links) expect(link.getAttribute("href")).toBe("/dashboard");
 	expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
-	expect(screen.queryByRole("link", { name: "Build your resume" })).toBeNull();
 });
 
 it("keeps build-time prerender anonymous before any route is matched", async () => {

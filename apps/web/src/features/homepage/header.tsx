@@ -2,7 +2,6 @@ import { t } from "@lingui/core/macro";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@reactive-resume/utils/style";
 import { goToScene, SCENE, useLanding } from "./scroll";
-import { LanguageDoorway } from "./sections";
 import { CtaLink, SignInLink } from "./ui";
 import { useTheme } from "@/features/theme/provider";
 
@@ -91,11 +90,6 @@ export function LandingHeader({ story = true }: LandingHeaderProps) {
 			)}
 
 			<div className="ms-auto flex items-center gap-2">
-				<LanguageDoorway
-					story={story}
-					className="font-martian h-[34px] gap-[7px] rounded-md px-[11px] text-xs leading-none font-medium font-stretch-[87.5%] opacity-65 transition-opacity duration-300 hover:opacity-100"
-					nameClassName="max-[639px]:sr-only"
-				/>
 				<SignInLink />
 				<CtaLink size="header" />
 			</div>
