@@ -11,9 +11,9 @@ let dialogs: Promise<unknown> = Promise.resolve();
 
 const CONSENT_PREFIX = "ai-consent:";
 
-/** The user's "allow once" is remembered per account, operation and destination, so the same send doesn't ask again. */
-function consentKey(accountId: string, operation: string, destination: string): string {
-	return `${CONSENT_PREFIX}${accountId}:${operation}:${destination}`;
+/** The user's "allow once" is remembered per account and destination, so any AI send to that model doesn't ask again. */
+function consentKey(accountId: string, destination: string): string {
+	return `${CONSENT_PREFIX}${accountId}:${destination}`;
 }
 
 function readConsent(key: string): boolean {
@@ -235,8 +235,8 @@ export async function authorizeAiRequest(
 			? `${provider.label} · ${disclosedModel} · ${provider.baseURL ?? provider.provider}`
 			: t`No AI provider is used for this operation.`;
 		const notice = `${data}\n\n${webNotice} ${nativeSearchNotice} ${scheduled ? t`This allows recurring processing until you turn the schedule off.` : ""} ${t`Provider retention follows its own policy. Your provider may charge for this request.`}`;
-		const consentId = consentKey(accountId, operation, destination);
-		// The allow is remembered per account, operation and destination, so the same send doesn't ask again. Rebind
+		const consentId = consentKey(accountId, destination);
+		// The allow is remembered per account and destination, so once a model is approved no button asks again. Rebind
 		// picks a conversation's destination each time, and scheduled sharing is a fresh recurring commitment, so both
 		// always ask.
 		let allowed = !rebind && !scheduled && readConsent(consentId);

@@ -12,7 +12,6 @@ import {
 	experienceBatchSchema,
 	experienceRecommendationSchema,
 	normalizeStudentExperience,
-	refinementSchema,
 	skillExperienceSchema,
 	sourceExperienceSchema,
 	studentExperienceSchema,
@@ -27,7 +26,8 @@ import { getModel } from "../ai/service";
 import { createAiUsage } from "../ai/usage";
 import { resumeService } from "../resume/service";
 import { recommendPrompt, refineSkillPrompt, refineSkillResponseSchema } from "./recommend-prompt";
-import { refinePrompt } from "./refine-prompt";
+import { candidateResponseSchema, refineInputSchema, refineOutputSchema, verifyCandidates } from "./refine-candidates";
+import { refineCandidatesPrompt } from "./refine-prompt";
 import { splitPrompt, splitExperiencesResponseSchema } from "./split-prompt";
 
 const targetSchema = z.string().trim().max(12_000);
@@ -226,25 +226,23 @@ export const studentResumeRouter = {
 		}),
 	refine: protectedProcedure
 		.route({ tags: ["Internal"] })
-		.input(z.object({ target: targetSchema, experience: sourceExperienceSchema, answers: z.string().max(6_000) }))
+		.input(refineInputSchema)
 		.use(aiRequestRateLimit)
-		.output(refinementSchema)
+		.output(refineOutputSchema)
 		.handler(async ({ context, input, signal }) => {
 			const response = await generateForStudent(
 				context.user.id,
 				"improve",
-				refinePrompt,
+				refineCandidatesPrompt,
 				input,
-				refinementSchema,
+				candidateResponseSchema,
 				signal,
 			);
-			const bullets = response.bullets.filter(({ sourceQuotes }) =>
-				sourceQuotes.every((quote) => input.experience.source.includes(quote) || input.answers.includes(quote)),
-			);
-			if (!bullets.length && !response.questions.length) {
+			const result = verifyCandidates(input, response);
+			if (!result) {
 				throw new ORPCError("BAD_GATEWAY", { message: "模型没有提供可核对的文案。补充经历原话后重试。" });
 			}
-			return { questions: response.questions, bullets };
+			return result;
 		}),
 	refineSkill: protectedProcedure
 		.route({ tags: ["Internal"] })
