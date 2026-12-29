@@ -9,7 +9,7 @@ import type {
 	StudentExperience,
 } from "@reactive-resume/schema/student-resume";
 import { ORPCError } from "@orpc/client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { studentResumeSample } from "@reactive-resume/schema/student-resume";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Input } from "@reactive-resume/ui/components/input";
@@ -736,23 +736,24 @@ export function ExperienceLibrary({
 									: change({ experienceInput: { ...draft.experienceInput, [key]: value } })
 							}
 						/>
-						<label htmlFor="experience-source" className="grid gap-1.5 text-sm font-medium">
-							经历原话
-							<Textarea
-								id="experience-source"
-								required
-								rows={4}
-								maxLength={6_000}
-								value={sourceType === "campus" ? draft.campusInput.source : draft.experienceInput.source}
-								placeholder="你当时做了什么、交付给谁？可以先记下自己的说法。"
-								onChange={(event) =>
-									sourceType === "campus"
-										? change({ campusInput: { ...draft.campusInput, source: event.target.value } })
-										: change({ experienceInput: { ...draft.experienceInput, source: event.target.value } })
-								}
-							/>
-						</label>
-						<FieldHints fieldId="experience-source" hints={["当时做了什么", "交付给谁"]} />
+						<FieldHints key={sourceType} fieldId="experience-source" hints={["当时做了什么", "交付给谁"]}>
+							<label htmlFor="experience-source" className="grid gap-1.5 text-sm font-medium">
+								经历原话
+								<Textarea
+									id="experience-source"
+									required
+									rows={4}
+									maxLength={6_000}
+									value={sourceType === "campus" ? draft.campusInput.source : draft.experienceInput.source}
+									placeholder="你当时做了什么、交付给谁？可以先记下自己的说法。"
+									onChange={(event) =>
+										sourceType === "campus"
+											? change({ campusInput: { ...draft.campusInput, source: event.target.value } })
+											: change({ experienceInput: { ...draft.experienceInput, source: event.target.value } })
+									}
+								/>
+							</label>
+						</FieldHints>
 						<Button
 							type="submit"
 							disabled={
@@ -842,20 +843,45 @@ export function ExperienceLibrary({
 	);
 }
 
-function FieldHints({ fieldId, hints }: { fieldId: string; hints: string[] }) {
+function FieldHints({
+	fieldId,
+	hints,
+	children,
+}: {
+	fieldId: string;
+	hints: string[] | undefined;
+	children: ReactNode;
+}) {
+	const [activeHint, setActiveHint] = useState<string>();
 	return (
-		<div className="flex flex-wrap gap-1">
-			{hints.map((hint) => (
-				<button
-					key={hint}
-					type="button"
-					aria-controls={fieldId}
-					className="rounded-full border border-line px-2 py-0.5 text-xs text-ink-2 hover:bg-sunken"
-					onClick={() => document.getElementById(fieldId)?.focus()}
-				>
-					{hint}
-				</button>
-			))}
+		<div
+			className="grid min-w-0 content-start gap-1.5"
+			onBlur={(event) => {
+				if (!event.currentTarget.contains(event.relatedTarget)) setActiveHint(undefined);
+			}}
+		>
+			<div className={activeHint ? "rounded-md ring-2 ring-accent ring-offset-2 ring-offset-sunken" : undefined}>
+				{children}
+			</div>
+			{hints && (
+				<div className="flex flex-wrap gap-1">
+					{hints.map((hint) => (
+						<button
+							key={hint}
+							type="button"
+							aria-controls={fieldId}
+							aria-pressed={activeHint === hint}
+							className="rounded-full border border-line px-2 py-0.5 text-xs text-ink-2 hover:bg-hover aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
+							onClick={() => {
+								document.getElementById(fieldId)?.focus();
+								setActiveHint(hint);
+							}}
+						>
+							{hint}
+						</button>
+					))}
+				</div>
+			)}
 		</div>
 	);
 }
@@ -882,30 +908,31 @@ function EntryFields({
 					field.key === "coreCourses" ||
 					field.key === "honors";
 				return (
-					<div key={field.key} className="grid min-w-0 content-start gap-1.5">
-						<label htmlFor={fieldId} className="text-sm font-medium">
-							{field.label}
-						</label>
-						{long ? (
-							<Textarea
-								id={fieldId}
-								rows={3}
-								maxLength={1_500}
-								value={values[field.key] ?? ""}
-								placeholder={field.placeholder}
-								onChange={(event) => onChange(field.key, event.target.value)}
-							/>
-						) : (
-							<Input
-								id={fieldId}
-								maxLength={field.key === "title" || field.key === "school" || field.key === "name" ? 160 : 120}
-								value={values[field.key] ?? ""}
-								placeholder={field.placeholder}
-								onChange={(event) => onChange(field.key, event.target.value)}
-							/>
-						)}
-						{field.hints && <FieldHints fieldId={fieldId} hints={field.hints} />}
-					</div>
+					<FieldHints key={field.key} fieldId={fieldId} hints={field.hints}>
+						<div className="grid gap-1.5">
+							<label htmlFor={fieldId} className="text-sm font-medium">
+								{field.label}
+							</label>
+							{long ? (
+								<Textarea
+									id={fieldId}
+									rows={3}
+									maxLength={1_500}
+									value={values[field.key] ?? ""}
+									placeholder={field.placeholder}
+									onChange={(event) => onChange(field.key, event.target.value)}
+								/>
+							) : (
+								<Input
+									id={fieldId}
+									maxLength={field.key === "title" || field.key === "school" || field.key === "name" ? 160 : 120}
+									value={values[field.key] ?? ""}
+									placeholder={field.placeholder}
+									onChange={(event) => onChange(field.key, event.target.value)}
+								/>
+							)}
+						</div>
+					</FieldHints>
 				);
 			})}
 		</div>

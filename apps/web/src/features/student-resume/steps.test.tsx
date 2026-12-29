@@ -79,9 +79,10 @@ it("keeps the same batch item id when a personal save fails and is retried", asy
 	expect(save.mock.calls[1]).toEqual(save.mock.calls[0]);
 });
 
-it("focuses the relevant input without changing the draft when a recall hint is clicked", () => {
+it("highlights the clicked hint and its field without changing the draft", () => {
 	const change = vi.fn();
-	render(<ExperienceLibrary draft={emptyDraft} change={change} sample={false} onContinue={vi.fn()} />);
+	const draft = { ...emptyDraft, interestInput: { name: "绘画", description: "水彩" } };
+	render(<ExperienceLibrary draft={draft} change={change} sample={false} onContinue={vi.fn()} />);
 	for (const [tab, hint, field] of [
 		["项目经历", "课程报告", "项目名"],
 		["项目经历", "当时做了什么", "经历原话"],
@@ -92,9 +93,18 @@ it("focuses the relevant input without changing the draft when a recall hint is 
 		["兴趣特长", "到什么程度", "补充说明"],
 	] as const) {
 		fireEvent.click(screen.getByRole("button", { name: tab }));
-		fireEvent.click(screen.getByRole("button", { name: hint }));
-		expect(screen.getByLabelText(field)).toHaveFocus();
+		const button = screen.getByRole("button", { name: hint });
+		fireEvent.click(button);
+		const input = screen.getByLabelText(field);
+		expect(input).toHaveFocus();
+		expect(button).toHaveAttribute("aria-pressed", "true");
+		expect(input.closest(".ring-accent")).toBeInTheDocument();
 	}
+	expect(screen.getByLabelText("兴趣特长名称")).toHaveValue("绘画");
+	expect(screen.getByLabelText("补充说明")).toHaveValue("水彩");
+	fireEvent.blur(screen.getByLabelText("补充说明"));
+	expect(screen.getByRole("button", { name: "到什么程度" })).toHaveAttribute("aria-pressed", "false");
+	expect(screen.getByLabelText("补充说明").closest(".ring-accent")).toBeNull();
 	expect(change).not.toHaveBeenCalled();
 });
 
