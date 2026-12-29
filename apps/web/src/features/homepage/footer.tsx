@@ -5,7 +5,6 @@ import { Link } from "@tanstack/react-router";
 import { cn } from "@reactive-resume/utils/style";
 import { getHeadline } from "./hero";
 import { SCENE } from "./scroll";
-import { LanguageDoorway } from "./sections";
 import { labelClass } from "./ui";
 import { useTheme } from "@/features/theme/provider";
 
@@ -28,11 +27,6 @@ const getColumns = (story: boolean): { id: string; title: string; links: FooterL
 			{ label: t`Get started`, to: "/auth/register" },
 			{ label: t`Sign in`, to: "/auth/login" },
 		],
-	},
-	{
-		id: "legal",
-		title: t`Legal`,
-		links: [{ label: t`Privacy policy`, href: "https://docs.rxresu.me/legal/privacy-policy" }],
 	},
 ];
 
@@ -97,7 +91,6 @@ export function LandingFooter({ story = true }: LandingFooterProps) {
 
 			<div className="relative z-1 mx-auto mt-16 flex max-w-[1440px] flex-wrap items-center justify-end gap-x-6 gap-y-2 px-(--gutter) font-ui text-[13px] leading-normal text-ink-3">
 				<p className="flex flex-wrap items-center gap-x-4 gap-y-1">
-					<LanguageDoorway story={story} className={cn("gap-1.5", linkClass)} />
 					<span className="font-mono text-xs">v{__APP_VERSION__}</span>
 				</p>
 			</div>

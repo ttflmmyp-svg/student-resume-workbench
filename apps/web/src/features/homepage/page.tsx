@@ -9,7 +9,7 @@ import { LandingHeader, ThemeCord } from "./header";
 import { Hero } from "./hero";
 import { Remember } from "./remember";
 import { useScrollScenes } from "./scroll";
-import { Closing, Languages } from "./sections";
+import { Closing } from "./sections";
 import { Tailor } from "./tailor";
 import { Write } from "./write";
 
@@ -42,7 +42,6 @@ export function Homepage() {
 				<Check />
 				<Tailor />
 				<Remember />
-				<Languages />
 				<Faq />
 				<Closing />
 			</main>
